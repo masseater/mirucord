@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - uses: masseater/typescript-template/.github/actions/verify@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+      - uses: masseater/typescript-template/.github/actions/verify@562e6a10f67311fd9c46ea6a23fad586b3630a4c
         with:
           github-token: ${{ github.token }}
 
@@ -49,14 +49,12 @@ jobs:
       actions: read
       id-token: write
       contents: read
-    env:
-      FLY_ENABLED: ${{ secrets.FLY_API_TOKEN != '' }}
     concurrency:
       group: deploy-production
       cancel-in-progress: false
     steps:
       - id: head
-        uses: masseater/typescript-template/.github/actions/latest-verified@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+        uses: masseater/typescript-template/.github/actions/latest-verified@562e6a10f67311fd9c46ea6a23fad586b3630a4c
         with:
           github-token: ${{ github.token }}
       - if: steps.head.outputs.latest == 'true'
@@ -66,16 +64,12 @@ jobs:
       - if: steps.head.outputs.latest == 'true'
         uses: $/.github/actions/setup
       - if: steps.head.outputs.latest == 'true'
-        uses: masseater/typescript-template/.github/actions/credentials@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+        uses: masseater/typescript-template/.github/actions/credentials@562e6a10f67311fd9c46ea6a23fad586b3630a4c
       - if: steps.head.outputs.latest == 'true'
         run: vp run -r --log labeled deploy:production
         env:
           DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
-          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           MAX_GUILDS: ${{ vars.MAX_GUILDS }}
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
   ci-telemetry:
     needs: [verify, autofix, deploy]
@@ -86,6 +80,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+      - uses: masseater/typescript-template/.github/actions/ci-telemetry@562e6a10f67311fd9c46ea6a23fad586b3630a4c
         with:
           github-token: ${{ github.token }}

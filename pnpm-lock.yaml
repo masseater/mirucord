@@ -383,8 +383,8 @@ catalogs:
       specifier: 3.49.0
       version: 3.49.0
     renovate:
-      specifier: 44.263.5
-      version: 44.263.5
+      specifier: 44.264.1
+      version: 44.264.1
     tailwindcss:
       specifier: 4.3.5
       version: 4.3.5
@@ -444,7 +444,7 @@ importers:
         version: 3.49.0(tsrs@7.1.0-beta.tsrs5)
       renovate:
         specifier: catalog:stack
-        version: 44.263.5(supports-color@7.2.0)(typanion@3.14.0)
+        version: 44.264.1(supports-color@7.2.0)(typanion@3.14.0)
       tsrs:
         specifier: catalog:stack
         version: 7.1.0-beta.tsrs5
@@ -3799,8 +3799,8 @@ packages:
     resolution: {integrity: sha512-+rfK4ob2hk0MxROqUA9NwRGC531nlLrhUWYnYOVWAAKcvHgXwRQ+PykuGPfBq1qIDlX5UYoiR780iScORwP8OA==}
     engines: {node: '>=24.11.0', pnpm: '>=10.0.0'}
 
-  '@renovatebot/pep440@6.0.0':
-    resolution: {integrity: sha512-L/HtOYInkZGLJCe9h/gpsm2Gig0JWzyvWajrEVK+pP6BGfRl1eFzg7jyVcis7tmht7hvpau/+pMzF60geiLq6w==}
+  '@renovatebot/pep440@6.0.1':
+    resolution: {integrity: sha512-+pt8ngwl68ZqsTp5nhNwx3XxgfD+BIL+0tsH9vkEEFzrF5X0B//O7Vd1VInhwmcCjwOMNptjaL9HBA84++ZPrw==}
     engines: {node: '>=24.10.0', pnpm: '>=10.0.0'}
 
   '@renovatebot/pgp@2.0.6':
@@ -8630,8 +8630,8 @@ packages:
   remove-accents@0.5.0:
     resolution: {integrity: sha512-8g3/Otx1eJaVD12e31UbJj1YzdtVvzH85HV7t+9MJYk/u3XmkOUJ5Ys9wQrf9PCPK8+xn4ymzqYCiZl6QWKn+A==}
 
-  renovate@44.263.5:
-    resolution: {integrity: sha512-QGc4Q7/7Iu3E/FOQtjZ7euSYgECeIEyTwf3xVzOouat4akZLn55QwMIpvZoi53/ul+MdENFfBdy7+193VJaxig==}
+  renovate@44.264.1:
+    resolution: {integrity: sha512-7NX/VgFJqoN8s8Yau4zuyM50ORrbzL81AR2YHHKphF5HuvNMeBhSgBCK98V9n8y3l+ABKKr9NPv6Vjr1YnqJdg==}
     engines: {node: ^24.11.0 || ^26.13.0, pnpm: ^11.0.0}
     hasBin: true
 
@@ -9340,10 +9340,6 @@ packages:
   undici@7.30.2:
     resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
     engines: {node: '>=20.18.1'}
-
-  undici@8.12.4:
-    resolution: {integrity: sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA==}
-    engines: {node: '>=22.19.0'}
 
   undici@8.14.0:
     resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
@@ -12802,7 +12798,7 @@ snapshots:
       - supports-color
       - zod
 
-  '@renovatebot/pep440@6.0.0': {}
+  '@renovatebot/pep440@6.0.1': {}
 
   '@renovatebot/pgp@2.0.6': {}
 
@@ -17282,7 +17278,7 @@ snapshots:
       semver: 7.8.6
       tar: 7.5.23
       tinyglobby: 0.2.17
-      undici: 8.12.4
+      undici: 8.14.0
       which: 7.0.0
     optional: true
 
@@ -17884,7 +17880,7 @@ snapshots:
 
   remove-accents@0.5.0: {}
 
-  renovate@44.263.5(supports-color@7.2.0)(typanion@3.14.0):
+  renovate@44.264.1(supports-color@7.2.0)(typanion@3.14.0):
     dependencies:
       '@aws-sdk/client-codecommit': 3.1139.0
       '@aws-sdk/client-ec2': 3.1139.0
@@ -17921,7 +17917,7 @@ snapshots:
       '@renovatebot/detect-tools': 5.0.0
       '@renovatebot/good-enough-parser': 4.0.3
       '@renovatebot/osv-offline': 4.5.11(supports-color@7.2.0)(zod@4.6.7)
-      '@renovatebot/pep440': 6.0.0
+      '@renovatebot/pep440': 6.0.1
       '@renovatebot/pgp': 2.0.6
       '@renovatebot/ruby-semver': 6.0.0
       '@sindresorhus/is': 8.1.0
@@ -18956,9 +18952,6 @@ snapshots:
   undici-types@8.9.0: {}
 
   undici@7.30.2: {}
-
-  undici@8.12.4:
-    optional: true
 
   undici@8.14.0: {}
 

@@ -28,14 +28,16 @@ type ShardLayout = Readonly<{
 
 const POSTING_BYTES = ORDINAL_BYTES + CHANNEL_BYTES;
 
-export const shardCountOf = (postings: number): number => {
-  const wanted = Math.ceil((postings * POSTING_BYTES) / SHARD_TARGET_BYTES);
+export const powerOfTwoAtLeast = (wanted: number): number => {
   let shards = ONE_SHARD;
   while (shards < wanted) {
     shards *= DOUBLE;
   }
   return shards;
 };
+
+export const shardCountOf = (postings: number): number =>
+  powerOfTwoAtLeast(Math.ceil((postings * POSTING_BYTES) / SHARD_TARGET_BYTES));
 
 export const shardOf = ({ token, shards }: Readonly<{ token: number; shards: number }>): number =>
   token % shards;

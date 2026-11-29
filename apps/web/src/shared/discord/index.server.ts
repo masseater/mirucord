@@ -19,6 +19,7 @@ export type {
   DiscordMember as DiscordGuildMember,
   DiscordMessage,
 } from "@repo/shared-util-discord";
+export { keepWhereMember } from "./member-checks.server.ts";
 export { listGuildMembers } from "./members.server.ts";
 export {
   findBotAdder,

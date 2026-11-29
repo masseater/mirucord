@@ -3,14 +3,12 @@ import { Array, Effect, Option, pipe } from "effect";
 
 import type { ChannelProgress, Consent } from "#/entities/scope/model/ingest-status";
 import { channel, db, guild, ingestConsent, loadRoleField } from "#/shared/db/index.server";
-import { findMember } from "#/shared/discord/index.server";
+import { findMember, keepWhereMember } from "#/shared/discord/index.server";
 import type { DiscordRequestError } from "#/shared/discord/index.server";
 import { visibleChannelIds } from "#/shared/permissions";
 import type { GuildChannel, GuildSnapshot } from "#/shared/permissions";
 
 import { loadConsentDetail } from "./consent-detail.server.ts";
-
-const MEMBER_CONCURRENCY = 4;
 
 export type StoredChannel = GuildChannel & ChannelProgress & Readonly<{ name: string }>;
 
@@ -156,14 +154,9 @@ export const readableGuilds = (
       ),
   ).pipe(
     Effect.flatMap((rows) =>
-      Effect.forEach(
-        rows,
-        ({ granted, ...stored }) => {
-          const readable: ReadableGuild = { ...stored, consent: consentOf(granted) };
-          return findMember(stored.guildId, discordUserId).pipe(Effect.map(Option.as(readable)));
-        },
-        { concurrency: MEMBER_CONCURRENCY },
-      ),
+      keepWhereMember(rows, ({ granted, ...stored }) => {
+        const readable: ReadableGuild = { ...stored, consent: consentOf(granted) };
+        return findMember(stored.guildId, discordUserId).pipe(Effect.map(Option.as(readable)));
+      }),
     ),
-    Effect.map(Array.getSomes),
   );

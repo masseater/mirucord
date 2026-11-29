@@ -120,3 +120,7 @@ audit:
   ignorePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
+  - effect
+  - "@effect/*"
+  - alchemy
+  - "@alchemy.run/*"

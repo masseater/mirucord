@@ -11,6 +11,7 @@ The base stack is TypeScript 7, Effect, Alchemy and Cloudflare.
 ## Commands
 
 - To run one test, run `vp exec vp test run <file>` in that workspace.
+- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects. The stop hook runs the whole suite through `vp run verify`.
 
 ## Rules
 

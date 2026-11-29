@@ -211,8 +211,8 @@ catalogs:
       specifier: 1.12.0
       version: 1.12.0
     '@r_masseater/msch':
-      specifier: 0.82.0
-      version: 0.82.0
+      specifier: 0.83.0
+      version: 0.83.0
     '@r_masseater/node-main':
       specifier: 0.2.1
       version: 0.2.1
@@ -420,7 +420,7 @@ importers:
         version: 0.73.7
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.82.0(c6a743eb628a3520ebe78a70433da94c)
+        version: 0.83.0(c6a743eb628a3520ebe78a70433da94c)
       '@r_masseater/workers-tracing':
         specifier: catalog:stack
         version: 0.7.1(fbd7ee20f6bc0d0b6f64f0074285d194)
@@ -3554,8 +3554,8 @@ packages:
       '@pnpm/workspace.workspace-manifest-writer':
         optional: true
 
-  '@r_masseater/msch@0.82.0':
-    resolution: {integrity: sha512-bUSL0NivHQ0FK8g/pdb4smT7BM6FPl0+yQS09Q9r632/MlNrH4RVrARNHZLQ0+dztvvrgVjUHVnVQj5EiD66Mg==}
+  '@r_masseater/msch@0.83.0':
+    resolution: {integrity: sha512-kx/2mZ6bT0KqSKdeM9eu6LygV3r9uTS/ohU+E9+3gEomxz2ZVBLWs9lqo71dUMDN1dYAyTRAU8HLbG0x/NZMdQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -12474,7 +12474,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
 
-  '@r_masseater/msch@0.82.0(c6a743eb628a3520ebe78a70433da94c)':
+  '@r_masseater/msch@0.83.0(c6a743eb628a3520ebe78a70433da94c)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))

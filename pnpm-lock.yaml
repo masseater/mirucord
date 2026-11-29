@@ -377,11 +377,11 @@ catalogs:
       specifier: 3.48.0
       version: 3.48.0
     fallow-similar-code:
-      specifier: 3.48.0
-      version: 3.48.0
+      specifier: 3.49.0
+      version: 3.49.0
     fallow-type-aware:
-      specifier: 3.48.0
-      version: 3.48.0
+      specifier: 3.49.0
+      version: 3.49.0
     renovate:
       specifier: 44.263.5
       version: 44.263.5
@@ -438,10 +438,10 @@ importers:
         version: 3.48.0
       fallow-similar-code:
         specifier: catalog:stack
-        version: 3.48.0
+        version: 3.49.0
       fallow-type-aware:
         specifier: catalog:stack
-        version: 3.48.0(tsrs@7.1.0-beta.tsrs5)
+        version: 3.49.0(tsrs@7.1.0-beta.tsrs5)
       renovate:
         specifier: catalog:stack
         version: 44.263.5(supports-color@7.2.0)(typanion@3.14.0)
@@ -1944,47 +1944,47 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@fallow-cli/fallow-similar-code-darwin-arm64@3.48.0':
-    resolution: {integrity: sha512-QPWDJtc/jyzTf6JzkaZzySINAhvIF2A08c1Yp2cgWoH7BeTX2U/4A7sgSV8Yayza1+jaVibHrWCu01Mxko9abg==}
+  '@fallow-cli/fallow-similar-code-darwin-arm64@3.49.0':
+    resolution: {integrity: sha512-V9krgzbvOKwXMWiCMIfk413naC3XM0qmqWIRHwTPxzf81NqSOlHK4WA2TUOIztuH3Uh3oIq0HL+7sAWSK9ESZg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@fallow-cli/fallow-similar-code-darwin-x64@3.48.0':
-    resolution: {integrity: sha512-ptZIUvldJB5bvjmF6EQsyIgw/sfjber79htaFGxr/hXO96LU3qqB0bke8UEUoiXwFXfxTQWe+Asi+HlIc9emjQ==}
+  '@fallow-cli/fallow-similar-code-darwin-x64@3.49.0':
+    resolution: {integrity: sha512-WLwQldx/Ccpt1vkeJotrtLPcAQF6fiWTA3uajPkhYd/sDJiLx/y6GQO2yY6/hDZOZPeA7All69fDGdhVURthTw==}
     cpu: [x64]
     os: [darwin]
 
-  '@fallow-cli/fallow-similar-code-linux-arm64-gnu@3.48.0':
-    resolution: {integrity: sha512-rlG8f40LKeD8bPuv+E1xHoJJAdYOvwoiJRI+Hp+D7RBCENVP04IMHDsQb1y6/FrN7w6zPrpdMvCPkV9cEt76DQ==}
+  '@fallow-cli/fallow-similar-code-linux-arm64-gnu@3.49.0':
+    resolution: {integrity: sha512-Z7WEFCWV9Zpqzp+8WBJUAsG+1rjBPpk3B/MARPOwdayHq41uo79iJEGbnAgb4lgPplaXbjQpt8by09aOVS6iYA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@fallow-cli/fallow-similar-code-linux-arm64-musl@3.48.0':
-    resolution: {integrity: sha512-JhbQPQlunvm4Q1JAbIkvO5JJnUefFLcMzCJTYgaL3KdSpvq6lqW6S4E5ul/1afKdRv8aP5pOOD0UwDaTSp+WpA==}
+  '@fallow-cli/fallow-similar-code-linux-arm64-musl@3.49.0':
+    resolution: {integrity: sha512-ouleSejIoXIIILlmmctvoBiiyPC9faZCyEukjY9Kp8mrPVIRlqZW/JvgvTaX4IXAD4q2WFG2FzUhQPnTrbDcVQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@fallow-cli/fallow-similar-code-linux-x64-gnu@3.48.0':
-    resolution: {integrity: sha512-FEsksyOqV9UNwywGOKY5FdCJCEHnQI3SxpD1xBUirhjwBrskGAyXMIK7H1P//GImRy/71yU66RjrFLD1GiZbyQ==}
+  '@fallow-cli/fallow-similar-code-linux-x64-gnu@3.49.0':
+    resolution: {integrity: sha512-qGtSVhdynm0opWMOc6saos9Q7cldy/roBJ+AA1HRhz5wXOiEpeSEhgGW7JmIAdG+ApnfoVms1GBg09F03MCbow==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@fallow-cli/fallow-similar-code-linux-x64-musl@3.48.0':
-    resolution: {integrity: sha512-XSoDQlQWxNp4edGq4VLGiZ0SiNzWklQZ96UGn8cnJNbJCEqg2XUThSY0rbobqSgQgKwtw2Re/UJoyQsJx2s/Vw==}
+  '@fallow-cli/fallow-similar-code-linux-x64-musl@3.49.0':
+    resolution: {integrity: sha512-sCvNjcwtlhRI1xynj+lT9Fa9n8zbyripSElt3Cj9y7+ZVICnsa65rXhtNX7G1sda1XkDLWVdr8DHJ4oovIbiDA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@fallow-cli/fallow-similar-code-win32-arm64-msvc@3.48.0':
-    resolution: {integrity: sha512-kXSGyTXVT4SU9/8Vsr6zmpn29JrUNn6apnPdkltENat2aVIGNDf4iAedYPeiv5eyopGyvgVqCAr6LBKwk0TEbQ==}
+  '@fallow-cli/fallow-similar-code-win32-arm64-msvc@3.49.0':
+    resolution: {integrity: sha512-ppPG0Gvou1Btd4I1wmnsfaBRCy44zXIukyqqsrVhT/UNZuwBwFDvZNxwhXC1uDHtyDEyH5h0uVxrnoY9yFIQDA==}
     cpu: [arm64]
     os: [win32]
 
-  '@fallow-cli/fallow-similar-code-win32-x64-msvc@3.48.0':
-    resolution: {integrity: sha512-6f13rkCXxdP3PUceOShgwgT9YTQcBi7Cf/16VIyy7vt5nKXpiGDNQyimqBchfyz4xAW3ViG6BQ+WF0fM8d9nCw==}
+  '@fallow-cli/fallow-similar-code-win32-x64-msvc@3.49.0':
+    resolution: {integrity: sha512-kss/aX/HK0sN9y+ngd0Bv8k5q2BlIfkgONOyE7hiNfLc2lsUwKcDdhxxA1qaXI13QHsChyuSCVcYaf9ejwpyRQ==}
     cpu: [x64]
     os: [win32]
 
@@ -6656,13 +6656,13 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  fallow-similar-code@3.48.0:
-    resolution: {integrity: sha512-BBUNo/1dbvkNm6dy1+KkadaSN5EyjX9fTAoehQnL7JBuYzBEcIyuHU7LFAc0WkzNxvQBUjNbFO9/Rf+07CV7cw==}
+  fallow-similar-code@3.49.0:
+    resolution: {integrity: sha512-4E84iMzOgjvKWe6DXnvWrwpBVdUh7yB1qNS+DEHrQ5uPmuEbS5qh9a5p2sVZlWmQiFOAAlYEojZaUEKyL0Av/A==}
     engines: {node: '>=22'}
     hasBin: true
 
-  fallow-type-aware@3.48.0:
-    resolution: {integrity: sha512-iBY7VlKv1v2CWkrKEsw0HhhIOaQY0ljBmm6w9jpX86AGkDTzB+eHUdTLnYV6IAYuWsKkq9PLZCW1uWmCWN9J/g==}
+  fallow-type-aware@3.49.0:
+    resolution: {integrity: sha512-iH8FHmorXXYCZyOGjLmmziSrinPjVIjyGRa7nOLbcPDeja1G1BHbEm2GSuiHEx0civxEpT5gpjrOg623I/mI2w==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -11090,28 +11090,28 @@ snapshots:
   '@fallow-cli/darwin-x64@3.48.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-darwin-arm64@3.48.0':
+  '@fallow-cli/fallow-similar-code-darwin-arm64@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-darwin-x64@3.48.0':
+  '@fallow-cli/fallow-similar-code-darwin-x64@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-linux-arm64-gnu@3.48.0':
+  '@fallow-cli/fallow-similar-code-linux-arm64-gnu@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-linux-arm64-musl@3.48.0':
+  '@fallow-cli/fallow-similar-code-linux-arm64-musl@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-linux-x64-gnu@3.48.0':
+  '@fallow-cli/fallow-similar-code-linux-x64-gnu@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-linux-x64-musl@3.48.0':
+  '@fallow-cli/fallow-similar-code-linux-x64-musl@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-win32-arm64-msvc@3.48.0':
+  '@fallow-cli/fallow-similar-code-win32-arm64-msvc@3.49.0':
     optional: true
 
-  '@fallow-cli/fallow-similar-code-win32-x64-msvc@3.48.0':
+  '@fallow-cli/fallow-similar-code-win32-x64-msvc@3.49.0':
     optional: true
 
   '@fallow-cli/linux-arm64-gnu@3.48.0':
@@ -15490,20 +15490,20 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fallow-similar-code@3.48.0:
+  fallow-similar-code@3.49.0:
     dependencies:
       detect-libc: 2.1.2
     optionalDependencies:
-      '@fallow-cli/fallow-similar-code-darwin-arm64': 3.48.0
-      '@fallow-cli/fallow-similar-code-darwin-x64': 3.48.0
-      '@fallow-cli/fallow-similar-code-linux-arm64-gnu': 3.48.0
-      '@fallow-cli/fallow-similar-code-linux-arm64-musl': 3.48.0
-      '@fallow-cli/fallow-similar-code-linux-x64-gnu': 3.48.0
-      '@fallow-cli/fallow-similar-code-linux-x64-musl': 3.48.0
-      '@fallow-cli/fallow-similar-code-win32-arm64-msvc': 3.48.0
-      '@fallow-cli/fallow-similar-code-win32-x64-msvc': 3.48.0
+      '@fallow-cli/fallow-similar-code-darwin-arm64': 3.49.0
+      '@fallow-cli/fallow-similar-code-darwin-x64': 3.49.0
+      '@fallow-cli/fallow-similar-code-linux-arm64-gnu': 3.49.0
+      '@fallow-cli/fallow-similar-code-linux-arm64-musl': 3.49.0
+      '@fallow-cli/fallow-similar-code-linux-x64-gnu': 3.49.0
+      '@fallow-cli/fallow-similar-code-linux-x64-musl': 3.49.0
+      '@fallow-cli/fallow-similar-code-win32-arm64-msvc': 3.49.0
+      '@fallow-cli/fallow-similar-code-win32-x64-msvc': 3.49.0
 
-  fallow-type-aware@3.48.0(tsrs@7.1.0-beta.tsrs5):
+  fallow-type-aware@3.49.0(tsrs@7.1.0-beta.tsrs5):
     dependencies:
       typescript: 7.0.2
     optionalDependencies:

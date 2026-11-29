@@ -8,9 +8,10 @@ packages:
 registry: https://npm.flatt.tech/
 
 catalogMode: prefer
+catalogPrune: true
 
 catalog:
-  "@r_masseater/msch": 0.83.0
+  "@r_masseater/msch": 0.87.2
   "@cloudflare/workers-types": 5.20261125.1
   "@effect/platform-node": 4.1.7
   "@types/node": 26.6.11
@@ -75,9 +76,9 @@ catalogs:
     drizzle-orm: 1.0.0-rc.5-ab785fc
     effect: 4.1.7
     elysia: 1.4.32
-    fallow: 3.48.0
-    fallow-similar-code: 3.48.0
-    fallow-type-aware: 3.48.0
+    fallow: 3.49.0
+    fallow-similar-code: 3.49.0
+    fallow-type-aware: 3.49.0
     renovate: 44.263.5
     tailwindcss: 4.3.5
     tsrs: 7.1.0-beta.tsrs5
@@ -118,6 +119,7 @@ allowBuilds:
   "@openrouter/sdk": false
 audit:
   ignorePrune: true
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect

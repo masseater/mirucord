@@ -7,15 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - if: ${{ env.TAKUMI_GUARD_TOKEN != '' }}
-      shell: bash
-      env:
-        TOKEN: ${{ env.TAKUMI_GUARD_TOKEN }}
-      run: printf '//npm.flatt.tech/:_authToken=%s\n' "$TOKEN" >> "$HOME/.npmrc"
-    - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+    - uses: masseater/typescript-template/.github/actions/setup@9ecb0fb2417f850c05a91c5af4703b4f1380a028
       with:
         cache: ${{ inputs.cache }}
-        run-install: |
-          - args: ['--frozen-lockfile']
-    - shell: bash
-      run: vp exec pnpm store prune

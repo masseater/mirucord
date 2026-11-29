@@ -6,7 +6,7 @@ export default defineConfig({
     tasks: {
       ...alchemyTasks,
       "deploy:production": {
-        command: `[ "$FLY_ENABLED" != "true" ] || alchemy deploy --stage prod --yes --no-input`,
+        command: `[ -z "$FLY_API_TOKEN" ] || alchemy deploy --stage prod --yes --no-input`,
         cache: false,
       },
     },

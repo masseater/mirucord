@@ -1,16 +1,15 @@
 import { ApiToken, CloudflareEnvironment, Zone, providers, state } from "@alchemy.run/cloudflare";
-import { Secrets, Variables, providers as gitHubProviders } from "@alchemy.run/github";
+import { Variables, providers as gitHubProviders } from "@alchemy.run/github";
 import { PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
 import { Stack } from "alchemy";
 import type { CompiledStack } from "alchemy";
-import { Config, Effect, Layer, Schema } from "effect";
+import { Config, Effect, Layer } from "effect";
 import type { ConfigError } from "effect/Config";
 
 import { FREE_GUILD_LIMIT } from "./src/shared/config/plan.ts";
 import { SITE_HOST } from "./src/shared/config/site.ts";
 
 const repo = { owner: "masseater", repository: "mirucord" };
-const NonEmptySecret = Schema.Redacted(Schema.NonEmptyString);
 
 const siteZone = Effect.gen(function* siteZone() {
   const { accountId } = yield* yield* CloudflareEnvironment;
@@ -59,13 +58,6 @@ const ci: Effect.Effect<CompiledStack, ConfigError> & Readonly<{ stackName: stri
   { providers: Layer.mergeAll(providers(), gitHubProviders()), state: state() },
   Effect.gen(function* stack() {
     const observer = yield* observerToken;
-    yield* Secrets({
-      ...repo,
-      secrets: {
-        DISCORD_CLIENT_SECRET: Config.schema(NonEmptySecret, "DISCORD_CLIENT_SECRET"),
-        DISCORD_BOT_TOKEN: Config.schema(NonEmptySecret, "DISCORD_BOT_TOKEN"),
-      },
-    });
     yield* Variables({
       ...repo,
       variables: {

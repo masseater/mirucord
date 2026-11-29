@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Number, Option, Order, pipe } from "effect";
 
+import { powerOfTwoAtLeast } from "#/entities/guild-message/lib/search-shard";
 import { searchArchive } from "#/entities/guild-message/model/search-segment.schema";
 import type { ArchivePiece } from "#/entities/guild-message/model/search-segment.schema";
 
@@ -10,8 +11,6 @@ import type { Segment } from "./search-ledger.server.ts";
 
 const ARCHIVE_AFTER = 2;
 const FIRST_SHARD = 0;
-const ONE_SHARD = 1;
-const DOUBLE = 2;
 
 export type Archive = typeof searchArchive.$inferSelect;
 
@@ -51,14 +50,6 @@ const layoutOf = (pieces: readonly Segment[]): readonly ArchivePiece[] => {
       return placed;
     }),
   );
-};
-
-const powerOfTwoAtLeast = (wanted: number): number => {
-  let shards = ONE_SHARD;
-  while (shards < wanted) {
-    shards *= DOUBLE;
-  }
-  return shards;
 };
 
 const archivedNames = (db: DrizzleSqliteDODatabase): ReadonlySet<string> =>

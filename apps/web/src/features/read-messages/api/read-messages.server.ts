@@ -1,5 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Schema, pipe } from "effect";
 
 import { MessageOutput } from "#/entities/guild-message/index.server";
 import { IngestOutput, PendingChannelOutput } from "#/entities/scope";
@@ -49,13 +49,22 @@ const NEEDS_CHANNEL_OR_AUTHOR = "Pass channelId, authorId or both";
 type Output = typeof ReadMessagesOutput.Type;
 
 type Reading = Readonly<{
-  scope: GuildScope;
   channelId: Option.Option<string>;
   read: (channelIds: readonly string[]) => Effect.Effect<Output["messages"]>;
   progress: (channelIds: readonly string[]) => Omit<Output, "messages">;
 }>;
 
-const readWithin = ({ scope, channelId, read, progress }: Reading): Effect.Effect<CallToolResult> =>
+type Request = Readonly<{
+  authorId: Option.Option<string>;
+  channelId: Option.Option<string>;
+  before: Option.Option<string>;
+  limit: number;
+}>;
+
+const readWithin = (
+  scope: GuildScope,
+  { channelId, read, progress }: Reading,
+): Effect.Effect<CallToolResult> =>
   withChannel({ scope, channelId })((channelIds) =>
     read(channelIds).pipe(
       Effect.flatMap((messages) =>
@@ -64,31 +73,26 @@ const readWithin = ({ scope, channelId, read, progress }: Reading): Effect.Effec
     ),
   );
 
-const readChannel = (
-  scope: GuildScope,
-  request: Readonly<{ channelId: string; before: Option.Option<string>; limit: number }>,
-): Effect.Effect<CallToolResult> =>
-  readWithin({
-    scope,
-    channelId: Option.some(request.channelId),
-    read: () => readMessages({ scope, ...request }),
-    progress: () => ({ ingest: ingestById({ scope, channelId: request.channelId }) }),
-  });
+const authorReading = (scope: GuildScope, request: Request, authorId: string): Reading => ({
+  channelId: request.channelId,
+  read: (channelIds) => readAuthorMessages({ scope, ...request, authorId, channelIds }),
+  progress: (channelIds) => ({ notFullyIngested: notFullyIngested({ scope, channelIds }) }),
+});
 
-const readAuthor = (
-  scope: GuildScope,
-  request: Readonly<{
-    authorId: string;
-    channelId: Option.Option<string>;
-    before: Option.Option<string>;
-    limit: number;
-  }>,
-): Effect.Effect<CallToolResult> =>
-  readWithin({
-    scope,
-    channelId: request.channelId,
-    read: (channelIds) => readAuthorMessages({ scope, ...request, channelIds }),
-    progress: (channelIds) => ({ notFullyIngested: notFullyIngested({ scope, channelIds }) }),
+const channelReading = (scope: GuildScope, request: Request, channelId: string): Reading => ({
+  channelId: Option.some(channelId),
+  read: () => readMessages({ scope, ...request, channelId }),
+  progress: () => ({ ingest: ingestById({ scope, channelId }) }),
+});
+
+const readingOf = (scope: GuildScope, request: Request): Option.Option<Reading> =>
+  Option.match(request.authorId, {
+    onSome: (authorId) => Option.some(authorReading(scope, request, authorId)),
+    onNone: () =>
+      pipe(
+        request.channelId,
+        Option.map((id) => channelReading(scope, request, id)),
+      ),
   });
 
 const readTool =
@@ -100,21 +104,19 @@ const readTool =
     before,
     limit,
   }: typeof ReadMessagesInput.Type): Promise<CallToolResult> =>
-    withScope({ guildId: serverId, discordUserId })((scope) => {
-      const page = { before: Option.fromUndefinedOr(before), limit: limitOf(limit) };
-      return Option.match(Option.fromUndefinedOr(authorId), {
-        onSome: (author) =>
-          readAuthor(scope, {
-            ...page,
-            authorId: author,
-            channelId: Option.fromUndefinedOr(channelId),
-          }),
-        onNone: () =>
-          Option.match(Option.fromUndefinedOr(channelId), {
-            onSome: (id) => readChannel(scope, { ...page, channelId: id }),
-            onNone: () => Effect.succeed(errorResult(NEEDS_CHANNEL_OR_AUTHOR)),
-          }),
-      });
-    });
+    withScope({ guildId: serverId, discordUserId })((scope) =>
+      Option.match(
+        readingOf(scope, {
+          authorId: Option.fromUndefinedOr(authorId),
+          channelId: Option.fromUndefinedOr(channelId),
+          before: Option.fromUndefinedOr(before),
+          limit: limitOf(limit),
+        }),
+        {
+          onSome: (reading) => readWithin(scope, reading),
+          onNone: () => Effect.succeed(errorResult(NEEDS_CHANNEL_OR_AUTHOR)),
+        },
+      ),
+    );
 
 export const registerReadMessages = toolRegistration({ ...READ_MESSAGES_TOOL, handler: readTool });

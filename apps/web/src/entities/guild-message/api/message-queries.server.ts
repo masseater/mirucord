@@ -51,20 +51,22 @@ const lightRows = (db: DrizzleSqliteDODatabase, ids: readonly string[]): readonl
       .all(),
   );
 
-const trackedRows = (db: DrizzleSqliteDODatabase, ids: readonly string[]): readonly TrackedRow[] =>
-  pipe(
-    lightRows(db, ids),
-    Array.map(({ id, createdAt, version }) => ({ id, createdAt, version })),
-  );
+const projectLight =
+  <Projected>(project: (row: LightRow) => Projected) =>
+  (db: DrizzleSqliteDODatabase, ids: readonly string[]): readonly Projected[] =>
+    pipe(lightRows(db, ids), Array.map(project));
 
-const storedStates = (
-  db: DrizzleSqliteDODatabase,
-  ids: readonly string[],
-): readonly StoredState[] =>
-  pipe(
-    lightRows(db, ids),
-    Array.map(({ id, editedAt, describedWith }) => ({ id, editedAt, describedWith })),
-  );
+const trackedRows = projectLight(({ id, createdAt, version }): TrackedRow => ({
+  id,
+  createdAt,
+  version,
+}));
+
+const storedStates = projectLight(({ id, editedAt, describedWith }): StoredState => ({
+  id,
+  editedAt,
+  describedWith,
+}));
 
 const idsInChannelOf = (
   db: DrizzleSqliteDODatabase,

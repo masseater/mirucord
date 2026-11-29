@@ -4,13 +4,11 @@ import { Array, Effect, Option, pipe } from "effect";
 import { guildIngestOf, SCOPE_OF_CONSENT } from "#/features/ingest-messages/model/channel-ingest";
 import type { GuildConsent, GuildIngest } from "#/features/ingest-messages/model/channel-ingest";
 import { db, guild, ingestConsent, loadRoleField } from "#/shared/db/index.server";
-import { findMember } from "#/shared/discord/index.server";
+import { findMember, keepWhereMember } from "#/shared/discord/index.server";
 import type { DiscordRequestError } from "#/shared/discord/index.server";
 import { isGuildManager } from "#/shared/permissions";
 
 import { loadChannels } from "./settings-channels.server.ts";
-
-const MEMBER_CONCURRENCY = 4;
 
 export type ManagedGuild = Readonly<{
   id: string;
@@ -94,29 +92,25 @@ export const listManagedGuilds = (userId: string): Effect.Effect<readonly Manage
       .leftJoin(ingestConsent, eq(ingestConsent.guildId, guild.id)),
   ).pipe(
     Effect.flatMap((rows) =>
-      Effect.forEach(
-        rows,
-        ({ id, icon, consent }) =>
-          managedGuild({ guildId: id, userId }).pipe(
-            Effect.flatMap(
-              Option.match({
-                onNone: () => Effect.succeedNone,
-                onSome: ({ name }) =>
-                  managedIngest(
-                    id,
-                    Option.getOrElse(Option.fromNullOr(consent), (): GuildConsent => "awaiting"),
-                  ).pipe(Effect.map((ingest) => Option.some({ id, name, icon, ingest }))),
-              }),
-            ),
-            Effect.catchTag("DiscordRequestError", () =>
-              Effect.logWarning("Could not check server management").pipe(
-                Effect.annotateLogs({ guildId: id }),
-                Effect.as(Option.none<ManagedGuild>()),
-              ),
+      keepWhereMember(rows, ({ id, icon, consent }) =>
+        managedGuild({ guildId: id, userId }).pipe(
+          Effect.flatMap(
+            Option.match({
+              onNone: () => Effect.succeedNone,
+              onSome: ({ name }) =>
+                managedIngest(
+                  id,
+                  Option.getOrElse(Option.fromNullOr(consent), (): GuildConsent => "awaiting"),
+                ).pipe(Effect.map((ingest) => Option.some({ id, name, icon, ingest }))),
+            }),
+          ),
+          Effect.catchTag("DiscordRequestError", () =>
+            Effect.logWarning("Could not check server management").pipe(
+              Effect.annotateLogs({ guildId: id }),
+              Effect.as(Option.none<ManagedGuild>()),
             ),
           ),
-        { concurrency: MEMBER_CONCURRENCY },
+        ),
       ),
     ),
-    Effect.map(Array.getSomes),
   );

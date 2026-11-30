@@ -55,7 +55,6 @@ Base designs, load estimates and cost estimates on the next scale, not the curre
 - Changing `APP_NAME` or a stack name recreates the resources, including Random values. Before renaming a stack, copy its state to the new stack name.
 - Work that needs the GitHub Actions Secrets API and the Cloudflare Global API Key, such as applying the `mirucord-ci` stack, is done through Remote Control on the user's PC.
 
-### Docs and template
+### Docs
 
 - Do not add new files under docs/. Update existing files and remove finished plans and history.
-- When you change the scaffolding (hooks, lint, CI), make the same change in [masseater/typescript-template](github:masseater/typescript-template) and release it there.

@@ -13,7 +13,7 @@ catalogPrune: true
 catalog:
   "@r_masseater/masseater-utils": 0.1.2
   "@r_masseater/msch": 0.87.6
-  "@cloudflare/workers-types": 5.20261125.1
+  "@cloudflare/workers-types": 5.20261127.1
   "@effect/platform-node": 4.1.7
   "@types/node": 26.6.11
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -40,7 +40,7 @@ catalog:
   type-fest: 6.0.3
   "@yarnpkg/parsers": 3.1.0
   dfx: 1.1.2
-  lucide-react: 1.81.0
+  lucide-react: 1.82.0
   ml-kmeans: 7.0.1
   "@better-auth/drizzle-adapter": 1.7.28
   "@openfeature/core": 1.12.0
@@ -79,7 +79,7 @@ catalogs:
     fallow: 3.49.0
     fallow-similar-code: 3.49.0
     fallow-type-aware: 3.49.0
-    renovate: 44.263.5
+    renovate: 45.1.0
     tailwindcss: 4.3.5
     tsrs: 7.1.0-beta.tsrs5
     typescript: 7.1.0-beta

@@ -30,7 +30,7 @@ catalog:
   simple-icons: 16.38.1
   class-variance-authority: 0.7.1
   clsx: 2.1.1
-  "@cloudflare/vitest-plugin": 1.9.2
+  "@cloudflare/vitest-plugin": 1.10.0
   msw: 3.0.8
   "@msw/cloudflare": 0.2.0
   tailwind-merge: 3.7.1
@@ -77,9 +77,9 @@ catalogs:
     effect: 4.1.7
     elysia: 1.4.32
     fallow: 3.49.0
-    fallow-similar-code: 3.49.0
-    fallow-type-aware: 3.49.0
-    renovate: 45.1.0
+    fallow-similar-code: 3.50.0
+    fallow-type-aware: 3.50.0
+    renovate: 45.3.1
     tailwindcss: 4.3.5
     tsrs: 7.1.0-beta.tsrs5
     typescript: 7.1.0-beta

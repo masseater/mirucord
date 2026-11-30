@@ -1,4 +1,4 @@
-import { run } from "@r_masseater/workers-tracing/effect";
+import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { queryOptions } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";

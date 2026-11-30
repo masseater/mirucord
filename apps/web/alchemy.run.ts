@@ -11,7 +11,7 @@ import {
   state,
 } from "@alchemy.run/cloudflare";
 import type { InferEnv } from "@alchemy.run/cloudflare";
-import { withWorkersTracing } from "@r_masseater/workers-tracing/alchemy";
+import { withWorkersTracing } from "@r_masseater/masseater-utils/workers-tracing/alchemy";
 import { APP_NAME, PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
 import { RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
 import { succeed as succeedProvider } from "alchemy/Provider";

@@ -1,4 +1,4 @@
-import { run } from "@r_masseater/workers-tracing/effect";
+import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { env } from "cloudflare:workers";
 import { ConnectionService, ConnectionVisibility } from "discord-api-types/v10";
 import type { APIConnection, RESTGetAPICurrentUserConnectionsResult } from "discord-api-types/v10";

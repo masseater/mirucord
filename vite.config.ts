@@ -1,3 +1,4 @@
+import { restrictedSyntax as unguardedWorkersAi } from "@r_masseater/masseater-utils/workers-tracing/oxlint";
 import { repositoryConfig } from "@r_masseater/msch/config";
 import {
   cloudflareResourceSyntax,
@@ -6,7 +7,6 @@ import {
   tracedRules,
 } from "@r_masseater/msch/lint";
 import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
-import { restrictedSyntax as unguardedWorkersAi } from "@r_masseater/workers-tracing/oxlint";
 import { Record, pipe } from "effect";
 import { defineConfig } from "vite-plus";
 

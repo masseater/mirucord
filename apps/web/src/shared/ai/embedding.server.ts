@@ -1,4 +1,7 @@
-import { runWorkersAi, WorkersAiError } from "@r_masseater/workers-tracing/workers-ai";
+import {
+  runWorkersAi,
+  WorkersAiError,
+} from "@r_masseater/masseater-utils/workers-tracing/workers-ai";
 import { env } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Schedule, Schema, String as Str } from "effect";
 

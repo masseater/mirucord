@@ -27,9 +27,9 @@ import {
 
 export type AuthOptions = BetterAuthOptions & {
   plugins: [
-    ReturnType<typeof tanstackStartCookies>,
     ReturnType<typeof jwt>,
     ReturnType<typeof mcp>,
+    ReturnType<typeof tanstackStartCookies>,
   ];
 };
 
@@ -82,7 +82,6 @@ const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
       },
     },
     plugins: [
-      tanstackStartCookies(),
       jwt(),
       mcp({
         loginPage: "/sign-in",
@@ -92,6 +91,7 @@ const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
       }),
+      tanstackStartCookies(),
     ],
     secret: bindings.BETTER_AUTH_SECRET,
   }),

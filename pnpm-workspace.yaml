@@ -12,7 +12,7 @@ catalogPrune: true
 
 catalog:
   "@r_masseater/msch": 0.87.3
-  "@cloudflare/workers-types": 5.20261125.1
+  "@cloudflare/workers-types": 5.20261127.1
   "@effect/platform-node": 4.1.7
   "@types/node": 26.6.11
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001

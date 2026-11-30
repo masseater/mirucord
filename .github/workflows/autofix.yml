@@ -37,7 +37,7 @@ jobs:
           ref: ${{ inputs.branch }}
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - uses: masseater/typescript-template/.github/actions/autofix@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+      - uses: masseater/typescript-template/.github/actions/autofix@114283f30e5097a7211a9b1f1a5f4fb67a0ec0aa
         with:
           run-id: ${{ inputs.run_id }}
           branch: ${{ inputs.branch }}
@@ -53,6 +53,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+      - uses: masseater/typescript-template/.github/actions/ci-telemetry@114283f30e5097a7211a9b1f1a5f4fb67a0ec0aa
         with:
           github-token: ${{ github.token }}

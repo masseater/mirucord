@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: $/.github/actions/setup
-      - uses: masseater/typescript-template/.github/actions/verify@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+      - uses: masseater/ecosystems/.github/shared-actions/verify@e4489d044394d552044bea8304cf4b497ab68b82
         with:
           github-token: ${{ github.token }}
 
@@ -54,7 +54,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: head
-        uses: masseater/typescript-template/.github/actions/latest-verified@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+        uses: masseater/ecosystems/.github/shared-actions/latest-verified@e4489d044394d552044bea8304cf4b497ab68b82
         with:
           github-token: ${{ github.token }}
       - if: steps.head.outputs.latest == 'true'
@@ -64,7 +64,7 @@ jobs:
       - if: steps.head.outputs.latest == 'true'
         uses: $/.github/actions/setup
       - if: steps.head.outputs.latest == 'true'
-        uses: masseater/typescript-template/.github/actions/credentials@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+        uses: masseater/ecosystems/.github/shared-actions/credentials@e4489d044394d552044bea8304cf4b497ab68b82
       - if: steps.head.outputs.latest == 'true'
         run: vp run -r --log labeled deploy:production
         env:
@@ -80,6 +80,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e4489d044394d552044bea8304cf4b497ab68b82
         with:
           github-token: ${{ github.token }}

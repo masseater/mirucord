@@ -214,8 +214,8 @@ catalogs:
       specifier: 0.1.4
       version: 0.1.4
     '@r_masseater/msch':
-      specifier: 0.90.0
-      version: 0.90.0
+      specifier: 0.91.1
+      version: 0.91.1
     '@sapphire/bitfield':
       specifier: 2.0.0
       version: 2.0.0
@@ -420,7 +420,7 @@ importers:
         version: 0.1.4(aa9295a256d2fd073f1db78176895a8b)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.90.0(969e00c125970e721dffdaa70d66782c)
+        version: 0.91.1(74a0d436e3e8e956f5bfa51e191eda61)
       '@tanstack/intent':
         specifier: 'catalog:'
         version: 0.5.6
@@ -3571,8 +3571,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/msch@0.90.0':
-    resolution: {integrity: sha512-hVYAFilsHmGj8vKvK2/MVaJ7nF//+lcIq2NSe3B978rhuxePrL0Z83U/cksYOhfcRYQG5KIqIqwvxN7moSOMeg==}
+  '@r_masseater/msch@0.91.1':
+    resolution: {integrity: sha512-bMAThEQnBqBFnbw2J75ZcH0HRKur/BAamFzeUWTYc5fuqzEMob2XY0N17OOVtSkp5I2aMBdMcV7RfDxFzV33JA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -3610,8 +3610,8 @@ packages:
       minimatch:
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.23.3':
-    resolution: {integrity: sha512-vRyaq3zYwYc4JjhM4ahNJcUnHVz19dyrb7kDwFiW1b0nGCxwnqIsz7U9nAH5XBkvz9PU4ctBRiHJ3CASHUHrpw==}
+  '@r_masseater/vite-plus-adopt@0.24.0':
+    resolution: {integrity: sha512-OLL0zs5B4WHyCcZR4uQ3xdro9aVgI09Ncs62M12EPq18ejmI8CUOCkhJpaXhEJe1PjTuJC63OsH+23BoGPsrsw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -8920,8 +8920,8 @@ packages:
   sprintf-js@1.1.3:
     resolution: {integrity: sha512-Oo+0REFV59/rz3gfJNKQiBlwfHaSESl1pcGyABQsnnIfWOFt6JNj5gCog2U6MLZ//IGYD+nA8nI+mTShREReaA==}
 
-  sql-parser-cst@0.45.2:
-    resolution: {integrity: sha512-PpnCMRveTq3G2VISyknsSN3RuVlrJxwu5eAj7KbeXx3HzxTDQKknBAMZAn6K3qqpKew+Br29PhsY+MB0MAG06w==}
+  sql-parser-cst@0.46.1:
+    resolution: {integrity: sha512-yWh7ucPigqpg8g+0ZIUx2hO0TSBtX/6h+7L18zCSC+/lX1/VOZFuBat0SnNn4gt5QnWIpbsbjjoa0lJFI0g3yg==}
 
   srvx@1.0.8:
     resolution: {integrity: sha512-ngFS/J6St4PJfHRHGjr78xkPPtbyXtdMOLNE4x/XZunEK3OhV7aGUWMHf9WTUEy6wm1U0W4okkd82ZFFWRVQTw==}
@@ -12510,7 +12510,7 @@ snapshots:
       react: 19.3.1
       vite-plus: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.90.0(969e00c125970e721dffdaa70d66782c)':
+  '@r_masseater/msch@0.91.1(74a0d436e3e8e956f5bfa51e191eda61)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.2.1(@opentelemetry/api@1.10.0))
@@ -12530,7 +12530,7 @@ snapshots:
       '@r_masseater/oxlint-plugin-decision': 0.9.1(@effect/platform-node-shared@4.1.7(effect@4.1.7))(effect@4.1.7)(oxlint@1.94.0(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1)))
       '@r_masseater/oxlint-typed-rules': 0.6.5(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja': 0.3.3(@r_masseater/y8@0.7.5(cd556380980329f8e803432f986eea74))(effect@4.1.7)(minimatch@11.0.9)
-      '@r_masseater/vite-plus-adopt': 0.23.3(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.7(8fcee3c8e210588269b35ea109424cd2))(@r_masseater/masseater-utils@0.1.4(aa9295a256d2fd073f1db78176895a8b))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.7)(fflate@0.8.3)(supports-color@7.2.0)(tsrs@7.1.0-beta.tsrs5)(typescript@7.1.0-beta)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))
+      '@r_masseater/vite-plus-adopt': 0.24.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.7(8fcee3c8e210588269b35ea109424cd2))(@r_masseater/masseater-utils@0.1.4(aa9295a256d2fd073f1db78176895a8b))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.7)(fflate@0.8.3)(supports-color@7.2.0)(tsrs@7.1.0-beta.tsrs5)(typescript@7.1.0-beta)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))
       '@r_masseater/wism': 0.4.6(8fcee3c8e210588269b35ea109424cd2)
       '@r_masseater/y8': 0.7.5(cd556380980329f8e803432f986eea74)
       '@shadcn/lint': 0.2.5(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))
@@ -12547,7 +12547,7 @@ snapshots:
       oxlint-plugin-eslint: 1.95.0
       rolldown: 1.3.4
       semver: 7.8.6
-      sql-parser-cst: 0.45.2
+      sql-parser-cst: 0.46.1
       textlint-filter-rule-comments: 1.3.0
       textlint-rule-preset-ja-technical-writing: 12.1.0(supports-color@7.2.0)
       toml-eslint-parser: 1.0.3
@@ -12593,7 +12593,7 @@ snapshots:
     optionalDependencies:
       minimatch: 11.0.9
 
-  '@r_masseater/vite-plus-adopt@0.23.3(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.7(8fcee3c8e210588269b35ea109424cd2))(@r_masseater/masseater-utils@0.1.4(aa9295a256d2fd073f1db78176895a8b))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.7)(fflate@0.8.3)(supports-color@7.2.0)(tsrs@7.1.0-beta.tsrs5)(typescript@7.1.0-beta)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))':
+  '@r_masseater/vite-plus-adopt@0.24.0(@andrewbranch/untar.js@1.0.4)(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@0.3.7(8fcee3c8e210588269b35ea109424cd2))(@r_masseater/masseater-utils@0.1.4(aa9295a256d2fd073f1db78176895a8b))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.1.7)(fflate@0.8.3)(supports-color@7.2.0)(tsrs@7.1.0-beta.tsrs5)(typescript@7.1.0-beta)(validate-npm-package-name@8.0.0)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@7.2.0)(typescript@7.1.0-beta))(terser@5.51.2)(typescript@7.1.0-beta)(yaml@2.9.1))':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -18347,7 +18347,7 @@ snapshots:
 
   sprintf-js@1.1.3: {}
 
-  sql-parser-cst@0.45.2: {}
+  sql-parser-cst@0.46.1: {}
 
   srvx@1.0.8: {}
 

@@ -7,6 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: masseater/typescript-template/.github/actions/setup@562e6a10f67311fd9c46ea6a23fad586b3630a4c
+    - uses: masseater/ecosystems/.github/shared-actions/setup@e4489d044394d552044bea8304cf4b497ab68b82
       with:
         cache: ${{ inputs.cache }}

@@ -16,6 +16,7 @@
     ],
   },
   "typeAware": { "enabled": true, "require": "complete" },
+  "ignoreExportsUsedInFile": true,
   "failOnParseError": true,
   "ignoreDependencies": [
     "@effect/language-service",
@@ -23,6 +24,7 @@
     "fallow-similar-code",
   ],
   "ignorePatterns": [".claude/**"],
+  "ignoreExports": [{ "file": "**/routeTree.gen.ts", "exports": ["*"] }],
   "audit": { "gate": "all" },
   "security": {
     "categories": {
@@ -105,6 +107,7 @@
       "name": "alchemy",
       "enablers": ["alchemy"],
       "entryPoints": ["alchemy.run.ts", "alchemy.ci.ts", "*.worker.ts"],
+      "usedExports": [{ "pattern": "alchemy.{run,ci}.ts", "exports": ["default"] }],
     },
     {
       "name": "cloudflare-durable-objects",
@@ -160,11 +163,13 @@
       "name": "better-auth-cli",
       "enablers": ["auth"],
       "entryPoints": ["auth.config.ts"],
+      "usedExports": [{ "pattern": "auth.config.ts", "exports": ["auth"] }],
     },
     {
       "name": "drizzle-kit-configs",
       "enablers": ["drizzle-kit"],
       "entryPoints": ["drizzle.*.config.ts"],
+      "usedExports": [{ "pattern": "drizzle.*.config.ts", "exports": ["default"] }],
     },
     {
       "name": "tanstack-intent",

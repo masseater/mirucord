@@ -11,8 +11,8 @@ catalogMode: prefer
 catalogPrune: true
 
 catalog:
-  "@r_masseater/masseater-utils": 0.1.6
-  "@r_masseater/msch": 0.96.0
+  "@r_masseater/masseater-utils": 0.1.8
+  "@r_masseater/msch": 0.103.0
   "@cloudflare/workers-types": 5.20261128.1
   "@effect/platform-node": 4.1.7
   "@types/node": 26.6.11

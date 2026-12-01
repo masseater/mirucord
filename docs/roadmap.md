@@ -34,7 +34,7 @@ Discord で見える事実だけを返し、人同士の関係の解釈は使う
 
 ## 課金
 
-Developer Policy 18 は API Data の販売・商業化を禁じる。課金は機能（プランに含む DL 回数、または DL の権利の都度購入）に付け、データの件数に値段を付けない。
+Developer Policy 18 は API Data の販売・商業化を禁じる。課金の対象は機能であり、プランに含む DL 回数か DL の権利の都度購入がそれにあたる。データの件数に値段は付けない。
 Developer Policy の Monetization Requirements は、Premium Apps の対応地域で有料機能を Discord 経由でも同価格以下で売ることを求める。日本は対象外だが、「地域」が開発者と購入者のどちらを指すかは規約から決められないので、併設するかを決める。
 
 ## Message Content intent の審査
@@ -45,3 +45,8 @@ Developer Policy の Monetization Requirements は、Premium Apps の対応地�
 
 本番を masseater.dev のサブドメインのまま続けるか、mirucord 専用のドメインを取るかを決める。
 決まったら、そのドメインで Developer Portal の Privacy Policy URL と Terms of Service URL を設定する。Privacy Policy URL は Developer Terms of Service 5(a) が求めている。
+
+## 通話の文字起こし
+
+通話を文字起こしして外部のサイトに出す Discord Bot を、mirucord に入れるかを決める。持ち主が 2026-11-18 に案を出したが、mirucord に作るかどうかはまだ答えが出ていない。
+Discord は 2026-03-01 から通話にエンドツーエンド暗号化（DAVE）を必須にし、Bot が通話の音声を受け取る手段は公式にない。作る前にこの二点を確かめる。

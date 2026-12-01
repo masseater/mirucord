@@ -4,6 +4,7 @@ import {
   D1,
   Queues,
   R2,
+  Rum,
   SecretsStore,
   Website,
   Workers,
@@ -13,7 +14,7 @@ import {
 import type { InferEnv } from "@alchemy.run/cloudflare";
 import { withWorkersTracing } from "@r_masseater/masseater-utils/workers-tracing/alchemy";
 import { APP_NAME, PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
-import { RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
+import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
 import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Match, Option, Redacted, Schema } from "effect";
 import type { Context } from "effect";
@@ -30,7 +31,6 @@ import {
 } from "./src/shared/config/index.ts";
 
 const PRODUCTION_STAGE = "prod";
-const CF_BEACON_TOKEN = "05cc8ac1b77246cf8c28e93350689c0b";
 const NOT_FOUND = 404;
 const DEFAULT_MAX_GUILDS = String(FREE_GUILD_LIMIT);
 const WORKER_ISSUES = "Mirucord.WorkerIssues";
@@ -223,8 +223,19 @@ const storage = Effect.gen(function* storage() {
   return { DB, INGEST, SEARCH };
 });
 
+const webAnalytics = Effect.gen(function* webAnalytics() {
+  if ((yield* Stage) === PRODUCTION_STAGE) {
+    return yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(
+      AdoptPolicy.adopt(true),
+      RemovalPolicy.protect(),
+    );
+  }
+  return Rum.Site.lookup({ host: SITE_HOST });
+});
+
 const web = Effect.gen(function* web() {
   const { DB, INGEST, SEARCH } = yield* storage;
+  const { siteToken: CF_BEACON_TOKEN } = yield* webAnalytics;
   const BETTER_AUTH_SECRET = yield* makeRandom("BetterAuthSecret");
   const MASTER_KEY = yield* masterKey;
   const { discord, release, operations } = yield* settings;

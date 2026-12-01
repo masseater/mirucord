@@ -13,15 +13,6 @@ export default defineConfig({
     lint: {
       overrides: [
         { files: ["src/**/*.{ts,tsx}"], use: ["decision"] },
-        {
-          files: ["src/**/*.{ts,tsx}"],
-          excludeFiles: [
-            "src/shared/config/brand.ts",
-            "src/shared/config/site.ts",
-            "src/shared/crypto/keyring.server.ts",
-          ],
-          use: ["brand"],
-        },
         { files: ["src/**/*.{ts,tsx}"], excludeFiles: ["**/*.test.ts"], use: ["traced"] },
         {
           files: ["src/**/*.{ts,tsx}"],

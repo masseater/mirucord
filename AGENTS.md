@@ -25,6 +25,11 @@ The base stack is TypeScript 7, Effect, Alchemy and Cloudflare.
 - Read a workspace's AGENTS.md before changing that workspace.
 - The Discord Gateway connection and the HTTP Worker are separate workspaces, and main's CI deploys both.
 - Do not land parts ahead of their users; put them in the same PR as the code that uses them.
+- Return only facts visible in Discord. Interpreting relationships is the caller's job (Developer Policy 16).
+- Remove a feature that nothing uses instead of keeping it (the audit log, invites, server events and thread participants were removed).
+- Linked accounts are opt-in `connections` of the member with visibility 1 only. Store only kind, name, verified and the published date, revoke the token after reading, and answer only for people currently in the server.
+- Do not collect presence.
+- Add features to main stage by stage.
 
 ### Expected scale and performance requirements
 

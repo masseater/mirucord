@@ -13,7 +13,7 @@ catalogPrune: true
 catalog:
   "@r_masseater/masseater-utils": 0.1.9
   "@r_masseater/msch": 0.114.0
-  "@cloudflare/workers-types": 5.20261128.1
+  "@cloudflare/workers-types": 5.20261129.1
   "@effect/platform-node": 4.1.7
   "@types/node": 26.6.11
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -27,7 +27,7 @@ catalog:
   "@better-auth/mcp": 1.7.29
   jose: 6.2.18
   "@better-auth/oauth-provider": 1.7.29
-  simple-icons: 16.38.1
+  simple-icons: 16.39.0
   class-variance-authority: 0.7.1
   clsx: 2.1.1
   "@cloudflare/vitest-plugin": 1.10.0

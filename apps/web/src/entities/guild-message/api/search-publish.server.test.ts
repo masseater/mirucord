@@ -79,7 +79,9 @@ it.effect("finds published messages newest first and only in the asked channels"
       messageAt({ index: THIRD, tokens: [WORD], channelId: OTHER_CHANNEL }),
     ]);
     const beforePublish = yield* find({ guildId: "910", tokens: [WORD] });
+
     expect(beforePublish).toStrictEqual({ total: 0, ids: [] });
+
     yield* publish("910");
     const published = yield* Effect.all(
       {
@@ -93,6 +95,7 @@ it.effect("finds published messages newest first and only in the asked channels"
       },
       { concurrency: 1 },
     );
+
     expect(published).toStrictEqual({
       word: { total: 2, ids: [idOf(SECOND), idOf(FIRST)] },
       bothWords: { total: 1, ids: [idOf(SECOND)] },
@@ -114,7 +117,9 @@ it.effect("drops edited and removed messages at once and finds new text once pub
     yield* write("920", [messageAt({ index: SECOND, tokens: [OTHER_WORD] })]);
     yield* remove("920", THIRD);
     const beforePublish = yield* find({ guildId: "920", tokens: [WORD] });
+
     expect(beforePublish).toStrictEqual({ total: 1, ids: [idOf(FIRST)] });
+
     yield* publish("920");
     const published = yield* Effect.all(
       {
@@ -123,6 +128,7 @@ it.effect("drops edited and removed messages at once and finds new text once pub
       },
       { concurrency: 1 },
     );
+
     expect(published).toStrictEqual({
       word: { total: 1, ids: [idOf(FIRST)] },
       editedText: { total: 1, ids: [idOf(SECOND)] },
@@ -140,6 +146,7 @@ const sealHistory = Effect.gen(function* sealed() {
     },
     { concurrency: 1 },
   );
+
   expect(history).toStrictEqual({
     total: SEALED_ROWS,
     edgePage: {
@@ -164,6 +171,7 @@ const editSealed = Effect.gen(function* edited() {
     },
     { concurrency: 1 },
   );
+
   expect(published).toStrictEqual({
     keptTotal: SEALED_ROWS - LOST_ROWS,
     editedText: { total: 1, ids: [idOf(EDITED)] },
@@ -175,6 +183,7 @@ const growHistory = Effect.gen(function* grown() {
   yield* publish("930", GROWN_PUBLISHES);
   const total = GROWN_ROWS - LOST_ROWS;
   const page = yield* find({ guildId: "930", tokens: [WORD], offset: total - THIRD, limit: PAGE });
+
   expect(page).toStrictEqual({ total, ids: [idOf(SECOND), idOf(FIRST), idOf(OLDEST)] });
 });
 
@@ -182,6 +191,7 @@ const splitHistory = Effect.gen(function* split() {
   yield* seedRange({ guildId: "930", from: GROWN_ROWS, upTo: SPLIT_ROWS });
   yield* publish("930", SPLIT_PUBLISHES);
   const newestPage = yield* find({ guildId: "930", tokens: [WORD], limit: SECOND });
+
   expect(newestPage).toStrictEqual({
     total: SPLIT_ROWS - LOST_ROWS,
     ids: [idOf(SPLIT_ROWS - FIRST), idOf(SPLIT_ROWS - SECOND)],
@@ -190,6 +200,7 @@ const splitHistory = Effect.gen(function* split() {
 
 const archiveHistory = Effect.gen(function* archived() {
   const head = yield* readHead("930");
+
   expect(Option.isSome(Option.fromUndefinedOr(head.archive))).toBe(true);
   expect(
     pipe(
@@ -197,6 +208,7 @@ const archiveHistory = Effect.gen(function* archived() {
       Array.filter((entry) => entry.kind === "sealed" && !entry.archived),
     ).length,
   ).toBeLessThanOrEqual(SECOND);
+
   yield* write("930", [messageAt({ index: ARCHIVED_EDIT, tokens: [OTHER_WORD] })]);
   yield* remove("930", ARCHIVED_REMOVAL);
   yield* publish("930");
@@ -209,6 +221,7 @@ const archiveHistory = Effect.gen(function* archived() {
     },
     { concurrency: 1 },
   );
+
   expect(published).toStrictEqual({
     oldestPage: { total, ids: [idOf(FIRST), idOf(OLDEST)] },
     editedText: { total: 2, ids: [idOf(ARCHIVED_EDIT), idOf(EDITED)] },
@@ -232,6 +245,7 @@ it.effect("removes every search file when the server is cleared", () =>
     yield* publish("940");
     yield* Effect.promise(() => guildStore("940").clear());
     const afterClear = yield* find({ guildId: "940", tokens: [WORD] });
+
     expect(afterClear).toStrictEqual({ total: 0, ids: [] });
   }),
 );
@@ -242,11 +256,16 @@ it.effect("keeps new messages for the next flush when an alarm comes early", () 
     yield* publish("950");
     yield* write("950", [messageAt({ index: SECOND, tokens: [OTHER_WORD] })]);
     const alarmed = yield* Effect.promise(() => runDurableObjectAlarm(guildStore("950")));
+
     expect(alarmed).toBe(true);
+
     const unflushedTotal = yield* totalOf({ guildId: "950", tokens: [OTHER_WORD] });
+
     expect(unflushedTotal).toBe(NOTHING);
+
     yield* publish("950");
     const afterPublish = yield* find({ guildId: "950", tokens: [OTHER_WORD] });
+
     expect(afterPublish).toStrictEqual({ total: 1, ids: [idOf(SECOND)] });
   }),
 );
@@ -258,13 +277,16 @@ it.effect(
       yield* seedRange({ guildId: "960", from: OLDEST, upTo: MANY_PIECES_ROWS });
       yield* publish("960", MANY_PUBLISHES);
       const head = yield* readHead("960");
+
       expect(
         pipe(
           head.segments,
           Array.filter((entry) => entry.kind === "sealed" && !entry.archived),
         ).length,
       ).toBeLessThanOrEqual(SECOND);
+
       const piecesTotal = yield* totalOf({ guildId: "960", tokens: [WORD] });
+
       expect(piecesTotal).toBe(MANY_PIECES_ROWS);
     }),
   BIG_TIMEOUT,

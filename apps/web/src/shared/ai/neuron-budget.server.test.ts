@@ -26,9 +26,12 @@ describe("neuron budget", () => {
         },
         { concurrency: 1 },
       );
+
       expect(firstDay).toStrictEqual({ backfill: true, overflow: false, query: true, live: false });
+
       yield* TestClock.adjust("1 day");
       const nextDay = yield* spendNeurons("background", WHOLE_BACKFILL);
+
       expect(nextDay).toBe(true);
     }),
   );
@@ -38,11 +41,16 @@ describe("neuron budget", () => {
       yield* TestClock.adjust("5 days");
       yield* settleNeurons(OVERSPENT);
       const query = yield* spendNeurons("query", ONE);
+
       expect(query).toBe(false);
+
       yield* settleNeurons(REFUND);
       const background = yield* spendNeurons("background", ONE);
+
       expect(background).toBe(false);
+
       const live = yield* spendNeurons("live", IMAGE);
+
       expect(live).toBe(true);
     }),
   );

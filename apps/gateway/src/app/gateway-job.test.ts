@@ -52,6 +52,7 @@ it("carries a created or edited message with its body", () => {
     Discord.GatewayDispatchEvents.MessageUpdate,
   ]) {
     const jobs = Option.toArray(jobOf(event, { ...FULL_MESSAGE, extra: "ignored" }));
+
     expect(
       pipe(
         jobs,
@@ -80,6 +81,7 @@ it("keeps the latest body of a message edited twice in a row", () => {
       Array.flatMap((job) => Option.toArray(job)),
     ),
   );
+
   expect(
     pipe(
       merged,
@@ -183,6 +185,7 @@ it("splits a large burst into jobs of at most a hundred messages", () => {
     ids,
     Array.map((id): GatewayJob => ({ ...job, messageIds: [id] })),
   );
+
   expect(mergeJobs(burst)).toStrictEqual([
     { ...job, messageIds: Array.take(ids, MESSAGES_PER_JOB) },
     { ...job, messageIds: Array.drop(ids, MESSAGES_PER_JOB) },
@@ -199,6 +202,7 @@ it("asks to sync a server whose channels, threads, or roles changed", () => {
       Option.some({ kind: "sync", guildId: "700" }),
     );
   }
+
   expect(jobOf(Discord.GatewayDispatchEvents.GuildUpdate, { id: "700" })).toStrictEqual(
     Option.some({ kind: "sync", guildId: "700" }),
   );
@@ -248,6 +252,7 @@ it("keeps only the latest change of each member in a batch", () => {
       user: MEMBER.user,
     }),
   );
+
   expect(mergeJobs([...joined, ...left])).toStrictEqual([
     { kind: "depart", guildId: "700", userIds: ["901"] },
   ]);

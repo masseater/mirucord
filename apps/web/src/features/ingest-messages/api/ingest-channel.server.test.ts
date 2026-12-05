@@ -88,6 +88,7 @@ it.effect("forgets a stored message missing from a channel's whole latest histor
     );
     yield* ingestChannel({ guildId: GUILD, channelId: CHANNEL });
     const stored = yield* storedIds;
+
     expect(stored.has(DELETED)).toBe(false);
     expect(stored.has(KEPT)).toBe(true);
   }),
@@ -137,6 +138,7 @@ it.effect("queues the next run of a channel whose history is still pending", () 
     const sendBatch = vi.spyOn(env.INGEST, "sendBatch");
     yield* ingestChannel({ guildId: GUILD, channelId: BACKFILLING });
     const oldest = yield* savedOldest;
+
     expect(Option.isSome(oldest)).toBe(true);
     expect(sendBatch).toHaveBeenCalledWith([
       {
@@ -157,6 +159,7 @@ it.effect("drops a queued run whose history was already advanced by another run"
     const sendBatch = vi.spyOn(env.INGEST, "sendBatch");
     yield* ingestChannel({ guildId: GUILD, channelId: BACKFILLING, resumeBefore: STALE_CURSOR });
     const oldest = yield* savedOldest;
+
     expect(oldest).toStrictEqual(before);
     expect(sendBatch).not.toHaveBeenCalled();
   }),

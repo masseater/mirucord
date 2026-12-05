@@ -83,6 +83,7 @@ it("keeps every voice change in order and drops those older than a snapshot", ()
   };
   const moved = jobsOf(Discord.GatewayDispatchEvents.VoiceStateUpdate, voiceState("721"), MOVED_AT);
   const left = jobsOf(Discord.GatewayDispatchEvents.VoiceStateUpdate, voiceState(LEFT), MOVED_AT);
+
   expect(mergeJobs([...joined, snapshot, ...moved, ...left])).toStrictEqual([
     snapshot,
     {

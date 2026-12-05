@@ -28,6 +28,7 @@ it("treats the owner as a manager", () => {
 
 it("requires Manage Server or Administrator for other members", () => {
   const member = { guildId: GUILD, ownerId: OWNER, userId: USER, rolePermissions };
+
   expect(isGuildManager({ ...member, memberRoleIds: [MANAGER_ROLE] })).toBe(true);
   expect(isGuildManager({ ...member, memberRoleIds: [] })).toBe(false);
   expect(

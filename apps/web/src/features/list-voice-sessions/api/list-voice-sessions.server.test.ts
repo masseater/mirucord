@@ -84,6 +84,7 @@ const usersOf = (sessions: (typeof Sessions.Type)["sessions"]): readonly string[
 it.effect("lists voice sessions in the channels you can see, newest join first", () =>
   Effect.gen(function* visible() {
     const { total, sessions } = yield* listVoice({ serverId: GUILD_A });
+
     expect({ total, sessions }).toStrictEqual({
       total: 2,
       sessions: [
@@ -111,6 +112,7 @@ it.effect("keeps the sessions of the given people that overlap a span", () =>
       since: DateTime.formatIso(EVENING),
     });
     const { sessions: alice } = yield* listVoice({ serverId: GUILD_A, userIds: [ALICE] });
+
     expect({ afterNoon: usersOf(afterNoon), alice: usersOf(alice) }).toStrictEqual({
       afterNoon: [BOB],
       alice: [ALICE],
@@ -121,6 +123,7 @@ it.effect("keeps the sessions of the given people that overlap a span", () =>
 it.effect("returns no sessions before the admin consents", () =>
   Effect.gen(function* notConsented() {
     const { ingest, sessions } = yield* listVoice({ serverId: GUILD_B });
+
     expect({ ingest, sessions }).toStrictEqual({ ingest: "notConsented", sessions: [] });
   }),
 );
@@ -129,6 +132,7 @@ it.effect("pages with the nextCursor until the last page has none", () =>
   Effect.gen(function* paged() {
     const first = yield* listVoice({ serverId: GUILD_A, limit: 1 });
     const second = yield* listVoice({ serverId: GUILD_A, limit: 1, cursor: first.nextCursor });
+
     expect({
       first: usersOf(first.sessions),
       second: usersOf(second.sessions),
@@ -146,6 +150,7 @@ it.effect("refuses a cursor that was not made by this tool", () =>
       name: "list_voice_sessions",
       args: { serverId: GUILD_A, cursor: "not-a-cursor" },
     });
+
     expect(isError).toBe(true);
   }),
 );

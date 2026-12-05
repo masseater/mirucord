@@ -62,6 +62,7 @@ it.effect("stores the member list of a consented server", () =>
   Effect.gen(function* listed() {
     yield* syncMembers(GUILD);
     const members = yield* storedMembers({ guildId: GUILD, includeLeft: false });
+
     expect(
       pipe(
         members,
@@ -83,6 +84,7 @@ it.effect("keeps the join time when an update does not carry it", () =>
       members: [{ user: { id: BOB, username: "bob" }, nick: "ぼぶ", roles: ["850"] }],
     });
     const members = yield* storedMembers({ guildId: GUILD, includeLeft: false });
+
     expect(Array.findFirst(members, ({ userId }) => userId === BOB)).toMatchObject(
       Option.some({
         roles: ["850"],
@@ -102,6 +104,7 @@ it.effect("marks people who left instead of forgetting them", () =>
       everyone,
       Array.filter(({ leftAt }) => leftAt !== STILL_HERE),
     );
+
     expect({
       present: idsOf(present),
       left: idsOf(left),
@@ -113,6 +116,7 @@ it.effect("stores nothing for a server whose admin has not consented", () =>
   Effect.gen(function* quiet() {
     yield* syncMembers(QUIET_GUILD);
     const members = yield* storedMembers({ guildId: QUIET_GUILD, includeLeft: true });
+
     expect(members).toStrictEqual([]);
   }),
 );

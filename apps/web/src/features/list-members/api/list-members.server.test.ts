@@ -114,6 +114,7 @@ const idsOf = (members: readonly Readonly<{ id: string }>[]): readonly string[] 
 it.effect("lists the members still in the server, earliest join first, with role names", () =>
   Effect.gen(function* directory() {
     const { total, members } = yield* listMembers({ serverId: GUILD_A });
+
     expect({ total, ids: idsOf(members) }).toStrictEqual({ total: 2, ids: [ALICE, BOB] });
     expect(
       Array.head(members).pipe(Option.map(({ nick, roles }) => ({ nick, roles }))),
@@ -125,6 +126,7 @@ it.effect("finds members by any of their names", () =>
   Effect.gen(function* byName() {
     const { members: byUsername } = yield* listMembers({ serverId: GUILD_A, query: "BO" });
     const { members: byNick } = yield* listMembers({ serverId: GUILD_A, query: "ありす" });
+
     expect({ byUsername: idsOf(byUsername), byNick: idsOf(byNick) }).toStrictEqual({
       byUsername: [BOB],
       byNick: [ALICE],
@@ -135,6 +137,7 @@ it.effect("finds members by any of their names", () =>
 it.effect("looks up people by ID, including those who left", () =>
   Effect.gen(function* byId() {
     const { members } = yield* listMembers({ serverId: GUILD_A, userIds: [CAROL] });
+
     expect(
       pipe(
         members,
@@ -147,6 +150,7 @@ it.effect("looks up people by ID, including those who left", () =>
 it.effect("returns no members before the admin consents", () =>
   Effect.gen(function* notConsented() {
     const { ingest, members } = yield* listMembers({ serverId: GUILD_B });
+
     expect({ ingest, members }).toStrictEqual({ ingest: "notConsented", members: [] });
   }),
 );
@@ -154,6 +158,7 @@ it.effect("returns no members before the admin consents", () =>
 it.effect("carries the accounts each current member chose to show", () =>
   Effect.gen(function* linked() {
     const { members } = yield* listMembers({ serverId: GUILD_A });
+
     expect(
       pipe(
         members,

@@ -69,6 +69,7 @@ it.effect("records a stay per channel as people join, move and leave", () =>
       ],
     });
     const sessions = yield* storedSessions(MOVING_GUILD);
+
     expect(sessions).toStrictEqual([
       {
         userId: ALICE,
@@ -110,6 +111,7 @@ it.effect("reconciles open stays with who is in voice after reconnecting", () =>
       ],
     });
     const sessions = yield* storedSessions(SNAPSHOT_GUILD);
+
     expect(sessions).toStrictEqual([
       {
         userId: ALICE,
@@ -147,6 +149,7 @@ it.effect("records nothing before the admin consents", () =>
       changes: [{ userId: ALICE, channelId: LOUNGE, at: JOINED_AT }],
     });
     const sessions = yield* storedSessions(QUIET_GUILD);
+
     expect(sessions).toStrictEqual([]);
   }),
 );

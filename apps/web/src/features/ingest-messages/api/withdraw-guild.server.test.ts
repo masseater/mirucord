@@ -98,10 +98,10 @@ const deliverWithdrawal = (guildId: string, attempts: number): Effect.Effect<voi
     {
       body: { kind: "withdraw", guildId },
       attempts,
-      ack: () => {
+      ack: (): void => {
         handled.acked += ONCE;
       },
-      retry: () => {
+      retry: (): void => {
         handled.retried += ONCE;
       },
     },
@@ -118,6 +118,7 @@ it.effect("removes every message before the consent goes away", () =>
     yield* seedGuild(guildId);
     yield* withdrawGuild(guildId);
     const rows = yield* rowsOf(guildId);
+
     expect(rows).toStrictEqual({ consents: 0, messages: 0 });
   }),
 );
@@ -129,8 +130,11 @@ it.effect("keeps the consent when the stored data could not be removed", () =>
     breakGuildArchive();
     const exit = yield* Effect.exit(withdrawGuild(guildId));
     vi.restoreAllMocks();
+
     expect(Exit.isFailure(exit)).toBe(true);
+
     const rows = yield* rowsOf(guildId);
+
     expect(rows).toStrictEqual({ consents: 1, messages: STORED });
   }),
 );
@@ -142,9 +146,12 @@ it.effect("marks the consent as withdrawing and queues the deletion", () =>
     const send = vi.spyOn(env.INGEST, "send");
     yield* requestWithdrawal(guildId);
     const state = yield* stateOf(guildId);
+
     expect(state).toStrictEqual(["withdrawing"]);
     expect(send).toHaveBeenCalledWith({ kind: "withdraw", guildId });
+
     const rows = yield* rowsOf(guildId);
+
     expect(rows).toStrictEqual({ consents: 1, messages: STORED });
   }),
 );
@@ -155,8 +162,11 @@ it.effect("deletes everything when the queued withdrawal runs", () =>
     yield* seedGuild(guildId);
     yield* requestWithdrawal(guildId);
     yield* deliverWithdrawal(guildId, FIRST_ATTEMPT);
+
     expect(handled).toStrictEqual({ acked: ONCE, retried: NEVER });
+
     const rows = yield* rowsOf(guildId);
+
     expect(rows).toStrictEqual({ consents: 0, messages: 0 });
   }),
 );
@@ -169,11 +179,14 @@ it.effect("gives the consent back when the queued withdrawal keeps failing", () 
     breakGuildArchive();
     yield* deliverWithdrawal(guildId, LAST_ATTEMPT);
     vi.restoreAllMocks();
+
     expect(handled).toStrictEqual({ acked: NEVER, retried: ONCE });
+
     const restored = yield* Effect.all(
       { state: stateOf(guildId), rows: rowsOf(guildId) },
       { concurrency: 1 },
     );
+
     expect(restored).toStrictEqual({
       state: ["granted"],
       rows: { consents: 1, messages: STORED },

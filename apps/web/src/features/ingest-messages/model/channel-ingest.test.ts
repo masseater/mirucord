@@ -45,6 +45,7 @@ it("follows the posts of a forum", () => {
   const empty = forumRowOf(FORUM, []);
   const halfway = forumRowOf(FORUM, [DONE_POST, row("readable", EMPTY)]);
   const finished = forumRowOf(FORUM, [DONE_POST, DONE_POST]);
+
   expect(ingestOf(GRANTED, empty)).toBe("waiting");
   expect(ingestOf(GRANTED, halfway)).toBe("backfilling");
   expect(ingestOf(GRANTED, finished)).toBe("done");
@@ -53,6 +54,7 @@ it("follows the posts of a forum", () => {
 
 it("pauses a forum the bot can no longer see", () => {
   const hidden = forumRowOf({ botAccess: "hidden" }, [DONE_POST]);
+
   expect(ingestOf(GRANTED, hidden)).toBe("paused");
 });
 

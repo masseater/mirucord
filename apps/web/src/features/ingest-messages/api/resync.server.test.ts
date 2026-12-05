@@ -90,11 +90,14 @@ it.effect("a new gateway session forgets departed servers and queues a catch-up 
   Effect.gen(function* resync() {
     const sendBatch = vi.spyOn(env.INGEST, "sendBatch");
     yield* resyncGuilds;
+
     expect(sendBatch).toHaveBeenCalledWith([
       { body: { kind: "catchUp", guildId: KEPT } },
       { body: { kind: "catchUp", guildId: JOINED } },
     ]);
+
     const guilds = yield* Effect.promise(storedGuilds);
+
     expect(
       pipe(
         guilds,
@@ -107,8 +110,11 @@ it.effect("a new gateway session forgets departed servers and queues a catch-up 
 it.effect("a catch-up stores and welcomes a server that joined while the gateway was away", () =>
   Effect.gen(function* catchUp() {
     yield* catchUpGuild(JOINED);
+
     expect(welcomed).toStrictEqual([DIRECT_CHANNEL]);
+
     const guilds = yield* Effect.promise(storedGuilds);
+
     expect(guilds).toStrictEqual([
       { id: KEPT, name: `guild ${KEPT}` },
       { id: JOINED, name: `renamed ${JOINED}` },
@@ -130,6 +136,7 @@ it.effect("a catch-up skips a channel whose type this build does not know", () =
     const stored = yield* Effect.promise(() =>
       db.select({ id: channel.id }).from(channel).where(eq(channel.guildId, JOINED)),
     );
+
     expect(stored).toStrictEqual([{ id: "801" }]);
   }),
 );

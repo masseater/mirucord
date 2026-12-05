@@ -28,6 +28,7 @@ it("resumes as soon as the bot can read the channel again", () => {
 it("keeps stored messages until the retention period ends", () => {
   const almost = DateTime.addDuration(HIDDEN_AT, Duration.days(ONE_DAY_SHORT));
   const ended = DateTime.addDuration(HIDDEN_AT, Duration.days(RETENTION_DAYS));
+
   expect(isPastRetention(HIDDEN, almost)).toBe(false);
   expect(isPastRetention(HIDDEN, ended)).toBe(true);
   expect(isPastRetention(READABLE, ended)).toBe(false);

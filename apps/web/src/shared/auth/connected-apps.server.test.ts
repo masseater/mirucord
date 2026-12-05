@@ -79,6 +79,7 @@ it.effect("lists the apps a user connected, named by the client", () =>
     yield* seedGrant({ userId: "u1", clientId: "claude" });
     yield* seedGrant({ userId: "u1", clientId: "nameless" });
     const apps = yield* listConnectedApps("u1");
+
     expect(apps).toStrictEqual([
       { clientId: "claude", name: "Claude", ...DATES },
       { clientId: "nameless", name: "nameless", ...DATES },
@@ -108,6 +109,7 @@ it.effect("disconnects one app of one user and keeps every other grant", () =>
       },
       { concurrency: 1 },
     );
+
     expect(remaining).toStrictEqual({
       u3: [{ clientId: "other-2", name: "Other", ...DATES }],
       u4: [{ clientId: "claude-2", name: "Claude", ...DATES }],

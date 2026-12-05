@@ -87,6 +87,7 @@ afterAll(() => {
 it.effect("lists the posts stored under a forum, newest first, with their messages", () =>
   Effect.gen(function* listed() {
     const posts = yield* forumPosts({ guildId: GUILD, userId: OWNER, channelId: FORUM });
+
     expect(posts).toStrictEqual({
       status: "ready",
       posts: [
@@ -100,6 +101,7 @@ it.effect("lists the posts stored under a forum, newest first, with their messag
 it.effect("refuses the posts to someone who does not manage the server", () =>
   Effect.gen(function* refused() {
     const posts = yield* forumPosts({ guildId: GUILD, userId: STRANGER, channelId: FORUM });
+
     expect(posts).toStrictEqual({ status: "forbidden" });
   }),
 );

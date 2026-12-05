@@ -82,6 +82,7 @@ afterAll(() => {
 it.effect("lists only the servers the user belongs to", () =>
   Effect.gen(function* listServers() {
     const ids = yield* idsOf("servers")(callTool({ name: "list_servers", args: {} }));
+
     expect(ids).toStrictEqual([GUILD_A, GUILD_B, GUILD_D]);
   }),
 );
@@ -91,6 +92,7 @@ it.effect("lists only the channels the user can read", () =>
     const ids = yield* idsOf("channels")(
       callTool({ name: "list_channels", args: { serverId: GUILD_A } }),
     );
+
     expect(ids).toStrictEqual([A_OPEN]);
   }),
 );
@@ -100,6 +102,7 @@ it.effect("does not report a category as a channel still being stored", () =>
     const pending = yield* notFullyIngestedOf(
       callTool({ name: "find_messages", args: { serverId: GUILD_A, query: SAME_WORDS } }),
     );
+
     expect(pending).toStrictEqual([]);
   }),
 );
@@ -117,6 +120,7 @@ it.effect("refuses to search an unreadable channel, its threads or one from anot
       callTool,
       { concurrency: 1 },
     );
+
     expect(outcomes).toStrictEqual(Array.replicate(REFUSED, outcomes.length));
   }),
 );
@@ -129,6 +133,7 @@ it.effect("searches a readable channel without its private threads", () =>
         args: { serverId: GUILD_A, query: SAME_WORDS, channelId: A_OPEN },
       }),
     );
+
     expect(found).toStrictEqual({ total: 1, ids: [A_OPEN_MESSAGE] });
   }),
 );
@@ -144,6 +149,7 @@ it.effect("counts keyword matches only in the channels the user can read", () =>
       ],
       { concurrency: 1 },
     );
+
     expect(found).toStrictEqual([
       { total: 1, ids: [A_OPEN_MESSAGE] },
       { total: 0, ids: [] },
@@ -160,6 +166,7 @@ it.effect("refuses to read an unreadable channel, its threads or one from anothe
       (channelId) => callTool({ name: "read_messages", args: { serverId: GUILD_A, channelId } }),
       { concurrency: 1 },
     );
+
     expect(outcomes).toStrictEqual([REFUSED, REFUSED, REFUSED, REFUSED]);
   }),
 );
@@ -180,6 +187,7 @@ it.effect("returns no messages from a server whose admin has not consented or wi
         foundOf(callTool({ name: "find_messages", args: { serverId, query: "オフ会" } })),
       { concurrency: 1 },
     );
+
     expect(read).toStrictEqual([[], []]);
     expect(counted).toStrictEqual([
       { total: 0, ids: [] },
@@ -193,6 +201,7 @@ it.effect("reads a readable channel of the requested server", () =>
     const ids = yield* idsOf("messages")(
       callTool({ name: "read_messages", args: { serverId: GUILD_A, channelId: A_OPEN } }),
     );
+
     expect(ids).toStrictEqual([A_OPEN_MESSAGE]);
   }),
 );
@@ -213,6 +222,7 @@ it.effect("tells a channel without consent apart from one that has no messages",
       ],
       { concurrency: 1 },
     );
+
     expect(ingests).toStrictEqual(["done", "notConsented", "notConsented"]);
   }),
 );
@@ -223,6 +233,7 @@ it.effect("treats a server the user does not belong to as missing", () =>
       name: "find_messages",
       args: { serverId: GUILD_C, query: SAME_WORDS },
     });
+
     expect(outcome).toStrictEqual({
       text: "Server not found",
       isError: true,
@@ -238,6 +249,7 @@ it.effect("mirrors the structured result as JSON text for clients that read only
       args: { serverId: GUILD_A, channelId: A_OPEN },
     });
     const parsed = yield* decodeJsonText(text);
+
     expect(Option.some(parsed)).toStrictEqual(structured);
   }),
 );

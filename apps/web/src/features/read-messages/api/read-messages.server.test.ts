@@ -51,6 +51,7 @@ it.effect("reads what one person wrote only in the channels the user can read", 
     const { messages } = yield* structuredOf(
       callTool({ name: "read_messages", args: { serverId: GUILD_A, authorId: OWNER } }),
     ).pipe(Effect.flatMap(decodeAuthored), Effect.orDie);
+
     expect(messages).toStrictEqual([{ id: A_OPEN_MESSAGE, authorId: OWNER }]);
   }),
 );
@@ -58,6 +59,7 @@ it.effect("reads what one person wrote only in the channels the user can read", 
 it.effect("refuses to read without a channel or an author", () =>
   Effect.gen(function* readNothing() {
     const { isError } = yield* callTool({ name: "read_messages", args: { serverId: GUILD_A } });
+
     expect(isError).toBe(true);
   }),
 );
@@ -93,6 +95,7 @@ it.effect("keeps unreadable and foreign messages out of a read past the channel 
       ],
       { concurrency: 1 },
     );
+
     expect(reads).toStrictEqual([[A_OPEN_MESSAGE], [], [], [], [], []]);
   }),
 );

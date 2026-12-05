@@ -61,12 +61,17 @@ it.effect("removes the author's messages only from the chosen server", () =>
     yield* seedGuild("810");
     yield* seedGuild("820");
     const outcome = yield* eraseOwnMessages({ guildId: "810", authorId: AUTHOR });
+
     expect(outcome).toStrictEqual({
       status: "erased",
     });
+
     const erasedGuildIds = yield* storedIds("810");
+
     expect(erasedGuildIds).toStrictEqual(["810-theirs"]);
+
     const otherGuildIds = yield* storedIds("820");
+
     expect(otherGuildIds).toStrictEqual(["820-mine", "820-theirs"]);
   }),
 );
@@ -77,6 +82,7 @@ it.effect("does not store the author's messages again in that server", () =>
     yield* eraseOwnMessages({ guildId: "830", authorId: AUTHOR });
     yield* writeMessages("830", [messageBy("830-again", AUTHOR)]);
     const ids = yield* storedIds("830");
+
     expect(ids).toStrictEqual(["830-theirs"]);
   }),
 );
@@ -88,6 +94,7 @@ it.effect("keeps the erasure after the server's messages are cleared", () =>
     yield* Effect.promise(() => guildStore("840").clear());
     yield* writeMessages("840", [messageBy("840-again", AUTHOR)]);
     const ids = yield* storedIds("840");
+
     expect(ids).toStrictEqual([]);
   }),
 );
@@ -95,6 +102,7 @@ it.effect("keeps the erasure after the server's messages are cleared", () =>
 it.effect("refuses an unknown server", () =>
   Effect.gen(function* unknown() {
     const outcome = yield* eraseOwnMessages({ guildId: "850", authorId: AUTHOR });
+
     expect(outcome).toStrictEqual({
       status: "notFound",
     });

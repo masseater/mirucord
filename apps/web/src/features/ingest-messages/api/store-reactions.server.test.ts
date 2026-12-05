@@ -87,6 +87,7 @@ it.effect("keeps who reacts and votes as reactions come and go", () =>
       ],
     });
     const stored = yield* storedOf(REACTING_GUILD);
+
     expect(stored).toStrictEqual({
       reactions: [
         {
@@ -111,6 +112,7 @@ it.effect("clears every emoji of a message at once", () =>
       changes: [{ kind: "clear", ...ON_POST, at: LATER, emoji: ALL_EMOJI }],
     });
     const { reactions } = yield* storedOf(REACTING_GUILD);
+
     expect(reactions).toStrictEqual([]);
   }),
 );
@@ -133,6 +135,7 @@ it.effect("records no reactions before the admin consents", () =>
       ],
     });
     const stored = yield* storedOf(QUIET_GUILD);
+
     expect(stored).toStrictEqual({ reactions: [], votes: [] });
   }),
 );

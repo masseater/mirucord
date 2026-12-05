@@ -166,6 +166,7 @@ it.effect("leaves a stored message alone when Discord reports no change", () =>
     answerWith(STORED);
     yield* ingestChannel({ guildId: GUILD, channelId: STORED_CHANNEL });
     const after = yield* sealedIn({ guildId: GUILD, channelId: STORED_CHANNEL });
+
     expect(after).toStrictEqual(before);
   }),
 );
@@ -176,6 +177,7 @@ it.effect("rewrites a stored message that was not described with the current mod
     answerWith(UNDESCRIBED);
     yield* ingestChannel({ guildId: GUILD, channelId: UNDESCRIBED_CHANNEL });
     const after = yield* sealedIn({ guildId: GUILD, channelId: UNDESCRIBED_CHANNEL });
+
     expect(after).not.toStrictEqual(before);
   }),
 );
@@ -184,6 +186,7 @@ it.effect("stores the text of a forwarded message stored before forwards were re
   Effect.gen(function* forwardedPage() {
     answerWith(FORWARD, forwardMessage);
     yield* ingestChannel({ guildId: GUILD, channelId: FORWARD_CHANNEL });
+
     expect((yield* bodyIn(FORWARD_CHANNEL, FORWARD)).content).toBe(FORWARDED_TEXT);
   }),
 );
@@ -193,6 +196,7 @@ it.effect("stores embeds, sticker names and the poll of a message", () =>
     answerWith(RICH, richMessage);
     yield* ingestChannel({ guildId: GUILD, channelId: RICH_CHANNEL });
     const { embeds, stickers, poll } = yield* bodyIn(RICH_CHANNEL, RICH);
+
     expect({ embeds, stickers, poll }).toStrictEqual({
       embeds: [{ title: "埋め込みの題", fields: [{ name: "項目", value: "値" }] }],
       stickers: ["おじぎ"],
@@ -206,6 +210,7 @@ it.effect("stores the users a message mentions and the message it replies to", (
     answerWith(REPLY, replyMessage);
     yield* ingestChannel({ guildId: GUILD, channelId: REPLY_CHANNEL });
     const { mentions, replyTo } = yield* bodyIn(REPLY_CHANNEL, REPLY);
+
     expect({ mentions, replyTo }).toStrictEqual({
       mentions: [{ id: MENTIONED, name: "ともだち" }],
       replyTo: REPLIED,
@@ -229,6 +234,7 @@ it.effect("stores a message that carries more phrases than one insert can bind",
       ],
     });
     const stored = yield* storedIdsIn({ guildId: GUILD, channelId: STORED_CHANNEL });
+
     expect(stored).toContain(PHRASEFUL);
   }),
 );
@@ -249,6 +255,7 @@ it.effect("stores a batch of new messages, one of them listed twice, beside a st
       stored,
       Array.filter((id) => Number(id) >= BATCH_FIRST),
     );
+
     expect(batched).toHaveLength(BATCH_SIZE);
   }),
 );

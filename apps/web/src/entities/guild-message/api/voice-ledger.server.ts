@@ -170,18 +170,18 @@ const readOf = (
 };
 
 export const voiceLedger = (db: DrizzleSqliteDODatabase): VoiceLedger => ({
-  change: (changes, erased) => {
+  change: (changes, erased): void => {
     for (const change of changes) {
       if (!erased.includes(change.userId)) {
         changeOf(db, change);
       }
     }
   },
-  snapshot: (snapshot, erased) => {
+  snapshot: (snapshot, erased): void => {
     snapshotOf(db, snapshot, erased);
   },
   read: (lookup, erased) => readOf(db, lookup, erased),
-  forget: (userId) => {
+  forget: (userId): void => {
     db.delete(voiceSession).where(eq(voiceSession.userId, userId)).run();
   },
 });

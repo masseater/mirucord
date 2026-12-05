@@ -60,6 +60,7 @@ describe("vector blocks", () => {
             values: [...vector.values],
           })),
         );
+
       expect(plain(decoded)).toStrictEqual(plain(entries));
     }),
   );
@@ -74,6 +75,7 @@ describe("vector blocks", () => {
     const query = quantize(axis(SECOND, QUERY_NOISE));
     const best = nearestRows({ query, block, keep: () => true, limit: ONE });
     const filtered = nearestRows({ query, block, keep: (row) => row !== SECOND, limit: ONE });
+
     expect(
       pipe(
         best,
@@ -140,6 +142,7 @@ describe("clusters", () => {
       const { centroids, clusters } = groupEntries({ flat: false, entries: largeIndex });
       const expected = Math.round(Math.sqrt(largeIndex.length));
       const ordinals = ordinalsIn(clusters);
+
       expect(clusters).toHaveLength(expected);
       expect(
         pipe(
@@ -161,6 +164,7 @@ describe("clusters", () => {
 
   it("keeps a flat index as one cluster without centroids", () => {
     const { centroids, clusters } = groupEntries({ flat: true, entries: largeIndex });
+
     expect(Option.isNone(centroids)).toBe(true);
     expect(clusters).toStrictEqual([largeIndex]);
   });

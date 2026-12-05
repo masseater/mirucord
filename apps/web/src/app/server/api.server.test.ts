@@ -23,6 +23,7 @@ it.live("passes the raw gateway body to the gateway handler", () =>
       },
     });
     const response = yield* Effect.promise(() => api.handle(request));
+
     expect(response.status).toBe(BAD_REQUEST);
   }),
 );

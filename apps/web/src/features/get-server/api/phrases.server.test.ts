@@ -117,6 +117,7 @@ afterAll(() => {
 it.effect("lists what several members repeat in channels the user can read", () =>
   Effect.gen(function* repeated() {
     const phrases = yield* listPhrases;
+
     expect(
       pipe(
         phrases,
@@ -161,6 +162,7 @@ it.effect("writes each note once and reuses it on the next call", () =>
   Effect.gen(function* reused() {
     yield* listPhrases;
     yield* listPhrases;
+
     expect(
       pipe(
         prompts,
@@ -175,6 +177,7 @@ it.effect("counts messages stored before phrases were extracted once they are ba
     yield* listPhrases;
     yield* Effect.promise(() => runDurableObjectAlarm(guildStore(GUILD_A)));
     const phrases = yield* listPhrases;
+
     expect(
       pipe(
         phrases,
@@ -192,6 +195,7 @@ it.effect("drops a phrase once an erased author's uses no longer reach the thres
     yield* listPhrases;
     yield* Effect.promise(() => guildStore(GUILD_A).eraseAuthor(ERASED_AUTHOR));
     const phrases = yield* listPhrases;
+
     expect(
       pipe(
         phrases,

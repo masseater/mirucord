@@ -111,14 +111,14 @@ const readOf = (
   );
 
 export const memberLedger = (db: DrizzleSqliteDODatabase): MemberLedger => ({
-  write: (request, erased) => {
+  write: (request, erased): void => {
     writeOf(db, request, erased);
   },
-  depart: (userIds, now) => {
+  depart: (userIds, now): void => {
     departOf(db, userIds, now);
   },
   read: (lookup, erased) => readOf(db, lookup, erased),
-  forget: (userId) => {
+  forget: (userId): void => {
     db.delete(guildMember)
       .where(inArray(guildMember.userId, [userId]))
       .run();

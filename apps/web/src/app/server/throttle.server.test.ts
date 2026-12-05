@@ -32,6 +32,7 @@ it.live("rejects MCP requests over the limit with 429", () =>
       mcpRequest({ authorization: "Bearer over-limit" }),
       NONE_ALLOWED,
     );
+
     expect(allowed).toBeGreaterThan(NONE_ALLOWED);
     expect(rejected.status).toBe(TOO_MANY_REQUESTS);
   }),
@@ -42,6 +43,7 @@ it.live("keys requests without a token by client IP", () =>
     yield* exhaust(mcpRequest({ "cf-connecting-ip": "192.0.2.1" }), NONE_ALLOWED);
     const sameIp = yield* mcpRejection(mcpRequest({ "cf-connecting-ip": "192.0.2.1" }));
     const otherIp = yield* mcpRejection(mcpRequest({ "cf-connecting-ip": "192.0.2.2" }));
+
     expect(Option.isSome(sameIp)).toBe(true);
     expect(Option.isNone(otherIp)).toBe(true);
   }),

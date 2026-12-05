@@ -128,6 +128,7 @@ it.effect("a joined server sends the next steps to whoever invited the bot", () 
   Effect.gen(function* invited() {
     const sent = discordWith({ guildId: "730", auditLog: "readable", dm: "open" });
     yield* syncJoinedGuild("730");
+
     expect(
       pipe(
         sent,
@@ -141,6 +142,7 @@ it.effect("a joined server sends the next steps to whoever invited the bot", () 
         Array.join(""),
       ),
     ).toMatch(/"url":"https:\/\/mirucord\.masseater\.dev\/dashboard\/730"/u);
+
     yield* Effect.promise(() => forget("730"));
   }),
 );
@@ -151,12 +153,14 @@ it.effect(
     Effect.gen(function* fallback() {
       const sent = discordWith({ guildId: "740", auditLog: "forbidden", dm: "closed" });
       yield* syncJoinedGuild("740");
+
       expect(
         pipe(
           sent,
           Array.map(({ channelId }) => channelId),
         ),
       ).toStrictEqual([`dm:${OWNER}`, SYSTEM_CHANNEL]);
+
       yield* Effect.promise(() => forget("740"));
     }),
 );
@@ -167,7 +171,9 @@ it.effect("a server already known is not welcomed again", () =>
     yield* syncJoinedGuild("750");
     const sent = discordWith({ guildId: "750", auditLog: "readable", dm: "open" });
     yield* syncJoinedGuild("750");
+
     expect(sent).toStrictEqual([]);
+
     yield* Effect.promise(() => forget("750"));
   }),
 );

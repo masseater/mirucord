@@ -11,6 +11,7 @@ it("puts voice channels after text channels, then follows the position", () => {
     { id: "3", type: ChannelType.GuildForum, position: 1 },
     { id: "4", type: ChannelType.GuildStageVoice, position: 1 },
   ];
+
   expect(
     pipe(
       inDiscordOrder(channels),
@@ -24,6 +25,7 @@ it("breaks a position tie by id", () => {
     { id: "20", type: ChannelType.GuildText, position: 0 },
     { id: "3", type: ChannelType.GuildText, position: 0 },
   ];
+
   expect(
     pipe(
       inDiscordOrder(channels),

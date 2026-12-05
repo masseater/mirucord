@@ -118,6 +118,7 @@ afterAll(() => {
 it.effect("lists reactions and votes in the channels you can see, newest first", () =>
   Effect.gen(function* visible() {
     const page = yield* listReactions({ serverId: GUILD_A });
+
     expect(page).toStrictEqual({
       ingest: "consented",
       reactionTotal: 2,
@@ -136,6 +137,7 @@ it.effect("narrows to who reacted and to whose messages got reactions", () =>
   Effect.gen(function* narrowed() {
     const alice = yield* listReactions({ serverId: GUILD_A, userIds: [ALICE] });
     const toCarol = yield* listReactions({ serverId: GUILD_A, authorIds: [CAROL] });
+
     expect({ alice: alice.reactionTotal, toCarol: toCarol.reactionTotal }).toStrictEqual({
       alice: 1,
       toCarol: 0,
@@ -153,6 +155,7 @@ it.effect("adds what Discord shows on a message now", () =>
       serverId: GUILD_A,
       message: { channelId: A_OPEN, messageId: GONE },
     });
+
     expect({ shown, gone }).toStrictEqual({
       shown: {
         authorId: BOB,
@@ -170,6 +173,7 @@ it.effect("refuses a message in a channel you cannot see", () =>
       name: "list_reactions",
       args: { serverId: GUILD_A, message: { channelId: A_STAFF, messageId: SECRET } },
     }).pipe(Effect.orDie);
+
     expect(isError).toBe(true);
   }),
 );
@@ -177,6 +181,7 @@ it.effect("refuses a message in a channel you cannot see", () =>
 it.effect("returns nothing before the admin consents", () =>
   Effect.gen(function* notConsented() {
     const { ingest, reactionTotal } = yield* listReactions({ serverId: GUILD_B });
+
     expect({ ingest, reactionTotal }).toStrictEqual({ ingest: "notConsented", reactionTotal: 0 });
   }),
 );
@@ -189,6 +194,7 @@ it.effect("pages with the cursor it hands out and ends without one", () =>
       limit: 1,
       cursor: first.nextCursor,
     });
+
     expect({
       first: usersOf(first.reactions),
       second: usersOf(second.reactions),

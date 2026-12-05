@@ -44,6 +44,7 @@ it.effect("tells when the oldest stored message of each channel was posted", () 
       Effect.flatMap(decodeOldest),
       Effect.orDie,
     );
+
     expect(
       pipe(
         channels,
@@ -63,6 +64,7 @@ it.effect("keeps the deprecated list_channels answering with the same channels",
       Effect.flatMap(decodeOldest),
       Effect.orDie,
     );
+
     expect(
       pipe(
         channels,

@@ -174,6 +174,7 @@ it.effect("indexes an image-only message by the description of its image", () =>
   Effect.gen(function* described() {
     answerWith(PHOTO, photo);
     yield* ingestChannel({ guildId: GUILD, channelId: PHOTO_CHANNEL });
+
     expect(pipe(modelImages, Array.join(""))).toContain(expectedPhoto);
     expect(
       pipe(
@@ -181,11 +182,17 @@ it.effect("indexes an image-only message by the description of its image", () =>
         Array.map(({ pathname }) => pathname),
       ),
     ).toStrictEqual([new URL(PHOTO_URL).pathname]);
+
     const describedWith = yield* describedWithOf({ guildId: GUILD, id: PHOTO });
+
     expect(describedWith).toStrictEqual(["@cf/google/gemma-4-26b-a4b-it"]);
+
     const foundIds = yield* photoFoundBy("ラーメン");
+
     expect(foundIds).toStrictEqual([PHOTO]);
+
     const attachments = yield* photoAttachments;
+
     expect(attachments).toStrictEqual([
       { filename: "ramen.jpg", url: PHOTO_URL, description: DESCRIPTION },
     ]);
@@ -196,8 +203,11 @@ it.effect("marks an image too large to describe as done without fetching it", ()
   Effect.gen(function* large() {
     answerWith(LARGE, photo, LARGE_SIZE);
     yield* ingestChannel({ guildId: GUILD, channelId: LARGE_CHANNEL });
+
     expect(photoRequests).toStrictEqual([]);
+
     const describedWith = yield* describedWithOf({ guildId: GUILD, id: LARGE });
+
     expect(describedWith).toStrictEqual(["@cf/google/gemma-4-26b-a4b-it"]);
   }),
 );
@@ -208,6 +218,7 @@ it.live("leaves a message to be described again when its image cannot be fetched
     yield* ingestChannel({ guildId: GUILD, channelId: BROKEN_CHANNEL });
     const undescribed = Option.getOrNull(Option.none<string>());
     const describedWith = yield* describedWithOf({ guildId: GUILD, id: BROKEN });
+
     expect(describedWith).toStrictEqual([undescribed]);
   }),
 );

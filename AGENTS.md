@@ -1,6 +1,6 @@
 # mirucord
 
-Follow `masseater-style`, a skill in [masseater/skills](github:masseater/skills) that says which skills to load in each situation. `vp install` puts the skills in `.agents/skills/`.
+Follow `mstyle`, a skill in the `mstyle` plugin of [masseater/skills](github:masseater/skills) that says which skills to load in each situation. The project settings of Claude Code enable that plugin and `mstyle-principles`, and `vp install` puts the other skills in `.agents/skills/`.
 
 mirucord is a hosted service providing read-only MCP servers for Discord servers. Production runs at `https://mirucord.masseater.dev`.
 
@@ -10,8 +10,10 @@ The base stack is TypeScript 7, Effect, Alchemy and Cloudflare.
 
 ## Commands
 
+- `vp run verify` runs every check in this repository except the tests. The pre-push hook runs it.
+- `vp run ci` runs verify and every test. The `verify` workflow runs it on each push to main; tests do not run before a push.
 - To run one test, run `vp exec vp test run <file>` in that workspace.
-- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects. The stop hook runs the whole suite through `vp run verify`.
+- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects.
 
 ## Rules
 

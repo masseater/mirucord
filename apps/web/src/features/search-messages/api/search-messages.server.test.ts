@@ -82,6 +82,7 @@ it.live("finds messages by meaning only in the channels the user can read", () =
       found.messages,
       Array.map(({ id }) => id),
     );
+
     expect(Array.head(ids)).toStrictEqual(Option.some(RAMEN));
     expect(ids).toContain(CAT);
     expect(ids).not.toContain(STAFF_RAMEN);
@@ -95,6 +96,7 @@ it.live("reuses the vector of a query it has already embedded", () =>
     const query = "猫の写真ある？";
     yield* findSimilar(query);
     yield* findSimilar(query);
+
     expect(
       pipe(
         embeddedTexts,
@@ -108,10 +110,13 @@ it.live("leaves embedding to the next day once the day's allowance is spent", ()
   Effect.gen(function* overBudget() {
     yield* spendWholeAllowance;
     const answered = yield* findSimilar("まだ聞いていない質問");
+
     expect(answered.meaning).toBe("overBudget");
     expect(answered.messages).toStrictEqual([]);
+
     yield* writeMessages([{ id: LATE, channelId: A_OPEN, content: "ラーメンの新店" }]);
     yield* drainAlarms;
+
     expect(embeddedTexts).toStrictEqual([]);
   }),
 );
@@ -123,6 +128,7 @@ it.live("lists an exact match once, first, and leaves it out of the meaning matc
       found.messages,
       Array.filter(({ id }) => id === A_OPEN_MESSAGE),
     );
+
     expect(
       pipe(
         exact,
@@ -142,6 +148,7 @@ it.live("refuses a cursor it did not hand out", () =>
       name: "search_messages",
       args: { serverId: GUILD_A, query: SAME_WORDS, cursor: "not-a-cursor" },
     });
+
     expect(refused.isError).toBe(true);
   }),
 );
@@ -155,6 +162,7 @@ it.live("leaves meaning matches to the first page", () =>
       Effect.flatMap(({ structured }) => structured.pipe(Option.getOrUndefined, decodeSimilar)),
       Effect.orDie,
     );
+
     expect(later.meaning).toBe("firstPageOnly");
     expect(later.embedded).toBeNull();
   }),

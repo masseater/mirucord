@@ -80,10 +80,10 @@ export type PhraseUseLedger = Readonly<{
 
 export const phraseUseLedger = (db: DrizzleSqliteDODatabase): PhraseUseLedger => ({
   recent: (request) => recent(db, request),
-  record: (written) => {
+  record: (written): void => {
     record(db, written);
   },
-  forget: (column, values) => {
+  forget: (column, values): void => {
     deleteIn({ db, table: phraseUse, column: phraseUse[column], values });
   },
 });

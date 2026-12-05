@@ -28,22 +28,11 @@ const workspace = await workspaceSettings({
 export default defineConfig({
   ...repositoryConfig({
     workspace,
-    textlint: {
-      properNouns: [
-        "外国電子決済手段",
-        "電子決済手段等取引業",
-        "前払式支払手段",
-        "犯罪収益移転防止法",
-        "事業者間取引適正化等法",
-        "個人情報保護法",
-        "特定商取引法",
-        "電気通信利用役務",
-        "特定業務委託事業者",
-      ],
-    },
+    commit: { subjectScripts: ["Hiragana", "Katakana", "Han"] },
+    usage: { endpoint: "https://telemetry.masseater.dev" },
+    overrides: [{ files: [...workspace.lint.deployEntries], rules: tracedRules }],
     run: {
       tasks: {
-        renovate: "renovate-config-validator --strict",
         "db-check-all": "vp run -r db:check",
       },
     },
@@ -85,11 +74,6 @@ export default defineConfig({
       root: "skills",
       skills: ["modern-web-guidance"],
     },
-    "masseater/skills": {
-      commit: "42e17e98ede1d73b1081b45c0cc2258be509d9b4",
-      root: "plugins/masseater-skills/skills",
-      skills: "all",
-    },
     "mkosir/typescript-style-guide": {
       commit: "170074a0df9b07f4a4a78e3596ec1edf06a14da7",
       root: "skills",
@@ -110,28 +94,12 @@ export default defineConfig({
       root: ".agents/skills",
       skills: [
         "analytics",
-        "api-design",
-        "commit-and-git",
-        "conventions",
-        "cursor-hook-authoring",
-        "data-migration",
         "db",
-        "e2e-testing",
         "e2etest",
         "errorpage",
-        "github",
-        "google-analytics",
-        "hono",
-        "issue-branch-pr-flow",
         "japanese",
-        "japanese-writing",
         "knowledge-elicitation",
         "m4l-project",
-        "refresh-skills",
-        "skill-escalation",
-        "skill-selection",
-        "turborepo",
-        "typescript-monorepo",
       ],
     },
     "shadcn-ui/ui": {

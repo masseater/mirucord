@@ -69,6 +69,7 @@ afterAll(() => {
 it.effect("queues nothing for a server that has not consented", () =>
   Effect.gen(function* awaiting() {
     const queued = yield* queuedBy(AWAITING);
+
     expect(queued).toStrictEqual([]);
   }),
 );
@@ -76,6 +77,7 @@ it.effect("queues nothing for a server that has not consented", () =>
 it.effect("queues only the readable channels of the consenting server", () =>
   Effect.gen(function* granted() {
     const queued = yield* queuedBy(GRANTED);
+
     expect(queued).toStrictEqual([{ guildId: GRANTED, channelId: READABLE }]);
   }),
 );
@@ -85,6 +87,7 @@ it.effect("never fetches a channel outside consent, bot access, or its own serve
     const paths = yield* discordPathsDuring(
       Effect.forEach(JOBS_OUTSIDE_SCOPE, ingestChannel, { concurrency: 1, discard: true }),
     );
+
     expect(paths).toStrictEqual([]);
   }),
 );
@@ -94,6 +97,7 @@ it.effect("fetches a readable channel of a consenting server", () =>
     const paths = yield* discordPathsDuring(
       ingestChannel({ guildId: GRANTED, channelId: READABLE }),
     );
+
     expect(paths).toStrictEqual([`/api/v10/channels/${READABLE}/messages`]);
   }),
 );
@@ -101,8 +105,11 @@ it.effect("fetches a readable channel of a consenting server", () =>
 it.effect("leaves channels whose history is complete to the daily poll", () =>
   Effect.gen(function* pendingOnly() {
     const refreshed = yield* queuedBy(CAUGHT_UP, refreshPendingIngest);
+
     expect(refreshed).toStrictEqual([]);
+
     const polled = yield* queuedBy(CAUGHT_UP);
+
     expect(polled).toStrictEqual([{ guildId: CAUGHT_UP, channelId: CAUGHT_UP_CHANNEL }]);
   }),
 );

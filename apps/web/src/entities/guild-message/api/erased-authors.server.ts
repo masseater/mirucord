@@ -21,10 +21,10 @@ export const erasedAuthors = (db: DrizzleSqliteDODatabase): ErasedAuthors => ({
       db.select().from(erasedAuthor).all(),
       Array.map(({ id }) => id),
     ),
-  add: (authorId) => {
+  add: (authorId): void => {
     db.insert(erasedAuthor).values({ id: authorId }).onConflictDoNothing().run();
   },
-  restore: (authors) => {
+  restore: (authors): void => {
     for (const chunk of rowChunks(authors)) {
       db.insert(erasedAuthor)
         .values([...chunk])

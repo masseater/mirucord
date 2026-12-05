@@ -54,6 +54,7 @@ it.effect("offers only public connections, publishes the chosen ones and lets th
     const rows = yield* publishedRows;
     const token = yield* storedToken;
     const after = yield* loadLinkedAccounts(OWNER);
+
     expect({ offered, result, rows, token, revoked, after }).toStrictEqual({
       offered: {
         status: "choosing",
@@ -76,6 +77,7 @@ it.effect("removes everything when the owner withdraws", () =>
   Effect.gen(function* withdraw() {
     yield* withdrawLinkedAccounts(OWNER);
     const rows = yield* publishedRows;
+
     expect(rows).toStrictEqual([]);
   }),
 );

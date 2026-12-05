@@ -79,6 +79,7 @@ it("keeps reactions, clears and poll votes of a server in order", () => {
     VOTED_AT,
   );
   const place = { channelId: "710", messageId: "711" };
+
   expect(mergeJobs([...removed, ...cleared, ...voted])).toStrictEqual([
     {
       kind: "reactions",

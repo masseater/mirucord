@@ -107,6 +107,7 @@ afterAll(() => {
 it.effect("answers only current members who published accounts", () =>
   Effect.gen(function* published() {
     const page = yield* listLinkedAccounts({ serverId: GUILD_A, userIds: [ALICE, BOB, CAROL] });
+
     expect(page).toStrictEqual({
       ingest: "consented",
       people: [

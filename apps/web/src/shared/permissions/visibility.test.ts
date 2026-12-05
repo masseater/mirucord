@@ -48,6 +48,7 @@ const member = (userId: string, roleIds: readonly string[]): Option.Option<Membe
 
 it("shows nothing to someone who is not a member", () => {
   const snapshot = snapshotOf([textChannel("1", [])]);
+
   expect([...visibleChannelIds(snapshot, Option.none())]).toStrictEqual([]);
 });
 
@@ -58,6 +59,7 @@ it("shows a channel that @everyone is denied but a role is allowed", () => {
       { id: MEMBER_ROLE, type: OverwriteType.Role, allow: VIEW, deny: NOTHING },
     ]),
   ]);
+
   expect([...visibleChannelIds(snapshot, member(USER, [MEMBER_ROLE]))]).toStrictEqual(["1"]);
 });
 
@@ -68,12 +70,14 @@ it("lets a member deny win over a role allow", () => {
       { id: USER, type: OverwriteType.Member, allow: NOTHING, deny: VIEW },
     ]),
   ]);
+
   expect([...visibleChannelIds(snapshot, member(USER, [MEMBER_ROLE]))]).toStrictEqual([]);
 });
 
 it("shows every channel to the owner and to administrators", () => {
   const hidden = [{ id: GUILD, type: OverwriteType.Role, allow: NOTHING, deny: VIEW }];
   const snapshot = snapshotOf([textChannel("1", hidden), textChannel("2", hidden)]);
+
   expect([...visibleChannelIds(snapshot, member(OWNER, []))]).toStrictEqual(["1", "2"]);
   expect([...visibleChannelIds(snapshot, member(USER, [ADMIN_ROLE]))]).toStrictEqual(["1", "2"]);
 });
@@ -101,6 +105,7 @@ it("hides a thread whose parent channel is hidden", () => {
       permissionOverwrites: [],
     },
   ]);
+
   expect([...visibleChannelIds(snapshot, member(USER, []))]).toStrictEqual(["2", "12"]);
 });
 
@@ -124,6 +129,7 @@ it("shows the posts of a forum the reader can see", () => {
       permissionOverwrites: [],
     },
   ]);
+
   expect([...visibleChannelIds(snapshot, member(USER, []))]).toStrictEqual(["1", "11"]);
 });
 
@@ -132,6 +138,7 @@ it("reads the text chat of a voice channel with view and history alone", () => {
     voiceChannel("1", []),
     voiceChannel("2", [{ id: GUILD, type: OverwriteType.Role, allow: NOTHING, deny: VIEW }]),
   ]);
+
   expect([...visibleChannelIds(snapshot, member(USER, []))]).toStrictEqual(["1"]);
 });
 
@@ -152,6 +159,7 @@ it("cannot post where @everyone is denied sending and no role of the reader is a
       ).toString(),
     },
   };
+
   expect([...visibleChannelIds(snapshot, member(USER, [MEMBER_ROLE]))]).toStrictEqual([
     "1",
     "2",

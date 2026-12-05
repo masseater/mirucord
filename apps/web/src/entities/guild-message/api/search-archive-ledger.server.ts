@@ -135,7 +135,7 @@ export const archiveLedger = (db: DrizzleSqliteDODatabase): ArchiveLedger => ({
   live: () => liveArchive(db),
   building: () => buildingArchive(db),
   start: (now) => startArchive(db, now),
-  advance: (name, nextShard) => {
+  advance: (name, nextShard): void => {
     advanceArchive(db, name, nextShard);
   },
   finish: (name) => finishArchive(db, name),

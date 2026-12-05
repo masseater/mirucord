@@ -214,7 +214,7 @@ export const reactionLedger = (db: DrizzleSqliteDODatabase): ReactionLedger => (
     changeOf(db, change);
   }),
   read: (lookup, erased) => readOf(db, lookup, erased),
-  forget: (userId) => {
+  forget: (userId): void => {
     db.delete(reaction).where(eq(reaction.userId, userId)).run();
     db.delete(pollVote).where(eq(pollVote.userId, userId)).run();
     db.update(reaction)
@@ -222,11 +222,11 @@ export const reactionLedger = (db: DrizzleSqliteDODatabase): ReactionLedger => (
       .where(eq(reaction.messageAuthorId, userId))
       .run();
   },
-  forgetMessages: (messageIds) => {
+  forgetMessages: (messageIds): void => {
     deleteIn({ db, table: reaction, column: reaction.messageId, values: messageIds });
     deleteIn({ db, table: pollVote, column: pollVote.messageId, values: messageIds });
   },
-  forgetChannel: (channelId) => {
+  forgetChannel: (channelId): void => {
     db.delete(reaction).where(eq(reaction.channelId, channelId)).run();
     db.delete(pollVote).where(eq(pollVote.channelId, channelId)).run();
   },

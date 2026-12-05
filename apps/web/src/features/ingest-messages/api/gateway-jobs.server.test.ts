@@ -136,6 +136,7 @@ it.effect("forgets deleted messages only in the channel the event names", () =>
       messageIds: [FORGOTTEN, ELSEWHERE],
     });
     const stored = yield* storedIds;
+
     expect(stored.has(FORGOTTEN)).toBe(false);
     expect(stored.has(ELSEWHERE)).toBe(true);
   }),
@@ -150,6 +151,7 @@ it.effect("stores a refreshed message and forgets one Discord no longer has", ()
       messageIds: [POSTED, VANISHED],
     });
     const stored = yield* storedIds;
+
     expect(stored.has(POSTED)).toBe(true);
     expect(stored.has(VANISHED)).toBe(false);
     expect(lookups).toStrictEqual([`?after=${LISTED_FROM}&limit=100`, VANISHED]);
@@ -170,6 +172,7 @@ it.effect("stores a message delivered with its body without asking Discord again
       messages: [message],
     });
     const stored = yield* storedIds;
+
     expect(stored.has(DELIVERED)).toBe(true);
     expect(lookups).toStrictEqual([]);
   }),

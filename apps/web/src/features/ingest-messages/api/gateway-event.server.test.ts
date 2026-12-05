@@ -54,6 +54,7 @@ it.live("processes a signed gateway event without the queue", () =>
     const body = yield* encodeJson(JOB).pipe(Effect.orDie);
     const event = yield* signedRequest(body, now, env.DISCORD_BOT_TOKEN);
     const status = yield* statusOf(event);
+
     expect(status).toBe(PROCESSED);
     expect(send).not.toHaveBeenCalled();
   }),
@@ -66,6 +67,7 @@ it.live("rejects an event signed with another token", () =>
     const body = yield* encodeJson(JOB).pipe(Effect.orDie);
     const event = yield* signedRequest(body, now, "another-token");
     const status = yield* statusOf(event);
+
     expect(status).toBe(UNAUTHORIZED);
     expect(send).not.toHaveBeenCalled();
   }),
@@ -78,6 +80,7 @@ it.live("rejects a replayed event", () =>
     const body = yield* encodeJson(JOB).pipe(Effect.orDie);
     const event = yield* signedRequest(body, sentAt, env.DISCORD_BOT_TOKEN);
     const status = yield* statusOf(event);
+
     expect(status).toBe(UNAUTHORIZED);
   }),
 );
@@ -87,6 +90,7 @@ it.live("rejects a signed body that is not a gateway job", () =>
     const now = yield* DateTime.now;
     const event = yield* signedRequest('{"kind":"withdraw"}', now, env.DISCORD_BOT_TOKEN);
     const status = yield* statusOf(event);
+
     expect(status).toBe(BAD_REQUEST);
   }),
 );
@@ -103,7 +107,9 @@ it.live("forgets a server as soon as the bot is removed from it", () =>
     const body = yield* encodeJson({ kind: "leave", guildId: target.guildId }).pipe(Effect.orDie);
     const event = yield* signedRequest(body, now, env.DISCORD_BOT_TOKEN);
     const status = yield* statusOf(event);
+
     expect(status).toBe(PROCESSED);
+
     const remaining = yield* Effect.all(
       {
         stored: storedCount(target.guildId),
@@ -113,6 +119,7 @@ it.live("forgets a server as soon as the bot is removed from it", () =>
       },
       { concurrency: 1 },
     );
+
     expect(remaining).toStrictEqual({ stored: NOTHING_STORED, rows: [] });
   }),
 );

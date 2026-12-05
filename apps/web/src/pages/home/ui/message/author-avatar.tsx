@@ -1,8 +1,8 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Match } from "effect";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/shared/brand";
-import { cn } from "#/shared/lib/utils";
 
 import type { Author } from "./author.ts";
 

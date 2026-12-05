@@ -14,6 +14,5 @@ export {
 } from "./site.ts";
 export { FREE_GUILD_LIMIT } from "./plan.ts";
 export { ONBOARDING_STEPS, SAMPLE_PROMPT } from "./onboarding.ts";
-export { webAnalyticsBeacon } from "./web-analytics.ts";
 export { OBJECT_GENERATION, OBJECT_LOCATION, WORKER_PLACEMENT } from "./japan.ts";
 export { RESYNC_CRON } from "./resync.ts";

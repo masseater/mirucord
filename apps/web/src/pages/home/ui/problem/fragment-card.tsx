@@ -1,7 +1,7 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import type { ReactNode } from "react";
 
 import type { Member } from "#/pages/home/ui/common/members";
-import { cn } from "#/shared/lib/utils";
 
 export const FragmentCard = ({
   member,

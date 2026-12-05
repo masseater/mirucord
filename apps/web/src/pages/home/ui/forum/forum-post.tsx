@@ -1,9 +1,9 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import type { Member } from "#/pages/home/ui/common/members";
 import { MASCOT_NAME } from "#/shared/config";
-import { cn } from "#/shared/lib/utils";
 
 import { ForumTag } from "./forum-tag.tsx";
 

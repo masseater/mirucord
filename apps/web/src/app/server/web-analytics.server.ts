@@ -1,50 +1,31 @@
+import { beaconHtml } from "@r_masseater/masseater-utils/ui/web-analytics";
 import { env } from "cloudflare:workers";
-import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
-import type { Schema } from "effect";
+import { Effect, Option, String as Str, pipe } from "effect";
 
-import { webAnalyticsBeacon } from "#/shared/config";
+const injectBeacon = (response: Response, tag: string): Response =>
+  new HTMLRewriter()
+    .on("head", {
+      element: (head) => {
+        head.append(tag, { html: true });
+      },
+    })
+    .transform(response);
 
-const escapeAttribute = (value: string): string =>
-  pipe(value, Str.replaceAll("&", "&amp;"), Str.replaceAll('"', "&quot;"));
-
-const attribute = ([name, value]: readonly [string, string | true]): string =>
+const withBeacon = (response: Response): Response =>
   pipe(
-    Option.liftPredicate(value, Str.isString),
+    Option.liftPredicate(beaconHtml(env.CF_BEACON_TOKEN), Str.isNonEmpty),
     Option.match({
-      onNone: () => name,
-      onSome: (text) => `${name}="${escapeAttribute(text)}"`,
+      onNone: () => response,
+      onSome: (tag) => injectBeacon(response, tag),
     }),
-  );
-
-const beaconTag = (token: string): Effect.Effect<string, Schema.SchemaError> =>
-  webAnalyticsBeacon(token).pipe(
-    Effect.map(
-      (beacon) =>
-        `<script ${pipe(Rec.toEntries(beacon), Arr.map(attribute), Arr.join(" "))}></script>`,
-    ),
-  );
-
-const injectBeacon =
-  (response: Response) =>
-  (tag: string): Response =>
-    new HTMLRewriter()
-      .on("head", {
-        element: (head) => {
-          head.append(tag, { html: true });
-        },
-      })
-      .transform(response);
-
-const withBeacon = (response: Response): Effect.Effect<Response> =>
-  beaconTag(env.CF_BEACON_TOKEN).pipe(
-    Effect.map(injectBeacon(response)),
-    Effect.tapError((issue) => Effect.logError("Web Analytics beacon could not be built", issue)),
-    Effect.orElseSucceed(() => response),
   );
 
 export const withWebAnalytics = (response: Response): Effect.Effect<Response> =>
   pipe(
     Option.fromNullishOr(response.headers.get("Content-Type")),
     Option.filter(Str.startsWith("text/html")),
-    Option.match({ onNone: () => Effect.succeed(response), onSome: () => withBeacon(response) }),
+    Option.match({
+      onNone: () => Effect.succeed(response),
+      onSome: () => Effect.sync(() => withBeacon(response)),
+    }),
   );

@@ -1,7 +1,6 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, Match, pipe } from "effect";
 import type { ReactNode } from "react";
-
-import { cn } from "#/shared/lib/utils";
 
 export type Reaction = Readonly<{ emoji: string; count: number; by: "me" | "others" }>;
 

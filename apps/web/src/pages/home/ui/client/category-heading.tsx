@@ -1,6 +1,5 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import type { ReactNode } from "react";
-
-import { cn } from "#/shared/lib/utils";
 
 import type { SidebarCategory } from "./sidebar-categories.ts";
 

@@ -1,7 +1,7 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import type { ReactNode } from "react";
 
 import type { Place, PlaceId } from "#/pages/home/ui/common/places";
-import { cn } from "#/shared/lib/utils";
 import { ChannelIcon } from "#/shared/ui/channel-icon";
 
 import { ActivityMark } from "./activity-mark.tsx";

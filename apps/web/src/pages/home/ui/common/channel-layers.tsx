@@ -1,7 +1,6 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
-
-import { cn } from "#/shared/lib/utils";
 
 import { CHANNELS } from "./channels.ts";
 import type { Channel } from "./channels.ts";

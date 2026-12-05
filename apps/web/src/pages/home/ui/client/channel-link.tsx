@@ -1,8 +1,8 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/shared/brand";
 import type { ChannelKind } from "#/shared/discord";
-import { cn } from "#/shared/lib/utils";
 import { ChannelIcon } from "#/shared/ui/channel-icon";
 
 export const ChannelLink = ({

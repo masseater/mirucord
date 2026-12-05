@@ -12,7 +12,7 @@
   },
   "aliases": {
     "components": "#/shared/ui",
-    "utils": "#/shared/lib/utils",
+    "utils": "@r_masseater/masseater-utils/ui/cn",
     "ui": "#/shared/ui",
     "lib": "#/shared/lib",
     "hooks": "#/shared/lib"

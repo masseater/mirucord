@@ -1,8 +1,8 @@
+import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import type { ChannelKind } from "#/shared/discord";
-import { cn } from "#/shared/lib/utils";
 
 const HASH = "#";
 

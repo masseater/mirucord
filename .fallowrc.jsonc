@@ -17,11 +17,7 @@
   },
   "typeAware": { "enabled": true, "require": "complete" },
   "failOnParseError": true,
-  "ignoreDependencies": [
-    "@effect/language-service",
-    "@r_masseater/workers-tracing",
-    "fallow-similar-code",
-  ],
+  "ignoreDependencies": ["@effect/language-service", "@r_masseater/workers-tracing"],
   "audit": { "gate": "all" },
   "security": {
     "categories": {

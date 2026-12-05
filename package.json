@@ -16,7 +16,6 @@
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "fallow": "catalog:stack",
-    "fallow-similar-code": "catalog:stack",
     "fallow-type-aware": "catalog:stack",
     "tsrs": "catalog:stack",
     "typescript": "catalog:stack",

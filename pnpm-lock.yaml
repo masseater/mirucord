@@ -328,9 +328,6 @@ catalogs:
     '@alchemy.run/github':
       specifier: 2.0.0-beta.87
       version: 2.0.0-beta.87
-    '@distilled.cloud/cloudflare':
-      specifier: 1.0.0-rc.20
-      version: 1.0.0-rc.20
     '@effect/atom-react':
       specifier: 4.2.0
       version: 4.2.0
@@ -443,31 +440,6 @@ importers:
       vite-plus:
         specifier: catalog:stack
         version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)
-
-  .claude:
-    dependencies:
-      '@alchemy.run/cloudflare':
-        specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
-      '@distilled.cloud/cloudflare':
-        specifier: catalog:stack
-        version: 1.0.0-rc.20(effect@4.2.0)
-      '@effect/platform-node':
-        specifier: 'catalog:'
-        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils':
-        specifier: 'catalog:'
-        version: 0.13.0(0d4c84297b63efda5d7c316512b11cbb)
-      alchemy:
-        specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
-      effect:
-        specifier: catalog:stack
-        version: 4.2.0
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
 
   apps/gateway:
     dependencies:

@@ -22,7 +22,6 @@
     "@r_masseater/workers-tracing",
     "fallow-similar-code",
   ],
-  "ignorePatterns": [".claude/**"],
   "audit": { "gate": "all" },
   "security": {
     "categories": {

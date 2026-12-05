@@ -5,21 +5,13 @@
       "command": "vp",
       "args": ["exec", "fallow-mcp"]
     },
-    "cloudflare-api": {
-      "type": "http",
-      "url": "https://mcp.cloudflare.com/mcp",
-      "headersHelper": "node .claude/src/app/agent-gates/cloudflare-mcp-headers.ts"
-    },
-    "cloudflare-observability": {
-      "type": "http",
-      "url": "https://observability.mcp.cloudflare.com/mcp",
-      "headersHelper": "node .claude/src/app/agent-gates/cloudflare-mcp-headers.ts"
-    },
     "flyctl": {
       "type": "stdio",
       "command": "flyctl",
       "args": ["mcp", "server"],
-      "env": { "PATH": "${HOME}/.fly/bin:${PATH}" }
+      "env": {
+        "PATH": "${HOME}/.fly/bin:${PATH}"
+      }
     }
   }
 }

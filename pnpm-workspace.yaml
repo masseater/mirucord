@@ -3,7 +3,6 @@ packages:
   - libs/*/*
   - infra/*
   - tools/*
-  - .claude
 
 registry: https://npm.flatt.tech/
 
@@ -59,7 +58,6 @@ catalog:
 catalogs:
   stack:
     "@r_masseater/workers-tracing": 0.9.0
-    "@distilled.cloud/cloudflare": 1.0.0-rc.20
     "@effect/atom-react": 4.2.0
     "@effect/tsgo": 0.74.3
     "@effect/vitest": 4.2.0

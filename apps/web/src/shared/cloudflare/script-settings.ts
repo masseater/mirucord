@@ -96,7 +96,16 @@ const patchIssues = (
   ).pipe(Effect.flatMap(HttpClientResponse.filterStatusOk), Effect.asVoid);
 
 /** @internal */
-export const setWorkerIssues = (workerName: string, enabled: boolean): ScriptSettingsCall<void> =>
+export const setWorkerIssues = (
+  workerName: string,
+  enabled: boolean,
+): Effect.Effect<
+  void,
+  | HttpClientError.HttpClientError
+  | Schema.SchemaError
+  | Effect.Error<Context.Service.Shape<typeof Credentials>>,
+  CloudflareEnvironment | Credentials | HttpClient.HttpClient
+> =>
   observeScriptSettings(workerName).pipe(
     Effect.map(Option.filter((observability) => issuesEnabled(observability) !== enabled)),
     Effect.flatMap(

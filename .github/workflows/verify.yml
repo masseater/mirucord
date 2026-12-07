@@ -25,22 +25,6 @@ jobs:
         with:
           github-token: ${{ github.token }}
 
-  autofix:
-    needs: verify
-    if: failure()
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_BRANCH: ${{ github.ref_name }}
-          HEAD_SHA: ${{ github.sha }}
-          FAILED_RUN_ID: ${{ github.run_id }}
-        run: >-
-          gh workflow run autofix.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_BRANCH"
-          -f run_id="$FAILED_RUN_ID" -f branch="$HEAD_BRANCH" -f sha="$HEAD_SHA"
-
   deploy:
     needs: verify
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.repository == 'masseater/mirucord'
@@ -72,7 +56,7 @@ jobs:
           MAX_GUILDS: ${{ vars.MAX_GUILDS }}
 
   ci-telemetry:
-    needs: [verify, autofix, deploy]
+    needs: [verify, deploy]
     if: always()
     runs-on: ubuntu-latest
     permissions:

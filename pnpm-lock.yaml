@@ -201,6 +201,12 @@ catalogs:
     '@effect/platform-node':
       specifier: 4.2.0
       version: 4.2.0
+    '@fontsource/jetbrains-mono':
+      specifier: 5.3.1
+      version: 5.3.1
+    '@fontsource/zen-maru-gothic':
+      specifier: 5.3.2
+      version: 5.3.2
     '@modelcontextprotocol/server':
       specifier: 2.4.0
       version: 2.4.0
@@ -492,6 +498,12 @@ importers:
       '@effect/atom-react':
         specifier: catalog:stack
         version: 4.2.0(effect@4.2.0)(react@19.3.1)(scheduler@0.28.0)
+      '@fontsource/jetbrains-mono':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/zen-maru-gothic':
+        specifier: 'catalog:'
+        version: 5.3.2
       '@modelcontextprotocol/server':
         specifier: 'catalog:'
         version: 2.4.0
@@ -1792,6 +1804,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+
+  '@fontsource/zen-maru-gothic@5.3.2':
+    resolution: {integrity: sha512-BNKQgqMbC8MMmmCOM1yNXteK4LgMVrA8XE1I201ZS2lTrkmcJT7AsyyM5/rNkCLGYphxlMS2uaVBtpP4m4Od7g==}
 
   '@gar/promise-retry@1.0.3':
     resolution: {integrity: sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA==}
@@ -9240,6 +9258,10 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/jetbrains-mono@5.3.1': {}
+
+  '@fontsource/zen-maru-gothic@5.3.2': {}
 
   '@gar/promise-retry@1.0.3': {}
 

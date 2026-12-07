@@ -1,6 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
 import { Router } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { createIsomorphicFn, getGlobalStartContext } from "@tanstack/react-start";
+import { Option } from "effect";
 
 import { routeTree } from "./routeTree.gen.ts";
 
@@ -12,6 +14,15 @@ declare module "@tanstack/react-router" {
   }
 }
 
+const ssrOf = createIsomorphicFn()
+  .server(() =>
+    Option.match(Option.fromNullishOr(getGlobalStartContext()), {
+      onNone: () => ({}),
+      onSome: ({ nonce }) => ({ nonce }),
+    }),
+  )
+  .client(() => ({}));
+
 export const getRouter = (): AppRouter => {
   const queryClient = new QueryClient();
   const router = new Router({
@@ -20,6 +31,7 @@ export const getRouter = (): AppRouter => {
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    ssr: ssrOf(),
   });
   setupRouterSsrQueryIntegration({ router, queryClient });
   return router;

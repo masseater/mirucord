@@ -1,3 +1,8 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/zen-maru-gothic/500.css";
+@import "@fontsource/zen-maru-gothic/700.css";
+@import "@fontsource/zen-maru-gothic/900.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../features/home/client/channels.css";

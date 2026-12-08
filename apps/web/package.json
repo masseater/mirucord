@@ -13,6 +13,8 @@
     "@better-auth/mcp": "catalog:",
     "@better-auth/oauth-provider": "catalog:",
     "@effect/atom-react": "catalog:stack",
+    "@fontsource/jetbrains-mono": "catalog:",
+    "@fontsource/zen-maru-gothic": "catalog:",
     "@modelcontextprotocol/server": "catalog:",
     "@openfeature/core": "catalog:",
     "@openfeature/server-sdk": "catalog:stack",

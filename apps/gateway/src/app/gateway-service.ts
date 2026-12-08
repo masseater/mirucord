@@ -1,7 +1,7 @@
 import { App, Service } from "@alchemy.run/fly";
 import { layerWebSocketConstructor } from "@effect/platform-node/NodeSocket";
 import { ENV_PREFIX, PREFIX } from "@repo/shared-util-app-name/app-name";
-import { ServerHost } from "alchemy/Runtime/Process";
+import { ServerHost } from "alchemy/Runtime/ServerHost";
 import { Discord, DiscordConfig } from "dfx";
 import { DiscordGateway, DiscordLive } from "dfx/gateway";
 import { Clock, Config, Effect, Layer, Redacted, Stream } from "effect";

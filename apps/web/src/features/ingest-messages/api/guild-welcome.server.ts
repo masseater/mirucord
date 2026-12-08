@@ -1,11 +1,10 @@
 import { Array, Effect, Option, Order, pipe } from "effect";
 
-import { TEXT_TYPES } from "#/features/ingest-messages/model/channel-kind";
 import { DASHBOARD_PATH, MASCOT_NAME, SITE_ORIGIN } from "#/shared/config";
 import { findBotAdder, postChannelMessage, sendDirectMessage } from "#/shared/discord/index.server";
 import type { DiscordChannel, DiscordGuild, OutgoingMessage } from "#/shared/discord/index.server";
-
-import type { ChannelListing } from "./channel-listing.server.ts";
+import { TEXT_TYPES } from "#/shared/guild-ingest";
+import type { ChannelListing } from "#/shared/guild-ingest/channel-listing.server";
 
 export type Welcome = Readonly<{
   botUserId: string;

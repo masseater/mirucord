@@ -1,8 +1,10 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, Effect, Option, pipe, Schema, Struct } from "effect";
 
-import { notFullyIngested, withChannel, withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { findMessages } from "#/features/search-messages/api/exact.server";
+import type { FoundMessages } from "#/features/search-messages/api/exact.server";
+import { findSimilar } from "#/features/search-messages/api/similar.server";
+import type { SimilarMessages } from "#/features/search-messages/api/similar.server";
 import { SearchMessagesOutput } from "#/features/search-messages/model/search-output";
 import {
   BAD_CURSOR,
@@ -17,11 +19,8 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-
-import { findMessages } from "./exact.server.ts";
-import type { FoundMessages } from "./exact.server.ts";
-import { findSimilar } from "./similar.server.ts";
-import type { SimilarMessages } from "./similar.server.ts";
+import { notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const SearchMessagesInput = Schema.Struct({
   serverId: Schema.String,

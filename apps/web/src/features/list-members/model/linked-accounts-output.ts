@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { ConsentOutput } from "#/entities/scope";
+import { ConsentOutput } from "#/shared/scope";
 
 const LinkedAccount = Schema.Struct({
   type: Schema.String,

@@ -1,2 +1,2 @@
-export { registerListLinkedAccounts } from "./api/linked-accounts.server.ts";
-export { registerListMembers } from "./api/list-members.server.ts";
+export { registerListLinkedAccounts } from "#/features/list-members/api/linked-accounts.server";
+export { registerListMembers } from "#/features/list-members/api/list-members.server";

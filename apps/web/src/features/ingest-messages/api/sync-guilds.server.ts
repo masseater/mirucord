@@ -1,16 +1,18 @@
 import { eq } from "drizzle-orm";
 import { Boolean, Array, DateTime, Effect, Option, pipe } from "effect";
 
+import { welcomeGuild } from "#/features/ingest-messages/api/guild-welcome.server";
+import { whenIngestEnabled } from "#/features/ingest-messages/api/ingest-flag.server";
+import { syncChannels } from "#/features/ingest-messages/api/sync-channels.server";
 import { createGuildKey } from "#/shared/crypto/index.server";
 import { db, guild, listGuildIds, role } from "#/shared/db/index.server";
 import { getBotUserId, getGuild } from "#/shared/discord/index.server";
 import type { DiscordGuild, DiscordRequestError } from "#/shared/discord/index.server";
-
-import { listChannelsOf } from "./channel-listing.server.ts";
-import { logDiscordFailure, reconcileMembership } from "./guild-membership.server.ts";
-import { welcomeGuild } from "./guild-welcome.server.ts";
-import { whenIngestEnabled } from "./ingest-flag.server.ts";
-import { syncChannels } from "./sync-channels.server.ts";
+import { listChannelsOf } from "#/shared/guild-ingest/channel-listing.server";
+import {
+  logDiscordFailure,
+  reconcileMembership,
+} from "#/shared/guild-ingest/guild-membership.server";
 
 const syncedFields = ({
   name,

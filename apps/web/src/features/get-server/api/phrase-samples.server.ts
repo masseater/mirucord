@@ -1,11 +1,14 @@
 import { Array, Effect, pipe } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { NoteSample, SealedMessage } from "#/entities/guild-message/index.server";
+import type {
+  NoteInput,
+  NoteSubject,
+  OpenedSample,
+} from "#/features/get-server/api/phrase-annotate.server";
 import { openMessage } from "#/shared/crypto/index.server";
 import type { MessageBody } from "#/shared/crypto/index.server";
-
-import type { NoteInput, NoteSubject, OpenedSample } from "./phrase-annotate.server.ts";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { NoteSample, SealedMessage } from "#/shared/guild-message/index.server";
 
 export type Prepared = Readonly<{ input: NoteInput; examples: readonly string[] }>;
 

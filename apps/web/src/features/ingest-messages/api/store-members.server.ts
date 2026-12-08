@@ -1,13 +1,12 @@
 import type { DepartJob, MembersJob } from "@repo/ingest-util-gateway-contract";
 import { Clock, DateTime, Effect, Option } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { MemberWrite } from "#/entities/guild-message/index.server";
+import { whenConsented } from "#/features/ingest-messages/api/consented.server";
 import { openGuildKey, sealMember } from "#/shared/crypto/index.server";
 import { listGuildMembers } from "#/shared/discord/index.server";
 import type { DiscordGuildMember, DiscordRequestError } from "#/shared/discord/index.server";
-
-import { whenConsented } from "./consented.server.ts";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { MemberWrite } from "#/shared/guild-message/index.server";
 
 type StoredMemberRow = MemberWrite["members"][number];
 

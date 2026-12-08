@@ -2,13 +2,13 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { asc, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, pipe, Record, Schema } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import { withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
 import { ListLinkedAccountsOutput } from "#/features/list-members/model/linked-accounts-output";
 import { SERVICE_NAME } from "#/shared/config";
 import { db, linkedAccount } from "#/shared/db/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
 import { Ids, structuredResult, toolRegistration } from "#/shared/mcp";
+import { withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const ListLinkedAccountsInput = Schema.Struct({
   serverId: Schema.String,

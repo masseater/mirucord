@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
 
 export const keptUserIdsOf =
   (guildId: string) =>

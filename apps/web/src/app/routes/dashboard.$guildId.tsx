@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { GuildSettingsPage, guildPageQuery } from "#/pages/dashboard";
+import { GuildSettingsPage, guildPageQuery } from "#/app/dashboard";
 import { SERVICE_NAME } from "#/shared/config";
 
 export const Route = createFileRoute("/dashboard/$guildId")({

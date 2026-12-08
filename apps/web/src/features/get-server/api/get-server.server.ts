@@ -1,13 +1,12 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, Effect, pipe, Schema } from "effect";
 
-import { readableChannels, withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { visibleChannels } from "#/features/get-server/api/channels.server";
+import { serverPhrases } from "#/features/get-server/api/phrases.server";
 import { GetServerOutput } from "#/features/get-server/model/server-output";
 import { structuredResult, toolRegistration } from "#/shared/mcp";
-
-import { visibleChannels } from "./channels.server.ts";
-import { serverPhrases } from "./phrases.server.ts";
+import { readableChannels, withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const GetServerInput = Schema.Struct({ serverId: Schema.String });
 

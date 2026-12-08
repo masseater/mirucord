@@ -11,13 +11,11 @@ import {
   String as Str,
 } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { StoredMember } from "#/entities/guild-message/index.server";
-import { ConsentOutput } from "#/entities/scope";
-import { withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { linkedAccountsOf } from "#/features/list-members/api/linked-accounts.server";
 import { openGuildKey, openMember } from "#/shared/crypto/index.server";
 import { loadRoleField } from "#/shared/db/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { StoredMember } from "#/shared/guild-message/index.server";
 import {
   FIRST_OFFSET,
   Ids,
@@ -27,8 +25,9 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-
-import { linkedAccountsOf } from "./linked-accounts.server.ts";
+import { ConsentOutput } from "#/shared/scope";
+import { withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const LinkedAccount = Schema.Struct({
   type: Schema.String,

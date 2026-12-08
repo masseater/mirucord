@@ -1,9 +1,9 @@
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import { ingestOf, readableChannels } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
 import type { ChannelOutput } from "#/features/get-server/model/channels-output";
+import { guildStore } from "#/shared/guild-message/index.server";
+import { ingestOf, readableChannels } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const oldestStored = (
   scope: GuildScope,

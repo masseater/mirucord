@@ -31,6 +31,13 @@ jobs:
           sccache: "false"
           telemetry: "false"
       - uses: masseater/ecosystems/.github/shared-actions/verify@aa2ce3cb6cd98b40a55964761d5648caa7380d13
+        with:
+          task: ci
+          full-history: "false"
+          save-caches: "true"
+          share: "true"
+          shard: "0"
+          shards: "1"
 
   deploy:
     needs: verify
@@ -62,6 +69,8 @@ jobs:
           telemetry: "false"
       - if: steps.head.outputs.latest == 'true'
         uses: masseater/ecosystems/.github/shared-actions/credentials@aa2ce3cb6cd98b40a55964761d5648caa7380d13
+        with:
+          only: ""
       - if: steps.head.outputs.latest == 'true'
         run: vp run -r --log labeled deploy:production
         env:

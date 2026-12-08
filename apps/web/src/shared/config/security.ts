@@ -18,6 +18,7 @@ export const pagePolicy = (nonce: string): string =>
 export const RESPONSE_HEADERS = {
   ...SERVER_RESPONSE_HEADERS,
   "Cross-Origin-Resource-Policy": "same-origin",
+  "Cache-Control": "no-cache, no-store, must-revalidate",
 } as const;
 
 export const ASSET_HEADERS = assetHeaders({ page: PAGE_HEADERS });

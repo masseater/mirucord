@@ -6,15 +6,15 @@ import { beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey } from "#/shared/crypto/index.server";
 import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
-
+import { requestWithdrawal, withdrawGuild } from "#/shared/guild-ingest/withdraw-guild.server";
 import {
   putMessages,
   storedCount,
   storedMessage,
   TEXT_CHANNEL,
-} from "./guild-messages.test.support.ts";
+} from "#/shared/lib/test-support/guild-messages.test.support";
+
 import { ingestDeliveries } from "./ingest-queue.server.ts";
-import { requestWithdrawal, withdrawGuild } from "./withdraw-guild.server.ts";
 
 const OWNER = "901";
 const STORED = 150;

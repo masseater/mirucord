@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SelfHostPage } from "#/pages/guide";
+import { SelfHostPage } from "#/features/guide";
 import { SERVICE_NAME } from "#/shared/config";
 
 export const Route = createFileRoute("/self-host")({

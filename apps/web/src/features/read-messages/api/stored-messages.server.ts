@@ -1,8 +1,8 @@
 import { Effect, Option } from "effect";
 
-import { guildStore, openStored } from "#/entities/guild-message/index.server";
-import type { MessageView, SealedMessage } from "#/entities/guild-message/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { guildStore, openStored } from "#/shared/guild-message/index.server";
+import type { MessageView, SealedMessage } from "#/shared/guild-message/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const openedFrom = (
   scope: GuildScope,

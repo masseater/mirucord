@@ -1,10 +1,9 @@
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
+import { idsOf, isFullPage } from "#/features/ingest-messages/api/message-page.server";
 import type { DiscordMessage } from "#/shared/discord/index.server";
-
-import { idsOf, isFullPage } from "./message-page.server.ts";
-import { channelMessagesSince, deleteMessages } from "./message-rows.server.ts";
-import type { ChannelRef } from "./message-rows.server.ts";
+import { channelMessagesSince, deleteMessages } from "#/shared/guild-ingest/message-rows.server";
+import type { ChannelRef } from "#/shared/guild-ingest/message-rows.server";
 
 const oldestTimestamp = (page: readonly DiscordMessage[]): Option.Option<DateTime.DateTime> =>
   Array.match(page, {

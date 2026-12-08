@@ -1,1 +1,1 @@
-export { registerListServers } from "./api/list-servers.server.ts";
+export { registerListServers } from "#/features/list-servers/api/list-servers.server";

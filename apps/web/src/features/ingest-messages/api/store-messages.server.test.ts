@@ -8,14 +8,14 @@ import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 import { createGuildKey, openGuildKeys, openMessage } from "#/shared/crypto/index.server";
 import type { MessageBody } from "#/shared/crypto/index.server";
 import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
-
 import {
   putMessages,
   sealedIn,
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
-} from "./guild-messages.test.support.ts";
+} from "#/shared/lib/test-support/guild-messages.test.support";
+
 import { ingestChannel } from "./ingest-channel.server.ts";
 
 const DEFAULT_MESSAGE = 0;

@@ -17,9 +17,9 @@ import {
   seedScenario,
   USER,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
-import { resolveScope } from "#/entities/scope/index.test.support";
+} from "#/shared/guild-message/index.test.support";
 import type { ToolOutcome } from "#/shared/mcp/index.test.support";
+import { resolveScope } from "#/shared/scope/index.test.support";
 
 import { registerReadMessages } from "./read-messages.server.ts";
 import { readMessages } from "./stored-messages.server.ts";

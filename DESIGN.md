@@ -62,8 +62,8 @@ Discord と Claude のロゴの色は `discord` と `claude` を使う。
 
 ミルは虫めがねと金縁の眼鏡を持つ、紫のパーカーの女の子である。
 絵は `shared/brand/mascot.webp` の 1 枚だけを使い、`#/shared/brand` の `Mascot` で表示する。
-LP の締めだけは、腰に手を当てた「えっへん」の絵 `pages/home/ui/faq/proud-miru.webp` を使う。
-「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `pages/home/ui/problem/cutin-miru.svg` を使う。
+LP の締めだけは、腰に手を当てた「えっへん」の絵 `features/home/faq/proud-miru.webp` を使う。
+「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `features/home/problem/cutin-miru.svg` を使う。
 大きさは CSS で変え、絵を描き直したり色を変えたりしない。
 SVG の中に置くときは `mascotSrc` を `image` 要素に渡す。
 ミルは案内役として、画面ごとに一言だけ話す。
@@ -87,7 +87,7 @@ SVG の中に置くときは `mascotSrc` を `image` 要素に渡す。
 
 新しいページはまずこれらで組み、足りないときだけ部品を足す。
 部品を足したら、この表に追記する。
-LP だけの演出は `pages/home` に置き、ほかのページで使い始めたら `shared/ui` へ移す。
+LP だけの演出は `features/home` に置き、ほかのページで使い始めたら `shared` へ移す。
 
 ## LP
 

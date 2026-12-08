@@ -9,19 +9,6 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   test: { isolate: true },
   resolve: { tsconfigPaths: true },
-  msch: {
-    lint: {
-      overrides: [
-        { files: ["src/**/*.{ts,tsx}"], use: ["decision"] },
-        { files: ["src/**/*.{ts,tsx}"], excludeFiles: ["**/*.test.ts"], use: ["traced"] },
-        {
-          files: ["src/**/*.{ts,tsx}"],
-          excludeFiles: ["**/*.server.ts", "**/*.test.support.ts", "**/*.test.ts"],
-          use: ["clientState"],
-        },
-      ],
-    },
-  },
   run: {
     tasks: {
       dev: { command: "alchemy dev", cache: false },

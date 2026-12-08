@@ -1,18 +1,15 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect, Option, Schema, pipe } from "effect";
 
-import { MessageOutput } from "#/entities/guild-message/index.server";
-import { IngestOutput, PendingChannelOutput } from "#/entities/scope";
 import {
-  ingestById,
-  notFullyIngested,
-  withChannel,
-  withScope,
-} from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+  readAuthorMessages,
+  readMessages,
+} from "#/features/read-messages/api/stored-messages.server";
+import { MessageOutput } from "#/shared/guild-message/index.server";
 import { errorResult, Limit, limitOf, structuredResult, toolRegistration } from "#/shared/mcp";
-
-import { readAuthorMessages, readMessages } from "./stored-messages.server.ts";
+import { IngestOutput, PendingChannelOutput } from "#/shared/scope";
+import { ingestById, notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const ReadMessagesInput = Schema.Struct({
   serverId: Schema.String,

@@ -1,1 +1,1 @@
-export { registerListVoiceSessions } from "./api/list-voice-sessions.server.ts";
+export { registerListVoiceSessions } from "#/features/list-voice-sessions/api/list-voice-sessions.server";

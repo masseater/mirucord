@@ -1,15 +1,14 @@
 import type { ForgetJob, RefreshJob, StoreJob } from "@repo/ingest-util-gateway-contract";
 import { Array, Effect, Option, pipe } from "effect";
 
+import { loadChannelKey } from "#/features/ingest-messages/api/ingest-channel.server";
+import { oldestId, storeConsented } from "#/features/ingest-messages/api/message-page.server";
+import type { IngestError } from "#/features/ingest-messages/api/message-page.server";
 import { openGuildKeys } from "#/shared/crypto/index.server";
 import { FORBIDDEN, NOT_FOUND, findMessage, listMessages } from "#/shared/discord/index.server";
 import type { DiscordMessage } from "#/shared/discord/index.server";
-
-import { loadChannelKey } from "./ingest-channel.server.ts";
-import { oldestId, storeConsented } from "./message-page.server.ts";
-import type { IngestError } from "./message-page.server.ts";
-import { deleteMessages, storedInChannel } from "./message-rows.server.ts";
-import type { ChannelRef } from "./message-rows.server.ts";
+import { deleteMessages, storedInChannel } from "#/shared/guild-ingest/message-rows.server";
+import type { ChannelRef } from "#/shared/guild-ingest/message-rows.server";
 
 const SNOWFLAKE_STEP = 1n;
 const LISTED_LOOKUP_MIN = 2;

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PrivacyPage } from "#/pages/legal";
+import { PrivacyPage } from "#/features/legal";
 import { SERVICE_NAME } from "#/shared/config";
 
 export const Route = createFileRoute("/privacy")({

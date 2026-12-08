@@ -1,13 +1,12 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe, Record } from "effect";
 
-import { guildStore, sealedTokens } from "#/entities/guild-message/index.server";
-import type { IndexedMessage, StoredRow } from "#/entities/guild-message/index.server";
 import { openGuildKeys } from "#/shared/crypto/index.server";
 import { db, guild, message } from "#/shared/db/index.server";
-
-import { enqueueMigration } from "./enqueue.server.ts";
-import { deleteByIds } from "./id-chunks.server.ts";
+import { enqueueMigration } from "#/shared/guild-ingest/enqueue.server";
+import { deleteByIds } from "#/shared/guild-ingest/id-chunks.server";
+import { guildStore, sealedTokens } from "#/shared/guild-message/index.server";
+import type { IndexedMessage, StoredRow } from "#/shared/guild-message/index.server";
 
 const MIGRATE_BATCH = 200;
 const ANY_ROW = 1;

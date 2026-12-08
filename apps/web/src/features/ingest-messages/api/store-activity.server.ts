@@ -1,9 +1,8 @@
 import type { ReactionsJob, VoiceJob, VoiceSnapshotJob } from "@repo/ingest-util-gateway-contract";
 import { Effect } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-
-import { whenConsented } from "./consented.server.ts";
+import { whenConsented } from "#/features/ingest-messages/api/consented.server";
+import { guildStore } from "#/shared/guild-message/index.server";
 
 const logged = ({
   guildId,

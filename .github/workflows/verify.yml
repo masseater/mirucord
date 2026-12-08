@@ -20,10 +20,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/setup
-      - uses: masseater/ecosystems/.github/shared-actions/verify@e4489d044394d552044bea8304cf4b497ab68b82
+      - uses: masseater/ecosystems/.github/shared-actions/setup@aa2ce3cb6cd98b40a55964761d5648caa7380d13
         with:
-          github-token: ${{ github.token }}
+          cache: "true"
+          save: "false"
+          session-path: "true"
+          native: "false"
+          tools: ""
+          rust-cache: "false"
+          sccache: "false"
+          telemetry: "false"
+      - uses: masseater/ecosystems/.github/shared-actions/verify@aa2ce3cb6cd98b40a55964761d5648caa7380d13
 
   deploy:
     needs: verify
@@ -38,32 +45,33 @@ jobs:
       cancel-in-progress: false
     steps:
       - id: head
-        uses: masseater/ecosystems/.github/shared-actions/latest-verified@e4489d044394d552044bea8304cf4b497ab68b82
-        with:
-          github-token: ${{ github.token }}
+        uses: masseater/ecosystems/.github/shared-actions/latest-verified@aa2ce3cb6cd98b40a55964761d5648caa7380d13
       - if: steps.head.outputs.latest == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: masseater/ecosystems/.github/shared-actions/setup@aa2ce3cb6cd98b40a55964761d5648caa7380d13
+        with:
+          cache: "true"
+          save: "false"
+          session-path: "true"
+          native: "false"
+          tools: ""
+          rust-cache: "false"
+          sccache: "false"
+          telemetry: "false"
       - if: steps.head.outputs.latest == 'true'
-        uses: $/.github/actions/setup
-      - if: steps.head.outputs.latest == 'true'
-        uses: masseater/ecosystems/.github/shared-actions/credentials@e4489d044394d552044bea8304cf4b497ab68b82
+        uses: masseater/ecosystems/.github/shared-actions/credentials@aa2ce3cb6cd98b40a55964761d5648caa7380d13
       - if: steps.head.outputs.latest == 'true'
         run: vp run -r --log labeled deploy:production
         env:
           DISCORD_CLIENT_ID: ${{ vars.DISCORD_CLIENT_ID }}
           MAX_GUILDS: ${{ vars.MAX_GUILDS }}
 
-  ci-telemetry:
+  finished:
     needs: [verify, deploy]
     if: always()
-    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-      id-token: write
-    steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e4489d044394d552044bea8304cf4b497ab68b82
-        with:
-          github-token: ${{ github.token }}
+    uses: masseater/ecosystems/.github/workflows/finished.yml@aa2ce3cb6cd98b40a55964761d5648caa7380d13

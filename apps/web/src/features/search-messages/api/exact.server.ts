@@ -1,15 +1,15 @@
 import { Array, Effect, pipe } from "effect";
 
+import { openSearchKey } from "#/shared/crypto/index.server";
 import {
   containsQuery,
   openStored,
   queryTokens,
   searchableTexts,
   searchMessages,
-} from "#/entities/guild-message/index.server";
-import type { MessageView } from "#/entities/guild-message/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
-import { openSearchKey } from "#/shared/crypto/index.server";
+} from "#/shared/guild-message/index.server";
+import type { MessageView } from "#/shared/guild-message/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 export type FindRequest = Readonly<{
   scope: GuildScope;

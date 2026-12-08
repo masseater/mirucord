@@ -2,15 +2,6 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Array, Boolean, DateTime, Effect, Number, Option } from "effect";
 
-import type { IngestJob } from "#/features/ingest-messages/model/ingest-job";
-import { openGuildKeys } from "#/shared/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
-import type { Backfill } from "#/shared/db/index.server";
-import { FORBIDDEN } from "#/shared/discord/index.server";
-import type { DiscordMessage } from "#/shared/discord/index.server";
-
-import { columnsOf } from "./bot-access.server.ts";
-import { enqueue } from "./enqueue.server.ts";
 import {
   fetchAndStore,
   idsOf,
@@ -18,9 +9,17 @@ import {
   isNewerThan,
   newestId,
   oldestId,
-} from "./message-page.server.ts";
-import type { IngestError, StoreTarget } from "./message-page.server.ts";
-import { removeDeleted } from "./sweep-history.server.ts";
+} from "#/features/ingest-messages/api/message-page.server";
+import type { IngestError, StoreTarget } from "#/features/ingest-messages/api/message-page.server";
+import { removeDeleted } from "#/features/ingest-messages/api/sweep-history.server";
+import { openGuildKeys } from "#/shared/crypto/index.server";
+import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
+import type { Backfill } from "#/shared/db/index.server";
+import { FORBIDDEN } from "#/shared/discord/index.server";
+import type { DiscordMessage } from "#/shared/discord/index.server";
+import type { IngestJob } from "#/shared/guild-ingest";
+import { columnsOf } from "#/shared/guild-ingest/bot-access.server";
+import { enqueue } from "#/shared/guild-ingest/enqueue.server";
 
 const MAX_PAGES_PER_RUN = 5;
 const LAST_PAGE = 1;

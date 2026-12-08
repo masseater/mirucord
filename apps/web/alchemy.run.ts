@@ -18,7 +18,6 @@ import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
 
 import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/app/server/index.ts";
-import { INGEST_MAX_RETRIES } from "./src/features/ingest-messages/index.ts";
 import { setWorkerIssues } from "./src/shared/cloudflare/index.ts";
 import {
   ASSET_HEADERS,
@@ -27,6 +26,7 @@ import {
   SITE_HOST,
   WORKER_PLACEMENT,
 } from "./src/shared/config/index.ts";
+import { INGEST_MAX_RETRIES } from "./src/shared/guild-ingest/index.ts";
 
 const PRODUCTION_STAGE = "prod";
 const DEFAULT_MAX_GUILDS = String(FREE_GUILD_LIMIT);

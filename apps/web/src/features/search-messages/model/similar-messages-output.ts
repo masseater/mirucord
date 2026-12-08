@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 
-import { MessageOutput } from "#/entities/guild-message/index.server";
-import { NotFullyIngestedOutput } from "#/entities/scope";
+import { MessageOutput } from "#/shared/guild-message/index.server";
+import { NotFullyIngestedOutput } from "#/shared/scope";
 
 const SimilarMessage = Schema.Struct({
   ...MessageOutput.fields,

@@ -1,13 +1,11 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, DateTime, Effect, Option, pipe, Schema } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { StoredReaction, StoredVote } from "#/entities/guild-message/index.server";
-import { ConsentOutput, SpanFilter, spanLookupOf } from "#/entities/scope";
-import { DISCORD_UNAVAILABLE, withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { keptUserIdsOf } from "#/features/list-reactions/api/kept-users.server";
 import { liveReactionsOf } from "#/shared/discord/index.server";
 import type { DiscordRequestError, LiveReactions } from "#/shared/discord/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { StoredReaction, StoredVote } from "#/shared/guild-message/index.server";
 import {
   BAD_CURSOR,
   errorResult,
@@ -17,8 +15,9 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-
-import { keptUserIdsOf } from "./kept-users.server.ts";
+import { ConsentOutput, SpanFilter, spanLookupOf } from "#/shared/scope";
+import { DISCORD_UNAVAILABLE, withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const MessageRef = Schema.Struct({ channelId: Schema.String, messageId: Schema.String });
 

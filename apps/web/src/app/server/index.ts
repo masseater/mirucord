@@ -76,7 +76,7 @@ const worker: ExportedHandler = {
   scheduled: (): Promise<void> => runTraced(resyncGuilds),
 };
 
-export { GuildArchive } from "#/entities/guild-message/index.server";
+export { GuildArchive } from "#/shared/guild-message/index.server";
 export { NeuronBudget } from "#/shared/ai/index.server";
 export { RequestCounter } from "./request-counter.server.ts";
 export default worker;

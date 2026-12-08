@@ -1,15 +1,14 @@
 import { Effect } from "effect";
 
+import { whenIngestEnabled } from "#/features/ingest-messages/api/ingest-flag.server";
+import { startMigration } from "#/features/ingest-messages/api/migrate-messages.server";
+import { rewrapWhileRotating } from "#/features/ingest-messages/api/rewrap-keys.server";
+import { syncMembers } from "#/features/ingest-messages/api/store-members.server";
+import { syncOneGuild } from "#/features/ingest-messages/api/sync-guilds.server";
 import type { DiscordRequestError } from "#/shared/discord/index.server";
-
-import { refreshIngest } from "./consent-scope.server.ts";
-import { enqueueCatchUps } from "./enqueue.server.ts";
-import { reconcileMembership } from "./guild-membership.server.ts";
-import { whenIngestEnabled } from "./ingest-flag.server.ts";
-import { startMigration } from "./migrate-messages.server.ts";
-import { rewrapWhileRotating } from "./rewrap-keys.server.ts";
-import { syncMembers } from "./store-members.server.ts";
-import { syncOneGuild } from "./sync-guilds.server.ts";
+import { refreshIngest } from "#/shared/guild-ingest/consent-scope.server";
+import { enqueueCatchUps } from "#/shared/guild-ingest/enqueue.server";
+import { reconcileMembership } from "#/shared/guild-ingest/guild-membership.server";
 
 export const resyncGuilds: Effect.Effect<void, DiscordRequestError> = whenIngestEnabled(
   Effect.gen(function* resync() {

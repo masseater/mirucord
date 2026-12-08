@@ -5,6 +5,7 @@ import { Array, Effect, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
+import { refreshIngest, refreshPendingIngest } from "#/shared/guild-ingest/consent-scope.server";
 import {
   AWAITING,
   CAUGHT_UP,
@@ -13,8 +14,8 @@ import {
   JOBS_OUTSIDE_SCOPE,
   READABLE,
   seedScenario,
-} from "./consent-scenario.test.support.ts";
-import { refreshIngest, refreshPendingIngest } from "./consent-scope.server.ts";
+} from "#/shared/lib/test-support/consent-scenario.test.support";
+
 import { ingestChannel } from "./ingest-channel.server.ts";
 
 const queuedBy = (

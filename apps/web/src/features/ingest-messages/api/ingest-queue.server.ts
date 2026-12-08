@@ -1,15 +1,14 @@
 import { Cause, Effect, Exit, Option, Schema } from "effect";
 
-import { INGEST_MAX_RETRIES, QueueJobSchema } from "#/features/ingest-messages/model/ingest-job";
-import type { QueueJob } from "#/features/ingest-messages/model/ingest-job";
-
-import { alertOperators } from "./alert-operators.server.ts";
-import { ingestChannel } from "./ingest-channel.server.ts";
-import { migrateMessages } from "./migrate-messages.server.ts";
-import { catchUpGuild } from "./resync.server.ts";
-import { syncMembers } from "./store-members.server.ts";
-import { abandonWithdrawal, withdrawGuild } from "./withdraw-guild.server.ts";
-import type { GuildDataRemainsError } from "./withdraw-guild.server.ts";
+import { alertOperators } from "#/features/ingest-messages/api/alert-operators.server";
+import { ingestChannel } from "#/features/ingest-messages/api/ingest-channel.server";
+import { migrateMessages } from "#/features/ingest-messages/api/migrate-messages.server";
+import { catchUpGuild } from "#/features/ingest-messages/api/resync.server";
+import { syncMembers } from "#/features/ingest-messages/api/store-members.server";
+import { INGEST_MAX_RETRIES, QueueJobSchema } from "#/shared/guild-ingest";
+import type { QueueJob } from "#/shared/guild-ingest";
+import { abandonWithdrawal, withdrawGuild } from "#/shared/guild-ingest/withdraw-guild.server";
+import type { GuildDataRemainsError } from "#/shared/guild-ingest/withdraw-guild.server";
 
 export type QueueDelivery = Readonly<{
   body: unknown;

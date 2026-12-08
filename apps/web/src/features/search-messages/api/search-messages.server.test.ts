@@ -4,6 +4,8 @@ import { env } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Schema } from "effect";
 import { afterAll, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
+import { SearchMessagesOutput } from "#/features/search-messages/model/search-output";
+import { spendNeurons } from "#/shared/ai/index.server";
 import {
   A_OPEN,
   A_OPEN_MESSAGE,
@@ -13,9 +15,7 @@ import {
   SAME_WORDS,
   seedScenario,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
-import { SearchMessagesOutput } from "#/features/search-messages/model/search-output";
-import { spendNeurons } from "#/shared/ai/index.server";
+} from "#/shared/guild-message/index.test.support";
 
 import { registerSearchMessages } from "./search-messages.server.ts";
 import {

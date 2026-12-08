@@ -1,2 +1,5 @@
-export { registerFindMessages, registerFindSimilarMessages } from "./api/deprecated.server.ts";
-export { registerSearchMessages } from "./api/search-messages.server.ts";
+export {
+  registerFindMessages,
+  registerFindSimilarMessages,
+} from "#/features/search-messages/api/deprecated.server";
+export { registerSearchMessages } from "#/features/search-messages/api/search-messages.server";

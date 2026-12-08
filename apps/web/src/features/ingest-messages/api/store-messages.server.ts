@@ -2,27 +2,37 @@ import { Discord } from "dfx";
 import { Array, Boolean, DateTime, Effect, Equal, Option, pipe, String } from "effect";
 
 import {
+  DESCRIBE_MODEL,
+  describeImage,
+  isDescribable,
+} from "#/features/ingest-messages/api/describe-image.server";
+import type { ImageSource } from "#/features/ingest-messages/api/describe-image.server";
+import {
+  attachmentsOf,
+  bodyOf,
+  hasRichBody,
+} from "#/features/ingest-messages/api/message-body.server";
+import type {
+  DiscordAttachment,
+  MessageAuthor,
+} from "#/features/ingest-messages/api/message-body.server";
+import { sealMessage } from "#/shared/crypto/index.server";
+import type { MessageBody } from "#/shared/crypto/index.server";
+import type { DiscordMessage } from "#/shared/discord/index.server";
+import type { IngestJob } from "#/shared/guild-ingest";
+import { findStored } from "#/shared/guild-ingest/message-rows.server";
+import type { StoredMessage } from "#/shared/guild-ingest/message-rows.server";
+import {
   guildStore,
   indexTokens,
   phraseHashes,
   searchableTexts,
-} from "#/entities/guild-message/index.server";
+} from "#/shared/guild-message/index.server";
 import type {
   IndexedMessage,
   PhraseSource,
   PhraseState,
-} from "#/entities/guild-message/index.server";
-import type { IngestJob } from "#/features/ingest-messages/model/ingest-job";
-import { sealMessage } from "#/shared/crypto/index.server";
-import type { MessageBody } from "#/shared/crypto/index.server";
-import type { DiscordMessage } from "#/shared/discord/index.server";
-
-import { DESCRIBE_MODEL, describeImage, isDescribable } from "./describe-image.server.ts";
-import type { ImageSource } from "./describe-image.server.ts";
-import { attachmentsOf, bodyOf, hasRichBody } from "./message-body.server.ts";
-import type { DiscordAttachment, MessageAuthor } from "./message-body.server.ts";
-import { findStored } from "./message-rows.server.ts";
-import type { StoredMessage } from "./message-rows.server.ts";
+} from "#/shared/guild-message/index.server";
 
 const STORED_TYPES: ReadonlySet<number> = new Set([
   Discord.MessageType.DEFAULT,

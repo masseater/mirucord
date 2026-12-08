@@ -2,9 +2,9 @@ import { count, countDistinct, eq, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, Number, Option, Order, pipe, Record, Schema } from "effect";
 import { Hex } from "effect/encoding";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { PhraseCandidate } from "#/entities/guild-message/index.server";
 import { commonPhrase, db } from "#/shared/db/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { PhraseCandidate } from "#/shared/guild-message/index.server";
 
 const TOP_PHRASES = 30;
 const ROWS_PER_INSERT = 50;

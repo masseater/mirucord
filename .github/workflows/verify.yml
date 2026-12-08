@@ -26,7 +26,7 @@ jobs:
           save: "false"
           session-path: "true"
           native: "false"
-          tools: ""
+          tools: "true"
           rust-cache: "false"
           sccache: "false"
           telemetry: "false"

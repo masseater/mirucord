@@ -2,11 +2,11 @@ import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { Array, DateTime, Effect, Option, pipe, Schema, String as Str } from "effect";
 
-import { guildStore, indexTokens } from "#/entities/guild-message/index.server";
-import type { IndexedMessage } from "#/entities/guild-message/index.server";
-import { GUILD_A, guildKeys } from "#/entities/guild-message/index.test.support";
 import { DIMENSIONS } from "#/shared/ai";
 import { sealMessage } from "#/shared/crypto/index.server";
+import { guildStore, indexTokens } from "#/shared/guild-message/index.server";
+import type { IndexedMessage } from "#/shared/guild-message/index.server";
+import { GUILD_A, guildKeys } from "#/shared/guild-message/index.test.support";
 
 const RAMEN_AXIS = 0;
 const CAT_AXIS = 1;

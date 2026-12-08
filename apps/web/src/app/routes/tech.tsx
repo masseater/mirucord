@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TechPage } from "#/pages/guide";
+import { TechPage } from "#/features/guide";
 import { SERVICE_NAME } from "#/shared/config";
 
 export const Route = createFileRoute("/tech")({

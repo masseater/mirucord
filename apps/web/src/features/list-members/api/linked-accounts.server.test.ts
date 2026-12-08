@@ -3,15 +3,15 @@ import { setupNetwork } from "@msw/cloudflare";
 import { DateTime, Effect, Option, Schema } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
+import { ListLinkedAccountsOutput } from "#/features/list-members/model/linked-accounts-output";
 import {
   discordMembers,
   GUILD_A,
   seedMembers,
   seedScenario,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
-import type { SeedMember } from "#/entities/guild-message/index.test.support";
-import { ListLinkedAccountsOutput } from "#/features/list-members/model/linked-accounts-output";
+} from "#/shared/guild-message/index.test.support";
+import type { SeedMember } from "#/shared/guild-message/index.test.support";
 
 import { registerListLinkedAccounts } from "./linked-accounts.server.ts";
 import { seedLinkedAccounts } from "./linked-seed.test.support.ts";

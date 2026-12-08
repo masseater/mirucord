@@ -22,13 +22,13 @@ import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import type { HttpClientError } from "effect/http";
 
 import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/app/server/index.ts";
-import { INGEST_MAX_RETRIES } from "./src/features/ingest-messages/index.ts";
 import {
   FREE_GUILD_LIMIT,
   RESYNC_CRON,
   SITE_HOST,
   WORKER_PLACEMENT,
 } from "./src/shared/config/index.ts";
+import { INGEST_MAX_RETRIES } from "./src/shared/guild-ingest/index.ts";
 
 const PRODUCTION_STAGE = "prod";
 const NOT_FOUND = 404;

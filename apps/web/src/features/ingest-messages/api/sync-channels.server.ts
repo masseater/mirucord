@@ -1,15 +1,14 @@
 import { eq } from "drizzle-orm";
 import { Array, Boolean, DateTime, Effect, Option, pipe } from "effect";
 
-import { observeAccess } from "#/features/ingest-messages/model/bot-access";
-import type { BotAccess } from "#/features/ingest-messages/model/bot-access";
+import { settleStoredChannels } from "#/features/ingest-messages/api/settle-channels.server";
 import { channel, db } from "#/shared/db/index.server";
 import type { DiscordChannel } from "#/shared/discord/index.server";
-
-import { accessOf, columnsOf } from "./bot-access.server.ts";
-import type { ChannelSync } from "./channel-listing.server.ts";
-import { refreshPendingIngest } from "./consent-scope.server.ts";
-import { settleStoredChannels } from "./settle-channels.server.ts";
+import { observeAccess } from "#/shared/guild-ingest";
+import type { BotAccess } from "#/shared/guild-ingest";
+import { accessOf, columnsOf } from "#/shared/guild-ingest/bot-access.server";
+import type { ChannelSync } from "#/shared/guild-ingest/channel-listing.server";
+import { refreshPendingIngest } from "#/shared/guild-ingest/consent-scope.server";
 
 type ChannelRow = typeof channel.$inferInsert;
 

@@ -1,9 +1,9 @@
 import { runInDurableObject } from "cloudflare:test";
 import { Array, DateTime, Effect, pipe, Schema } from "effect";
 
-import { guildStore } from "#/entities/guild-message/index.server";
 import { createGuildKey } from "#/shared/crypto/index.server";
 import { db, guild, ingestConsent } from "#/shared/db/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
 
 const OWNER = "901";
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));

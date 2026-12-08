@@ -2,7 +2,7 @@ import { runWorkersAi } from "@r_masseater/masseater-utils/workers-tracing/worke
 import { env } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Schema, String } from "effect";
 
-import type { Phrase } from "#/entities/guild-message/index.server";
+import { narrowNote } from "#/features/get-server/api/phrase-narrow.server";
 import {
   GEMMA_MODEL,
   gemmaNeurons,
@@ -13,9 +13,8 @@ import {
 import type { GemmaOutput } from "#/shared/ai/index.server";
 import { SERVICE_NAME } from "#/shared/config";
 import type { MessageBody } from "#/shared/crypto/index.server";
+import type { Phrase } from "#/shared/guild-message/index.server";
 import { fetchBase64 } from "#/shared/http/index.server";
-
-import { narrowNote } from "./phrase-narrow.server.ts";
 
 const MAX_TOKENS = 240;
 const RESERVED_INPUT_TOKENS = 3000;

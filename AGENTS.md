@@ -20,7 +20,7 @@ The base stack is TypeScript 7, Effect, Alchemy and Cloudflare.
 ### Way of working
 
 - Write upcoming work and open questions in docs/roadmap.md. Screens and wording follow DESIGN.md.
-- Nothing is in real operation or released yet (as of 2026-10-12). Destroying the database or rebuilding the architecture is fine.
+- Nothing is in real operation or released yet. Destroying the database or rebuilding the architecture is fine.
 - Report to the user only results, and operations only the user can do.
 - Do not ask the user to do anything on their own machine. Finish everything in the cloud session.
 - When you get one comment on wording or design, review every screen of the app by the same standard.
@@ -29,7 +29,7 @@ The base stack is TypeScript 7, Effect, Alchemy and Cloudflare.
 - Do not land parts ahead of their users; put them in the same PR as the code that uses them.
 - Return only facts visible in Discord. Interpreting relationships is the caller's job (Developer Policy 16).
 - Remove a feature that nothing uses instead of keeping it (the audit log, invites, server events and thread participants were removed).
-- Linked accounts are opt-in `connections` of the member with visibility 1 only. Store only kind, name, verified and the published date, revoke the token after reading, and answer only for people currently in the server.
+- Linked accounts are opt-in `connections` of the member with visibility 1 only. Store only kind, name, verified and the published date, revoke the token after reading, and answer only for people who are in the server.
 - Do not collect presence.
 - Add features to main stage by stage.
 
@@ -52,7 +52,7 @@ Base designs, load estimates and cost estimates on the next scale, not the curre
 
 - Take the per-server member counts, post counts, request counts, and DO row counts, sizes and wall time used in estimates from production through the Cloudflare GraphQL Analytics API and the Discord API, and write the values and the date into the estimate.
 - `作業配信` is the name of a server, not a streamer's server.
-- Caution: at 500 servers with 2,000 messages per server per day, the guild Durable Objects write about 14.8M rows per day, which costs about $13 per day beyond the included 50M rows per month (measured 2026-11-28). The cause is about 14.8 rows written per message, because Durable Object SQLite bills every index entry as a row written: a `message` insert writes about 10 rows (7 indexes plus the unique id index), and each `phrase_use` row writes a primary key plus 4 indexes. The owner accepted this on 2026-11-28 because nothing is released yet. Before the full release, bring it down by removing indexes (about 11 rows per message, about $9 per day) or by moving message bodies to R2 append files and keeping only a ledger in the Durable Object (about $1 per day), and re-measure the rows written per message first.
+- Caution: at 500 servers with 2,000 messages per server per day, the guild Durable Objects write about 14.8M rows per day, which costs about $13 per day beyond the included 50M rows per month. The cause is about 14.8 rows written per message, because Durable Object SQLite bills every index entry as a row written: a `message` insert writes about 10 rows (7 indexes plus the unique id index), and each `phrase_use` row writes a primary key plus 4 indexes. The owner accepted this because nothing is released yet. Before the full release, bring it down by removing indexes (about 11 rows per message, about $9 per day) or by moving message bodies to R2 append files and keeping only a ledger in the Durable Object (about $1 per day), and re-measure the rows written per message first.
 
 ### Cloudflare and Alchemy
 

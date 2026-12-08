@@ -7,14 +7,14 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
 import { channel, db } from "#/shared/db/index.server";
-
 import {
   consentedGuild,
   putMessages,
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
-} from "./guild-messages.test.support.ts";
+} from "#/shared/lib/test-support/guild-messages.test.support";
+
 import { ingestChannel } from "./ingest-channel.server.ts";
 
 const OWNER = "901";

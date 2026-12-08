@@ -10,7 +10,7 @@ import {
   seedScenario,
   SEEDED,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
+} from "#/shared/guild-message/index.test.support";
 
 import { registerListChannels } from "./deprecated.server.ts";
 import { registerGetServer } from "./get-server.server.ts";

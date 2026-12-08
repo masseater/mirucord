@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 
-import { loadConsentDetail } from "#/entities/scope/index.server";
 import { wrappedKeyOf } from "#/shared/db/index.server";
+import { loadConsentDetail } from "#/shared/scope/index.server";
 
 const consentedKey = (guildId: string): Effect.Effect<Option.Option<string>> =>
   loadConsentDetail(guildId).pipe(

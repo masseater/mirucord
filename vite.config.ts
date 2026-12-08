@@ -1,42 +1,94 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { decisionRules, tracedRules } from "@r_masseater/msch/lint";
-import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
-import { Record, pipe } from "effect";
 import { defineConfig } from "vite-plus";
 
-const CLIENT_STATE_RULES = new Set([
-  "stack/server-state-tanstack-query",
-  "stack/ui-state-effect-atom",
-]);
-
-const workspace = await workspaceSettings({
-  root: import.meta.dirname,
-  ruleSets: {
-    decision: pipe(
-      decisionRules,
-      Record.filter((_rule, name) => !CLIENT_STATE_RULES.has(name)),
-    ),
-    clientState: pipe(
-      decisionRules,
-      Record.filter((_rule, name) => CLIENT_STATE_RULES.has(name)),
-    ),
-    traced: tracedRules,
-  },
-  dependencySets: {},
-});
-
 export default defineConfig({
-  ...repositoryConfig({
-    workspace,
-    commit: { subjectScripts: ["Hiragana", "Katakana", "Han"] },
+  ...(await repositoryConfig({
+    root: import.meta.dirname,
     usage: { endpoint: "https://telemetry.masseater.dev" },
-    overrides: [{ files: [...workspace.lint.deployEntries], rules: tracedRules }],
+    fallow: {
+      production: true,
+      ignoreDependencies: ["@effect/language-service", "@r_masseater/workers-tracing"],
+      duplicates: { ignore: ["**/generated/**"] },
+      health: { ignore: ["**/generated/**"] },
+      framework: [
+        {
+          name: "tanstack-start",
+          enablers: ["@tanstack/react-start"],
+          entryPointRole: "runtime",
+          entryPoints: [
+            "src/app/{router,start,client,server}.{ts,tsx}",
+            "src/app/routes/**/*.{ts,tsx}",
+          ],
+          alwaysUsed: ["src/app/routeTree.gen.ts"],
+        },
+        {
+          name: "alchemy-entries",
+          enablers: ["alchemy"],
+          entryPoints: ["alchemy.run.ts", "alchemy.ci.ts", "*.worker.ts"],
+        },
+        {
+          name: "cloudflare-durable-objects",
+          enablers: ["alchemy"],
+          usedClassMembers: [
+            {
+              extends: "TracedDurableObject",
+              members: [
+                "write",
+                "stored",
+                "idsInChannel",
+                "idsBetween",
+                "remove",
+                "removeChannel",
+                "clear",
+                "channels",
+                "count",
+                "countByChannel",
+                "candidates",
+                "read",
+                "eraseAuthor",
+                "publish",
+                "alarm",
+              ],
+            },
+            {
+              extends: "RelationStore",
+              members: [
+                "phraseNotes",
+                "claimPhraseNotes",
+                "savePhraseNotes",
+                "releasePhraseNotes",
+                "phraseSamples",
+                "phraseStats",
+                "phraseTally",
+                "phraseExamples",
+                "savePhraseStats",
+                "phraseContexts",
+                "unphrased",
+                "writePhrases",
+                "alarm",
+              ],
+            },
+          ],
+        },
+        {
+          name: "better-auth-cli",
+          enablers: ["auth"],
+          entryPoints: ["auth.config.ts"],
+        },
+        {
+          name: "drizzle-kit-configs",
+          enablers: ["drizzle-kit"],
+          entryPoints: ["drizzle.*.config.ts"],
+        },
+      ],
+      rules: { "coverage-gaps": "off" },
+    },
     run: {
       tasks: {
         "db-check-all": "vp run -r db:check",
       },
     },
-  }),
+  })),
   skills: {
     "artouc/stop-describe-ui": {
       commit: "251a859f6e40645030e1ae69fa4b501c851eac9c",
@@ -79,11 +131,6 @@ export default defineConfig({
       root: "skills",
       skills: ["typescript-discriminated-unions", "typescript-variables"],
     },
-    "nanaism/yomiyasu": {
-      commit: "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
-      root: "skills",
-      skills: ["yomiyasu"],
-    },
     "obra/superpowers": {
       commit: "22f0b463e7a5e579904dd6211a520321035526f7",
       root: "skills",
@@ -108,5 +155,5 @@ export default defineConfig({
       skills: ["shadcn"],
     },
   },
-  msch: { workspaceAgentsMd: true },
+  msch: {},
 });

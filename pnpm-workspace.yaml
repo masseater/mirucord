@@ -11,7 +11,7 @@ catalogPrune: true
 
 catalog:
   "@r_masseater/masseater-utils": 0.13.0
-  "@r_masseater/msch": 0.129.1
+  "@r_masseater/msch": 0.160.2
   "@cloudflare/workers-types": 5.20261129.1
   "@effect/platform-node": 4.2.0
   "@types/node": 26.6.11
@@ -83,7 +83,6 @@ overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   vite@*: "catalog:" # exit: unused
   minimatch@<11.0.1: ^11.0.1 # exit: unused
-  katex@>=0.11.0 <0.18.2: ^0.19.0 # exit: unused
   ws@>=8.0.0 <8.23.0: ^8.23.0 # exit: unused
   glob@<=14.0.5: ^14.0.6 # exit: unused
 permissions:

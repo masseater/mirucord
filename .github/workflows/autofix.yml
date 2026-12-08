@@ -36,23 +36,26 @@ jobs:
         with:
           ref: ${{ inputs.branch }}
           persist-credentials: false
-      - uses: $/.github/actions/setup
-      - uses: masseater/ecosystems/.github/shared-actions/autofix@e4489d044394d552044bea8304cf4b497ab68b82
+      - uses: masseater/ecosystems/.github/shared-actions/setup@aa2ce3cb6cd98b40a55964761d5648caa7380d13
+        with:
+          cache: "true"
+          save: "false"
+          session-path: "true"
+          native: "false"
+          tools: ""
+          rust-cache: "false"
+          sccache: "false"
+          telemetry: "false"
+      - uses: masseater/ecosystems/.github/shared-actions/autofix@aa2ce3cb6cd98b40a55964761d5648caa7380d13
         with:
           run-id: ${{ inputs.run_id }}
           branch: ${{ inputs.branch }}
           sha: ${{ inputs.sha }}
-          github-token: ${{ github.token }}
 
-  ci-telemetry:
+  finished:
     needs: [autofix]
     if: always()
-    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-      id-token: write
-    steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e4489d044394d552044bea8304cf4b497ab68b82
-        with:
-          github-token: ${{ github.token }}
+    uses: masseater/ecosystems/.github/workflows/finished.yml@aa2ce3cb6cd98b40a55964761d5648caa7380d13

@@ -1,13 +1,12 @@
 import { eq, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import type { IngestRow } from "#/features/ingest-messages/model/channel-ingest";
 import { channel, db } from "#/shared/db/index.server";
-
-import { columnsOf } from "./bot-access.server.ts";
-import type { ChannelSync } from "./channel-listing.server.ts";
-import { deleteAlong, inIdChunks } from "./id-chunks.server.ts";
-import { forgetChannelMessages } from "./message-rows.server.ts";
+import type { IngestRow } from "#/shared/guild-ingest";
+import { columnsOf } from "#/shared/guild-ingest/bot-access.server";
+import type { ChannelSync } from "#/shared/guild-ingest/channel-listing.server";
+import { deleteAlong, inIdChunks } from "#/shared/guild-ingest/id-chunks.server";
+import { forgetChannelMessages } from "#/shared/guild-ingest/message-rows.server";
 
 type StoredRow = Readonly<{
   id: string;

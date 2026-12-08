@@ -1,11 +1,8 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, DateTime, Effect, Option, pipe, Record, Schema } from "effect";
 
-import { guildStore, PRECISIONS } from "#/entities/guild-message/index.server";
-import type { StoredVoiceSession } from "#/entities/guild-message/index.server";
-import { ConsentOutput, SpanFilter } from "#/entities/scope";
-import { spanScopeOf, withScope } from "#/entities/scope/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { guildStore, PRECISIONS } from "#/shared/guild-message/index.server";
+import type { StoredVoiceSession } from "#/shared/guild-message/index.server";
 import {
   BAD_CURSOR,
   errorResult,
@@ -14,6 +11,9 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
+import { ConsentOutput, SpanFilter } from "#/shared/scope";
+import { spanScopeOf, withScope } from "#/shared/scope/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const ListVoiceSessionsInput = Schema.Struct(SpanFilter);
 

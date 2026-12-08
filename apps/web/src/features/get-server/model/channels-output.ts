@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { IngestOutput } from "#/entities/scope";
+import { IngestOutput } from "#/shared/scope";
 
 export const ChannelOutput = Schema.Struct({
   id: Schema.String,

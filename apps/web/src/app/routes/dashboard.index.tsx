@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { DashboardPage, dashboardQuery, validateDashboardSearch } from "#/pages/dashboard";
+import { DashboardPage, dashboardQuery, validateDashboardSearch } from "#/app/dashboard";
 import { DASHBOARD_NAME, SERVICE_NAME } from "#/shared/config";
 
 export const Route = createFileRoute("/dashboard/")({

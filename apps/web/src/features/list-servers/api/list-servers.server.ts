@@ -1,11 +1,11 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, Effect, pipe, Schema } from "effect";
 
-import { CONSENTS } from "#/entities/scope";
-import { DISCORD_UNAVAILABLE, readableGuilds } from "#/entities/scope/index.server";
 import { SERVICE_NAME } from "#/shared/config";
 import { errorResult, structuredResult, toolRegistration } from "#/shared/mcp";
 import { runTraced } from "#/shared/observability/index.server";
+import { CONSENTS } from "#/shared/scope";
+import { DISCORD_UNAVAILABLE, readableGuilds } from "#/shared/scope/index.server";
 
 const Server = Schema.Struct({
   id: Schema.String,

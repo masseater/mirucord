@@ -1,7 +1,8 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect, Option, Schema } from "effect";
 
-import { notFullyIngested, withChannel, withScope } from "#/entities/scope/index.server";
+import { findMessages } from "#/features/search-messages/api/exact.server";
+import { findSimilar } from "#/features/search-messages/api/similar.server";
 import { FindMessagesOutput } from "#/features/search-messages/model/exact-output";
 import { FindSimilarMessagesOutput } from "#/features/search-messages/model/similar-messages-output";
 import { SERVICE_NAME } from "#/shared/config";
@@ -14,9 +15,7 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-
-import { findMessages } from "./exact.server.ts";
-import { findSimilar } from "./similar.server.ts";
+import { notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
 
 const FindMessagesInput = Schema.Struct({
   serverId: Schema.String,

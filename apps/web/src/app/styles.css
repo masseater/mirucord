@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "../pages/home/ui/client/channels.css";
-@import "../pages/home/ui/common/channel-section.css";
-@import "../pages/home/ui/common/reveal.css";
-@import "../pages/home/ui/faq/faq.css";
-@import "../pages/home/ui/flow/flow.css";
-@import "../pages/home/ui/forum/forum.css";
-@import "../pages/home/ui/hero/hero.css";
-@import "../pages/home/ui/problem/problem.css";
+@import "../features/home/client/channels.css";
+@import "../shared/chat-scene/common/channel-section.css";
+@import "../shared/chat-scene/common/reveal.css";
+@import "../features/home/faq/faq.css";
+@import "../features/home/flow/flow.css";
+@import "../features/home/forum/forum.css";
+@import "../features/home/hero/hero.css";
+@import "../features/home/problem/problem.css";
 
 @custom-variant dark (@media (prefers-color-scheme: dark));
 

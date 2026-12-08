@@ -7,17 +7,24 @@ import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
 import { env } from "cloudflare:workers";
 import { Effect, Match, Option, Schema } from "effect";
 
-import { forgetMessages, refreshMessages, storeGatewayMessages } from "./gateway-jobs.server.ts";
-import { forgetGuild } from "./guild-membership.server.ts";
-import type { IngestError } from "./message-page.server.ts";
-import { resyncGuilds } from "./resync.server.ts";
+import {
+  forgetMessages,
+  refreshMessages,
+  storeGatewayMessages,
+} from "#/features/ingest-messages/api/gateway-jobs.server";
+import type { IngestError } from "#/features/ingest-messages/api/message-page.server";
+import { resyncGuilds } from "#/features/ingest-messages/api/resync.server";
 import {
   storeGatewayReactions,
   storeGatewayVoice,
   storeVoiceSnapshot,
-} from "./store-activity.server.ts";
-import { departGatewayMembers, storeGatewayMembers } from "./store-members.server.ts";
-import { syncJoinedGuild, syncKnownGuild } from "./sync-guilds.server.ts";
+} from "#/features/ingest-messages/api/store-activity.server";
+import {
+  departGatewayMembers,
+  storeGatewayMembers,
+} from "#/features/ingest-messages/api/store-members.server";
+import { syncJoinedGuild, syncKnownGuild } from "#/features/ingest-messages/api/sync-guilds.server";
+import { forgetGuild } from "#/shared/guild-ingest/guild-membership.server";
 
 const PROCESSED = 200;
 const FAILED = 500;

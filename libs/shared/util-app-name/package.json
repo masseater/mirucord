@@ -5,9 +5,9 @@
   "description": "The app name and the Alchemy check that every stack and resource name starts with it.",
   "type": "module",
   "exports": {
-    ".": "./src/features/check-app-prefix/index.ts",
-    "./app-name": "./src/entities/app-name/index.ts",
-    "./run-tasks": "./src/app/run-tasks.ts"
+    ".": "./src/index.ts",
+    "./app-name": "./src/app-name.ts",
+    "./run-tasks": "./src/run-tasks.ts"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:stack",

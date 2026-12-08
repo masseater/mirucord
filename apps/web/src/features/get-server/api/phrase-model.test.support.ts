@@ -3,10 +3,9 @@ import { env } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Schema, String as Str } from "effect";
 import { vi } from "vite-plus/test";
 
-import { GUILD_A, userToolCaller } from "#/entities/guild-message/index.test.support";
+import { registerGetServer } from "#/features/get-server/api/get-server.server";
 import { ListServerPhrasesOutput } from "#/features/get-server/model/server-phrases-output";
-
-import { registerGetServer } from "./get-server.server.ts";
+import { GUILD_A, userToolCaller } from "#/shared/guild-message/index.test.support";
 
 const callTool = userToolCaller([registerGetServer]);
 

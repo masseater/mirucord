@@ -1,2 +1,5 @@
-export { registerListChannels, registerListServerPhrases } from "./api/deprecated.server.ts";
-export { registerGetServer } from "./api/get-server.server.ts";
+export {
+  registerListChannels,
+  registerListServerPhrases,
+} from "#/features/get-server/api/deprecated.server";
+export { registerGetServer } from "#/features/get-server/api/get-server.server";

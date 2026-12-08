@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { HomePage, loadHomePage } from "#/pages/home";
+import { HomePage, loadHomePage } from "#/app/home";
 import { MASCOT_NAME, SERVICE_NAME, SITE_ORIGIN } from "#/shared/config";
 
 const TITLE = `${SERVICE_NAME} | Discord の思い出を${MASCOT_NAME}と見つけよう`;

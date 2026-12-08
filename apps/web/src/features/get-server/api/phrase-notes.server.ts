@@ -1,14 +1,13 @@
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 import { fromUint8Array, toUint8Array } from "js-base64";
 
-import { guildStore } from "#/entities/guild-message/index.server";
-import type { PhraseNote } from "#/entities/guild-message/index.server";
+import { annotatePhrase } from "#/features/get-server/api/phrase-annotate.server";
+import type { Note, NoteSubject } from "#/features/get-server/api/phrase-annotate.server";
+import { preparedOf } from "#/features/get-server/api/phrase-samples.server";
+import type { Prepared } from "#/features/get-server/api/phrase-samples.server";
 import { openBytes, sealBytes } from "#/shared/crypto/index.server";
-
-import { annotatePhrase } from "./phrase-annotate.server.ts";
-import type { Note, NoteSubject } from "./phrase-annotate.server.ts";
-import { preparedOf } from "./phrase-samples.server.ts";
-import type { Prepared } from "./phrase-samples.server.ts";
+import { guildStore } from "#/shared/guild-message/index.server";
+import type { PhraseNote } from "#/shared/guild-message/index.server";
 
 const CONCURRENCY = 16;
 const NO_NOTE = Option.getOrNull(Option.none<string>());

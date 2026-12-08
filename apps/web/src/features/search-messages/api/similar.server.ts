@@ -2,14 +2,14 @@ import { waitUntil } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Struct } from "effect";
 import { Hex } from "effect/encoding";
 
-import { guildStore, openStored, searchSimilar } from "#/entities/guild-message/index.server";
-import type { MessageView } from "#/entities/guild-message/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
 import { decodeVector, encodeVector } from "#/shared/ai";
 import type { Quantized } from "#/shared/ai";
 import { embedTexts } from "#/shared/ai/index.server";
 import { SITE_ORIGIN } from "#/shared/config";
 import { openGuildKey } from "#/shared/crypto/index.server";
+import { guildStore, openStored, searchSimilar } from "#/shared/guild-message/index.server";
+import type { MessageView } from "#/shared/guild-message/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 const CACHE_NAME = "query-vectors";
 const CACHE_CONTROL = "public, max-age=604800, immutable";

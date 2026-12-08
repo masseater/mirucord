@@ -1,1 +1,1 @@
-export { registerReadMessages } from "./api/read-messages.server.ts";
+export { registerReadMessages } from "#/features/read-messages/api/read-messages.server";

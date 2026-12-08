@@ -19,7 +19,7 @@ import {
   SAME_WORDS,
   seedScenario,
   USER,
-} from "#/entities/guild-message/index.test.support";
+} from "#/shared/guild-message/index.test.support";
 import { idsOf, readIngestOf, toolCaller } from "#/shared/mcp/index.test.support";
 import type { ToolOutcome } from "#/shared/mcp/index.test.support";
 

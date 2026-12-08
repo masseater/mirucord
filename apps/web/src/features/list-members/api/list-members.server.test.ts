@@ -11,7 +11,7 @@ import {
   seedMembers,
   seedScenario,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
+} from "#/shared/guild-message/index.test.support";
 
 import { seedLinkedAccounts } from "./linked-seed.test.support.ts";
 import { registerListMembers } from "./list-members.server.ts";

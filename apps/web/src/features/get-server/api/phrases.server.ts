@@ -1,16 +1,15 @@
 import { Array, DateTime, Effect, Option, pipe, Record } from "effect";
 
-import { guildStore, labelOf, PHRASE_WINDOW_DAYS } from "#/entities/guild-message/index.server";
-import type { Phrase, PhraseKind } from "#/entities/guild-message/index.server";
-import type { GuildScope } from "#/entities/scope/index.server";
+import { excerptOf } from "#/features/get-server/api/phrase-annotate.server";
+import type { Note, NoteSubject } from "#/features/get-server/api/phrase-annotate.server";
+import { phraseNotesOf } from "#/features/get-server/api/phrase-notes.server";
+import { phraseStatsOf } from "#/features/get-server/api/phrase-stats.server";
+import type { StoredPhrase, StoredStats } from "#/features/get-server/api/phrase-stats.server";
 import { openGuildKey, openMessage, openSearchKey } from "#/shared/crypto/index.server";
 import type { MessageBody } from "#/shared/crypto/index.server";
-
-import { excerptOf } from "./phrase-annotate.server.ts";
-import type { Note, NoteSubject } from "./phrase-annotate.server.ts";
-import { phraseNotesOf } from "./phrase-notes.server.ts";
-import { phraseStatsOf } from "./phrase-stats.server.ts";
-import type { StoredPhrase, StoredStats } from "./phrase-stats.server.ts";
+import { guildStore, labelOf, PHRASE_WINDOW_DAYS } from "#/shared/guild-message/index.server";
+import type { Phrase, PhraseKind } from "#/shared/guild-message/index.server";
+import type { GuildScope } from "#/shared/scope/index.server";
 
 export type PhraseView = Readonly<{
   kind: PhraseKind;

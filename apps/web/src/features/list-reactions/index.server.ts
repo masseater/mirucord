@@ -1,1 +1,1 @@
-export { registerListReactions } from "./api/list-reactions.server.ts";
+export { registerListReactions } from "#/features/list-reactions/api/list-reactions.server";

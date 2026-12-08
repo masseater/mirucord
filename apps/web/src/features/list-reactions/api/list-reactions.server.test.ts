@@ -6,7 +6,7 @@ import { Array, DateTime, Effect, Option, pipe, Schema } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { guildStore } from "#/entities/guild-message/index.server";
+import { guildStore } from "#/shared/guild-message/index.server";
 import {
   A_OPEN,
   A_STAFF,
@@ -15,7 +15,7 @@ import {
   GUILD_B,
   seedScenario,
   userToolCaller,
-} from "#/entities/guild-message/index.test.support";
+} from "#/shared/guild-message/index.test.support";
 
 import { registerListReactions } from "./list-reactions.server.ts";
 

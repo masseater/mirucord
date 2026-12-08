@@ -4,8 +4,9 @@ import { runDurableObjectAlarm } from "cloudflare:test";
 import { Array, DateTime, Effect, Option, pipe, String as Str } from "effect";
 import { afterAll, beforeAll, beforeEach, expect } from "vite-plus/test";
 
-import { guildStore, indexTokens, phraseHashes } from "#/entities/guild-message/index.server";
-import type { IndexedMessage, PhraseState } from "#/entities/guild-message/index.server";
+import { sealMessage } from "#/shared/crypto/index.server";
+import { guildStore, indexTokens, phraseHashes } from "#/shared/guild-message/index.server";
+import type { IndexedMessage, PhraseState } from "#/shared/guild-message/index.server";
 import {
   A_OPEN,
   A_STAFF,
@@ -13,8 +14,7 @@ import {
   GUILD_A,
   guildKeys,
   seedScenario,
-} from "#/entities/guild-message/index.test.support";
-import { sealMessage } from "#/shared/crypto/index.server";
+} from "#/shared/guild-message/index.test.support";
 
 import { listPhrases, mockPhraseModel, prompts } from "./phrase-model.test.support.ts";
 

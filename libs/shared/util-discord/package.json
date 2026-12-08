@@ -5,7 +5,7 @@
   "description": "Discord API types and helpers shared by the gateway and the web Worker.",
   "type": "module",
   "exports": {
-    ".": "./src/entities/discord/index.ts"
+    ".": "./src/index.ts"
   },
   "dependencies": {
     "effect": "catalog:stack"

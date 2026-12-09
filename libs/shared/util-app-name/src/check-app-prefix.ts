@@ -6,8 +6,10 @@ import { Array as Arr, Effect, Match, Option, pipe, Record, Schema, String as St
 
 import { prefixesOf } from "./app-name.ts";
 
+/** @hime5 util-app-name.check-app-prefix.prefixes */
 type Prefixes = Readonly<{ name: string; prefix: string; envPrefix: string }>;
 
+/** @hime5 util-app-name.check-app-prefix.named-resource */
 type NamedResource = Readonly<{ FQN: string; Props: unknown }>;
 
 const decodeNamed = Schema.decodeUnknownOption(Schema.Struct({ name: Schema.String }));

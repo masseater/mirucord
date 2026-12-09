@@ -17,27 +17,33 @@ import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "
 import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
 
-import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/app/server/index.ts";
-import { setWorkerIssues } from "./src/shared/cloudflare/index.ts";
+import { setWorkerIssues } from "./src/cloudflare/index.ts";
 import {
   ASSET_HEADERS,
   FREE_GUILD_LIMIT,
   RESYNC_CRON,
   SITE_HOST,
   WORKER_PLACEMENT,
-} from "./src/shared/config/index.ts";
-import { INGEST_MAX_RETRIES } from "./src/shared/guild-ingest/index.ts";
+} from "./src/config/index.ts";
+import { INGEST_MAX_RETRIES } from "./src/guild-ingest/index.ts";
+import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
 
+/** @hime5 web.alchemy-run.production-stage */
 const PRODUCTION_STAGE = "prod";
+/** @hime5 web.alchemy-run.default-max-guilds */
 const DEFAULT_MAX_GUILDS = String(FREE_GUILD_LIMIT);
+/** @hime5 web.alchemy-run.worker-issues */
 const WORKER_ISSUES = "Mirucord.WorkerIssues";
+/** @hime5 web.alchemy-run.non-empty-secret */
 const NonEmptySecret = Schema.Redacted(Schema.NonEmptyString);
+/** @hime5 web.alchemy-run.discord-env */
 const discordEnv = Config.all({
   DISCORD_CLIENT_ID: Config.NonEmptyString("DISCORD_CLIENT_ID"),
   DISCORD_CLIENT_SECRET: Config.schema(NonEmptySecret, "DISCORD_CLIENT_SECRET"),
   DISCORD_BOT_TOKEN: Config.schema(NonEmptySecret, "DISCORD_BOT_TOKEN"),
 });
 
+/** @hime5 web.alchemy-run.operations-env */
 const operationsEnv = Config.all({
   MAX_GUILDS: Config.String("MAX_GUILDS").pipe(Config.withDefault(DEFAULT_MAX_GUILDS)),
   alertWebhook: Config.option(Config.schema(NonEmptySecret, "ALERT_WEBHOOK_URL")),
@@ -59,6 +65,7 @@ type WorkerIssuesResource = Resource<
 
 const WorkerIssues = Resource<WorkerIssuesResource>(WORKER_ISSUES);
 
+/** @hime5 web.alchemy-run.worker-issues-provider */
 const workerIssuesProvider = succeedProvider(WorkerIssues, {
   diff: () => Effect.succeed({ action: "update" } as const),
   reconcile: ({ news }) =>
@@ -70,6 +77,7 @@ const workerIssuesProvider = succeedProvider(WorkerIssues, {
   delete: ({ output }) => setWorkerIssues(output.workerName, false),
 });
 
+/** @hime5 web.alchemy-run.release-version */
 const releaseVersion = Config.option(Config.NonEmptyString("GITHUB_SHA")).pipe(
   Config.map(
     Option.match({
@@ -89,6 +97,7 @@ const mirucordName = (resource: string): Effect.Effect<string, never, Stage> =>
     });
   });
 
+/** @hime5 web.alchemy-run.master-key */
 const masterKey = Effect.gen(function* masterKey() {
   const store = yield* SecretsStore.Store("Secrets");
   return yield* SecretsStore.Secret("MasterKeySecret", {
@@ -98,6 +107,7 @@ const masterKey = Effect.gen(function* masterKey() {
   });
 });
 
+/** @hime5 web.alchemy-run.settings */
 const settings = Effect.gen(function* settings() {
   const discord = yield* discordEnv;
   const release = yield* releaseVersion;
@@ -105,6 +115,7 @@ const settings = Effect.gen(function* settings() {
   return { discord, release, operations };
 });
 
+/** @hime5 web.alchemy-run.storage */
 const storage = Effect.gen(function* storage() {
   const DB = yield* D1.Database("MirucordDb", {
     name: yield* mirucordName("db"),
@@ -120,6 +131,7 @@ const storage = Effect.gen(function* storage() {
   return { DB, INGEST, SEARCH };
 });
 
+/** @hime5 web.alchemy-run.web-analytics */
 const webAnalytics = Effect.gen(function* webAnalytics() {
   if ((yield* Stage) === PRODUCTION_STAGE) {
     return yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(
@@ -130,6 +142,7 @@ const webAnalytics = Effect.gen(function* webAnalytics() {
   return Rum.Site.lookup({ host: SITE_HOST });
 });
 
+/** @hime5 web.alchemy-run.web */
 const web = Effect.gen(function* web() {
   const { DB, INGEST, SEARCH } = yield* storage;
   const { siteToken: CF_BEACON_TOKEN } = yield* webAnalytics;
@@ -139,7 +152,7 @@ const web = Effect.gen(function* web() {
   const site = yield* Website.Vite("Web", {
     name: yield* mirucordName("web"),
     domain: SITE_HOST,
-    main: "src/app/server/index.ts",
+    main: "src/server/index.ts",
     compatibility: { date: "2026-08-25", flags: ["global_fetch_strictly_public"] },
     logpush: true,
     limits: { cpuMs: 10_000 },
@@ -176,8 +189,10 @@ const web = Effect.gen(function* web() {
   return site;
 });
 
+/** @hime5 web.alchemy-run.traced-providers */
 const tracedProviders = withWorkersTracing({ destinations: ["masseater-dev-traces"] })(providers());
 
+/** @hime5 web.alchemy-run.stack-providers */
 const stackProviders = workerIssuesProvider.pipe(Layer.provideMerge(tracedProviders));
 
 export type WebEnv = InferEnv<typeof web>;

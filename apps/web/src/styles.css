@@ -1,0 +1,145 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/zen-maru-gothic/500.css";
+@import "@fontsource/zen-maru-gothic/700.css";
+@import "@fontsource/zen-maru-gothic/900.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./home/client/channels.css";
+@import "./chat-scene/channel-section.css";
+@import "./chat-scene/reveal.css";
+@import "./home/faq/faq.css";
+@import "./home/flow/flow.css";
+@import "./home/forum/forum.css";
+@import "./home/hero/hero.css";
+@import "./home/problem/problem.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    line-break: strict;
+  }
+
+  @supports (word-break: auto-phrase) {
+    :root {
+      word-break: auto-phrase;
+    }
+  }
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --border: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --radius: 0.625rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.141 0.005 285.823);
+    --foreground: oklch(0.985 0 0);
+    --border: oklch(1 0 0 / 10%);
+    --ring: oklch(0.552 0.016 285.938);
+  }
+}
+
+@theme {
+  --color-cream: oklch(0.985 0.014 95);
+  --color-milk: oklch(0.995 0.005 95);
+  --color-ink: oklch(0.32 0.043 280);
+  --color-ink-soft: oklch(0.45 0.04 282);
+  --color-line: oklch(0.91 0.03 316);
+  --color-lavender: oklch(0.94 0.04 316);
+  --color-lavender-deep: oklch(0.84 0.112 316);
+  --color-grape: oklch(0.5 0.16 310);
+  --color-pink: oklch(0.94 0.03 21);
+  --color-pink-deep: oklch(0.85 0.07 18);
+  --color-mint: oklch(0.93 0.06 170);
+  --color-butter: oklch(0.96 0.05 92);
+  --color-butter-deep: oklch(0.87 0.109 90);
+  --color-sky: oklch(0.94 0.035 215);
+  --color-sky-deep: oklch(0.86 0.063 215);
+  --color-claude: oklch(0.67 0.13 40);
+  --color-discord: oklch(0.59 0.2 275);
+  --color-dc-rail: oklch(0.22 0.045 300);
+  --color-dc-sidebar: oklch(0.26 0.05 300);
+  --color-dc-chat: oklch(0.3 0.052 300);
+  --color-dc-hover: oklch(0.28 0.05 300);
+  --color-dc-input: oklch(0.35 0.055 300);
+  --color-dc-active: oklch(0.38 0.06 300);
+  --color-dc-line: oklch(0.41 0.055 300);
+  --color-dc-text: oklch(0.93 0.02 310);
+  --color-dc-bright: oklch(0.98 0.01 310);
+  --color-dc-muted: oklch(0.76 0.04 305);
+  --color-dc-link: oklch(0.78 0.11 215);
+  --color-dc-online: oklch(0.78 0.13 165);
+  --color-dc-mention: oklch(0.85 0.11 90);
+  --color-dc-highlight: oklch(0.37 0.06 85);
+  --color-dc-new: oklch(0.72 0.15 15);
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-flow: flow 1.4s linear infinite;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+}
+
+@utility dash-flow {
+  stroke-dasharray: 6 8;
+}
+
+@utility origin-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@utility marker-butter {
+  background-image: linear-gradient(transparent 60%, var(--color-butter) 60%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans:
+    "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, ui-sans-serif, system-ui, sans-serif;
+  --font-maru:
+    "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", ui-rounded,
+    ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}

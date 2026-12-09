@@ -9,11 +9,16 @@ import { expect, test } from "vite-plus/test";
 
 import { checkAppPrefix } from "./check-app-prefix.ts";
 
+/** @hime5 util-app-name.test.check-app-prefix.app */
 const APP = "my-app";
+/** @hime5 util-app-name.test.check-app-prefix.prefix */
 const PREFIX = `${APP}-`;
+/** @hime5 util-app-name.test.check-app-prefix.env-prefix */
 const ENV_PREFIX = `${pipe(APP, Str.replaceAll("-", "_"))}_`;
+/** @hime5 util-app-name.test.check-app-prefix.require-app-prefix */
 const requireAppPrefix = checkAppPrefix(APP);
 
+/** @hime5 util-app-name.test.check-app-prefix.resource */
 type Resource =
   | Readonly<{ type: "database"; props: Readonly<{ name?: string }> }>
   | Readonly<{ type: "list"; name: string }>
@@ -21,6 +26,7 @@ type Resource =
   | Readonly<{ type: "githubSecret"; name: string }>
   | Readonly<{ type: "githubVariable"; name: string }>;
 
+/** @hime5 util-app-name.test.check-app-prefix.repo */
 const REPO = { owner: "owner", repository: "repo" };
 
 const flySecret = Effect.fn("flySecret")(function* flySecret(name: string) {

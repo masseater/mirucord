@@ -4,4 +4,4 @@ This workspace is the mirucord web Worker on Cloudflare. It serves the dashboard
 
 Migrations are in `drizzle/` and `drizzle-guild/`. Nothing is in real operation yet, so a migration may rebuild a database instead of carrying data over.
 
-`src/app/routeTree.gen.ts` is generated. Do not edit it.
+`src/routeTree.gen.ts` is generated. Do not edit it.

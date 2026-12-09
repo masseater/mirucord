@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { IngestPill, countFormat } from "#/shared/dashboard";
 import type { ForumPost } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.forum-post-row.messages */
 const MESSAGES = "メッセージ";
+/** @hime5 web.features.dashboard.guild-settings.ui.forum-post-row.unit */
 const UNIT = "件";
 const UNCOUNTED: ReadonlySet<ForumPost["ingest"]> = new Set(["awaiting", "unreadable"]);
 

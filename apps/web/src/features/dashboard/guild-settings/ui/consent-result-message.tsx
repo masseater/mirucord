@@ -14,6 +14,7 @@ import {
 import type { Feedback } from "#/shared/dashboard";
 import type { ConsentResult } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.consent-result-message.answer */
 export type Answer = ConsentResult | Readonly<{ status: "signedOut" }>;
 
 const RESULTS: Readonly<Record<Answer["status"], Option.Option<Feedback>>> = {

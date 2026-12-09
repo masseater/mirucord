@@ -4,6 +4,7 @@ import { Array, Effect } from "effect";
 import { db } from "#/shared/db/index.server";
 import type { channel, message } from "#/shared/db/index.server";
 
+/** @hime5 web.shared.guild-ingest.id-chunks-server.id-chunk */
 const ID_CHUNK = 50;
 
 export const inIdChunks = <Row>({

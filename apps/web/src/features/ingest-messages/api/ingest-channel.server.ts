@@ -13,7 +13,7 @@ import {
 import type { IngestError, StoreTarget } from "#/features/ingest-messages/api/message-page.server";
 import { removeDeleted } from "#/features/ingest-messages/api/sweep-history.server";
 import { openGuildKeys } from "#/shared/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
+import { BACKFILL, channel, db, guild, ingestConsent } from "#/shared/db/index.server";
 import type { Backfill } from "#/shared/db/index.server";
 import { FORBIDDEN } from "#/shared/discord/index.server";
 import type { DiscordMessage } from "#/shared/discord/index.server";
@@ -21,13 +21,18 @@ import type { IngestJob } from "#/shared/guild-ingest";
 import { columnsOf } from "#/shared/guild-ingest/bot-access.server";
 import { enqueue } from "#/shared/guild-ingest/enqueue.server";
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.max-pages-per-run */
 const MAX_PAGES_PER_RUN = 5;
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.last-page */
 const LAST_PAGE = 1;
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.history */
 type History = Readonly<{ oldest: Option.Option<string>; backfill: Backfill }>;
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.cursor */
 type Cursor = Readonly<{ cursor: string; remaining: number }>;
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.channel-progress */
 type ChannelProgress = Readonly<{
   wrappedKey: string;
   newest: string | null;
@@ -131,8 +136,8 @@ const advanceOldest = (
   latest: readonly DiscordMessage[],
 ): Effect.Effect<History, IngestError> => {
   const oldest = Option.fromNullOr(progress.oldest);
-  if (progress.backfill === "done") {
-    return Effect.succeed({ oldest, backfill: "done" });
+  if (progress.backfill === BACKFILL.done) {
+    return Effect.succeed({ oldest, backfill: BACKFILL.done });
   }
   return Option.match(oldest, {
     onNone: () =>
@@ -141,11 +146,13 @@ const advanceOldest = (
   });
 };
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.progress */
 type Progress = Readonly<{
   newest: Option.Option<string>;
   history: History;
 }>;
 
+/** @hime5 web.features.ingest-messages.api.ingest-channel-server.saved */
 type Saved = "saved" | "superseded";
 
 const sameOldest = (oldest: string | null): SQL =>
@@ -179,7 +186,7 @@ const saveProgress = (
   );
 
 const continueBackfill = (job: IngestJob, history: History): Effect.Effect<void> => {
-  if (history.backfill === "done") {
+  if (history.backfill === BACKFILL.done) {
     return Effect.void;
   }
   return Option.match(history.oldest, {
@@ -208,7 +215,7 @@ const ingestWith = (job: IngestJob, progress: ChannelProgress): Effect.Effect<vo
 const isSuperseded = (job: IngestJob, progress: ChannelProgress): boolean =>
   Option.fromUndefinedOr(job.resumeBefore).pipe(
     Option.exists(
-      (resumeBefore) => progress.backfill === "done" || progress.oldest !== resumeBefore,
+      (resumeBefore) => progress.backfill === BACKFILL.done || progress.oldest !== resumeBefore,
     ),
   );
 

@@ -1,8 +1,10 @@
 import type { MutationStatus } from "@tanstack/react-query";
 import { Option } from "effect";
 
+/** @hime5 web.shared.dashboard.model.feedback.fix */
 export type Fix = "none" | "signIn" | "refresh";
 
+/** @hime5 web.shared.dashboard.model.feedback.feedback */
 export type Feedback = Readonly<{ tone: "error" | "busy" | "done"; text: string; fix: Fix }>;
 
 export const fixable =
@@ -18,8 +20,10 @@ export const progress = (text: string): Option.Option<Feedback> =>
 export const success = (text: string): Option.Option<Feedback> =>
   Option.some({ tone: "done", text, fix: "none" });
 
+/** @hime5 web.shared.dashboard.model.feedback.signed-out */
 export const SIGNED_OUT = fixable("signIn")("ログインの期限が切れました");
 
+/** @hime5 web.shared.dashboard.model.feedback.forbidden */
 export const FORBIDDEN = failure("サーバー管理の権限がありません");
 
 export const mutationFeedback =

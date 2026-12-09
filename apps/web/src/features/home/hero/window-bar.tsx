@@ -4,7 +4,9 @@ import { siClaude } from "simple-icons";
 import { BrandMark } from "#/shared/chat-scene";
 import { SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.hero.window-bar.app */
 const APP = "Claude";
+/** @hime5 web.features.home.hero.window-bar.tool */
 const TOOL = SERVICE_NAME;
 
 export const WindowBar = (): ReactNode => (

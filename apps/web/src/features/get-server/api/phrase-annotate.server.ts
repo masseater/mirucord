@@ -16,33 +16,49 @@ import type { MessageBody } from "#/shared/crypto/index.server";
 import type { Phrase } from "#/shared/guild-message/index.server";
 import { fetchBase64 } from "#/shared/http/index.server";
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.max-tokens */
 const MAX_TOKENS = 240;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.reserved-input-tokens */
 const RESERVED_INPUT_TOKENS = 3000;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.reserved-neurons */
 const RESERVED_NEURONS = gemmaNeurons({ input: RESERVED_INPUT_TOKENS, output: MAX_TOKENS });
+/** @hime5 web.features.get-server.api.phrase-annotate-server.excerpt-length */
 const EXCERPT_LENGTH = 100;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.first */
 const FIRST = 0;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.shortest-name */
 const SHORTEST_NAME = 2;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.speakers */
 const SPEAKERS = "ABCDEFGHIJ";
+/** @hime5 web.features.get-server.api.phrase-annotate-server.other-speaker */
 const OTHER_SPEAKER = "他";
+/** @hime5 web.features.get-server.api.phrase-annotate-server.number-from */
 const NUMBER_FROM = 1;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.emoji-prefix */
 const EMOJI_PREFIX = "emoji:";
+/** @hime5 web.features.get-server.api.phrase-annotate-server.json-object */
 const JSON_OBJECT = /\{[\s\S]*\}/u;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.note-subject */
 export type NoteSubject = Readonly<{ phrase: string; label: Phrase; uses: number; people: number }>;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.opened-sample */
 export type OpenedSample = Readonly<{
   before: readonly MessageBody[];
   use: MessageBody;
   after: readonly MessageBody[];
 }>;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.note-input */
 export type NoteInput = NoteSubject & Readonly<{ samples: readonly OpenedSample[] }>;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.note */
 export type Note =
   | Readonly<{ status: "common" }>
   | Readonly<{ status: "server"; note: string | null }>
   | Readonly<{ status: "unknown" }>;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.answer */
 const Answer = Schema.fromJsonString(
   Schema.Struct({ type: Schema.Literals(["common", "server"]), note: Schema.String }),
 );
@@ -50,6 +66,7 @@ const decodeAnswer = Schema.decodeUnknownOption(Answer);
 
 type Answered = typeof Answer.Type;
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.image */
 type Image = Readonly<{ data: string; contentType: string }>;
 
 export const excerptOf = ({ content, stickers }: MessageBody): string =>
@@ -153,6 +170,7 @@ const emojiImage = ({ key }: Phrase): Effect.Effect<Option.Option<Image>> =>
     },
   );
 
+/** @hime5 web.features.get-server.api.phrase-annotate-server.content-part */
 type ContentPart =
   | Readonly<{ type: "text"; text: string }>
   | Readonly<{ type: "image_url"; image_url: Readonly<{ url: string }> }>;

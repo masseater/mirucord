@@ -10,9 +10,12 @@ import { mascotSrc } from "#/shared/brand";
 import { BrandMark } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.flow.flow-diagram.label */
 const LABEL = `みんなのサーバーの会話を${MASCOT_NAME}が預かって AI に届ける図`;
+/** @hime5 web.features.home.flow.flow-diagram.protocol */
 const PROTOCOL = "MCP";
 
+/** @hime5 web.features.home.flow.flow-diagram.layouts */
 const LAYOUTS = {
   row: {
     viewBox: "0 0 1000 320",

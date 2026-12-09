@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useReturnToDashboard } from "#/shared/dashboard/model/use-return-to-dashboard";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.shared.dashboard.ui.refresh-button.refresh */
 const REFRESH = "一覧を更新";
 
 export const RefreshButton = (): ReactNode => {

@@ -1,7 +1,9 @@
 import { Option, Schema } from "effect";
 
+/** @hime5 util-discord.emoji.no-name */
 const NO_NAME = "";
 
+/** @hime5 util-discord.emoji.emoji */
 export const Emoji = Schema.Struct({
   id: Schema.NullOr(Schema.String),
   name: Schema.NullOr(Schema.String),

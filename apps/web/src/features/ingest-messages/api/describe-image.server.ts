@@ -13,13 +13,21 @@ import type { GemmaOutput } from "#/shared/ai/index.server";
 import { SERVICE_NAME } from "#/shared/config";
 import { fetchBase64 } from "#/shared/http/index.server";
 
+/** @hime5 web.features.ingest-messages.api.describe-image-server.describe-model */
 export const DESCRIBE_MODEL = GEMMA_MODEL;
+/** @hime5 web.features.ingest-messages.api.describe-image-server.max-tokens */
 const MAX_TOKENS = 160;
+/** @hime5 web.features.ingest-messages.api.describe-image-server.retry-times */
 const RETRY_TIMES = 2;
+/** @hime5 web.features.ingest-messages.api.describe-image-server.retry-base */
 const RETRY_BASE = "500 millis";
+/** @hime5 web.features.ingest-messages.api.describe-image-server.max-image-bytes */
 const MAX_IMAGE_BYTES = 4_000_000;
+/** @hime5 web.features.ingest-messages.api.describe-image-server.reserved-input-tokens */
 const RESERVED_INPUT_TOKENS = 1000;
+/** @hime5 web.features.ingest-messages.api.describe-image-server.describable-types */
 const DESCRIBABLE_TYPES: ReadonlySet<string> = new Set(["image/jpeg", "image/png", "image/webp"]);
+/** @hime5 web.features.ingest-messages.api.describe-image-server.prompt */
 const PROMPT =
   "この画像を検索で見つけられるよう、日本語で1〜2文で説明してください。写っている物や料理の名前、読める文字があればその内容を具体的に書いてください。説明だけを答えてください。";
 
@@ -38,11 +46,13 @@ const reasonOf = (cause: unknown): string =>
     Option.match({ onNone: () => "unknown", onSome: ({ name, message }) => `${name}: ${message}` }),
   );
 
+/** @hime5 web.features.ingest-messages.api.describe-image-server.image-source */
 export type ImageSource = Readonly<{ url: string; contentType: string; size: number }>;
 
 export const isDescribable = ({ contentType, size }: ImageSource): boolean =>
   DESCRIBABLE_TYPES.has(contentType) && size <= MAX_IMAGE_BYTES;
 
+/** @hime5 web.features.ingest-messages.api.describe-image-server.fetched-image */
 type FetchedImage = Readonly<{ data: string; contentType: string }>;
 
 const fetchImage = ({
@@ -56,8 +66,10 @@ const fetchImage = ({
     }),
   );
 
+/** @hime5 web.features.ingest-messages.api.describe-image-server.reserved-neurons */
 const RESERVED_NEURONS = gemmaNeurons({ input: RESERVED_INPUT_TOKENS, output: MAX_TOKENS });
 
+/** @hime5 web.features.ingest-messages.api.describe-image-server.reserve-neurons */
 const reserveNeurons = spendNeurons("live", RESERVED_NEURONS).pipe(
   Effect.filterOrFail(
     (granted) => granted,

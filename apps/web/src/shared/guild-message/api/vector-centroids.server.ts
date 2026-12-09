@@ -23,17 +23,23 @@ import {
   vectorCentroidFile,
 } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.file-row */
 const FILE_ROW = 1;
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.single-cluster */
 const SINGLE_CLUSTER = 1;
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.next-stamp */
 const NEXT_STAMP = 1;
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.no-stamp */
 const NO_STAMP = 0;
 
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.centroid-target */
 export type CentroidTarget = Readonly<{
   db: DrizzleSqliteDODatabase;
   keys: Keys;
   bucket: Readonly<R2Bucket>;
 }>;
 
+/** @hime5 web.shared.guild-message.api.vector-centroids-server.saved-centroids */
 export type SavedCentroids = CentroidTarget &
   Readonly<{
     segment: Segment;

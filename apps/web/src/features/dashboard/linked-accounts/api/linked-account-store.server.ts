@@ -8,8 +8,10 @@ import { db, linkedAccount } from "#/shared/db/index.server";
 import { listPublicConnections, revokeUserToken } from "#/shared/discord/index.server";
 import type { PublicConnection } from "#/shared/discord/index.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.linked-choice */
 export type LinkedChoice = PublicConnection & Readonly<{ published: boolean }>;
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.linked-accounts */
 export type LinkedAccounts =
   | Readonly<{ status: "idle"; published: readonly PublicConnection[] }>
   | Readonly<{
@@ -18,10 +20,13 @@ export type LinkedAccounts =
       choices: readonly LinkedChoice[];
     }>;
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.connection-key */
 export type ConnectionKey = Readonly<{ type: string; name: string }>;
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.publish-input */
 export type PublishInput = Readonly<{ owner: TokenOwner; selected: readonly ConnectionKey[] }>;
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.publish-result */
 export type PublishResult =
   | Readonly<{ status: "published"; count: number }>
   | Readonly<{ status: "expired" }>;

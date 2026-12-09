@@ -2,8 +2,10 @@ import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { Effect } from "effect";
 import { defineConfig } from "vite-plus";
 
+/** @hime5 web.vitest-config.migrations-dir */
 const MIGRATIONS_DIR = `${import.meta.dirname}/drizzle`;
 
+/** @hime5 web.vitest-config.read-migrations */
 const readMigrations = Effect.promise(() =>
   readD1Migrations({
     migrationsDir: MIGRATIONS_DIR,

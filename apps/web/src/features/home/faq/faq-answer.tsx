@@ -6,6 +6,7 @@ import type { Reaction } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 import { CopyBlock } from "#/shared/ui/copy-block";
 
+/** @hime5 web.features.home.faq.faq-answer.thinking */
 const THINKING = `${MASCOT_NAME}がさがし中…`;
 
 export const FaqAnswer = ({

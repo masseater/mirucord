@@ -23,6 +23,7 @@ const boundsOf = ({ from, upTo }: CreatedRange): readonly SQL[] => {
   return [...Option.toArray(lower), ...Option.toArray(upper)];
 };
 
+/** @hime5 web.shared.guild-message.api.message-queries-server.light-columns */
 const LIGHT_COLUMNS = {
   id: guildMessage.id,
   authorId: guildMessage.authorId,
@@ -32,6 +33,7 @@ const LIGHT_COLUMNS = {
   version: guildMessage.version,
 };
 
+/** @hime5 web.shared.guild-message.api.message-queries-server.light-row */
 type LightRow = Readonly<{
   id: string;
   authorId: string;
@@ -144,6 +146,7 @@ const authorsOf = (
     Array.map(({ id, authorId }) => ({ id, authorId })),
   );
 
+/** @hime5 web.shared.guild-message.api.message-queries-server.message-queries */
 export type MessageQueries = Readonly<{
   tracked: (ids: readonly string[]) => readonly TrackedRow[];
   stored: (ids: readonly string[]) => readonly StoredState[];

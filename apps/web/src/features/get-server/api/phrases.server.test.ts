@@ -18,16 +18,26 @@ import {
 
 import { listPhrases, mockPhraseModel, prompts } from "./phrase-model.test.support.ts";
 
+/** @hime5 web.test.features.get-server.api.phrases-server.erased-author */
 const ERASED_AUTHOR = "501";
+/** @hime5 web.test.features.get-server.api.phrases-server.people */
 const PEOPLE = [ERASED_AUTHOR, "502", "503", ERASED_AUTHOR, "502"];
+/** @hime5 web.test.features.get-server.api.phrases-server.open-phrase */
 const OPEN_PHRASE = "ぷり";
+/** @hime5 web.test.features.get-server.api.phrases-server.staff-phrase */
 const STAFF_PHRASE = "ひみつ";
+/** @hime5 web.test.features.get-server.api.phrases-server.common-phrase */
 const COMMON_PHRASE = "うん";
+/** @hime5 web.test.features.get-server.api.phrases-server.note-suffix */
 const NOTE_SUFFIX = "を挨拶のように使う";
+/** @hime5 web.test.features.get-server.api.phrases-server.once */
 const ONCE = 1;
+/** @hime5 web.test.features.get-server.api.phrases-server.emoji */
 const EMOJI = "<:aza_2:1234>";
+/** @hime5 web.test.features.get-server.api.phrases-server.minute-ms */
 const MINUTE_MS = 60_000;
 
+/** @hime5 web.test.features.get-server.api.phrases-server.seed */
 type Seed = Readonly<{
   prefix: string;
   channelId: string;
@@ -93,8 +103,10 @@ const SEEDS: readonly Seed[] = [
   { prefix: "74", channelId: A_OPEN, content: COMMON_PHRASE, phrases: extracted },
 ];
 
+/** @hime5 web.test.features.get-server.api.phrases-server.publish-all */
 const publishAll = Effect.promise(() => guildStore(GUILD_A).publish());
 
+/** @hime5 web.test.features.get-server.api.phrases-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

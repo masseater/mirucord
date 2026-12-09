@@ -2,6 +2,7 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import { channel, guild } from "./guild.table.ts";
 
+/** @hime5 web.shared.db.message-table.message */
 export const message = sqliteTable(
   "message",
   {

@@ -22,6 +22,7 @@ import {
 import { notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.search-messages.api.search-messages-server.search-messages-input */
 const SearchMessagesInput = Schema.Struct({
   serverId: Schema.String,
   query: Schema.NonEmptyString.annotate({
@@ -33,6 +34,7 @@ const SearchMessagesInput = Schema.Struct({
   cursor: Cursor,
 });
 
+/** @hime5 web.features.search-messages.api.search-messages-server.search-messages-tool */
 const SEARCH_MESSAGES_TOOL = {
   name: "search_messages",
   title: "Search messages",
@@ -41,12 +43,16 @@ const SEARCH_MESSAGES_TOOL = {
   inputSchema: SearchMessagesInput.pipe(Schema.toStandardSchemaV1, Schema.toStandardJSONSchemaV1),
 };
 
+/** @hime5 web.features.search-messages.api.search-messages-server.similar-limit */
 const SIMILAR_LIMIT = 10;
+/** @hime5 web.features.search-messages.api.search-messages-server.no-score */
 const NO_SCORE = Option.getOrNull(Option.none<number>());
+/** @hime5 web.features.search-messages.api.search-messages-server.no-count */
 const NO_COUNT = Option.getOrNull(Option.none<number>());
 
 type Input = typeof SearchMessagesInput.Type;
 type Output = typeof SearchMessagesOutput.Type;
+/** @hime5 web.features.search-messages.api.search-messages-server.found */
 type Found = Readonly<{
   exact: FoundMessages;
   meaning: SimilarMessages | Readonly<{ status: "firstPageOnly" }>;
@@ -89,6 +95,7 @@ const meaningStatusOf = (found: Found): Output["meaning"] => {
   return found.meaning.status;
 };
 
+/** @hime5 web.features.search-messages.api.search-messages-server.page */
 type Page = Readonly<{ offset: number; limit: number }>;
 
 const outputOf = ({

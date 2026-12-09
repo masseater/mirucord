@@ -3,10 +3,12 @@ import { OverwriteType, PermissionFlagsBits } from "discord-api-types/v10";
 import type { APIOverwrite } from "discord-api-types/v10";
 import { Array, Function, Option, pipe, Record } from "effect";
 
+/** @hime5 web.shared.permissions.permissions.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 export type Overwrite = Readonly<APIOverwrite>;
 
+/** @hime5 web.shared.permissions.permissions.reader-context */
 export type ReaderContext = Readonly<{
   guildId: string;
   ownerId: string;
@@ -15,9 +17,13 @@ export type ReaderContext = Readonly<{
   rolePermissions: Readonly<Record<string, string>>;
 }>;
 
+/** @hime5 web.shared.permissions.permissions.permissions */
 const Permissions = new BitField(PermissionFlagsBits);
+/** @hime5 web.shared.permissions.permissions.read-history */
 const READ_HISTORY = Permissions.union("ViewChannel", "ReadMessageHistory");
+/** @hime5 web.shared.permissions.permissions.send */
 const SEND = Permissions.union("ViewChannel", "SendMessages");
+/** @hime5 web.shared.permissions.permissions.manage */
 const MANAGE = Permissions.union("Administrator", "ManageGuild");
 
 const applyOverwrite = (permissions: bigint, allow: bigint, deny: bigint): bigint =>

@@ -7,8 +7,11 @@ import { CategoryHeading, IngestPill, countFormat } from "#/shared/dashboard";
 import type { GuildSettings } from "#/shared/dashboard/index.server";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.ingest-status.title */
 const TITLE = "取り込みの状況";
+/** @hime5 web.features.dashboard.guild-settings.ui.ingest-status.stored */
 const STORED = "思い出";
+/** @hime5 web.features.dashboard.guild-settings.ui.ingest-status.unit */
 const UNIT = "件";
 
 export const IngestStatus = ({ settings }: Readonly<{ settings: GuildSettings }>): ReactNode => (

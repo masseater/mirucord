@@ -7,6 +7,7 @@ import { DASHBOARD_PATH } from "#/shared/config";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.shared.dashboard.ui.link-connections-button.failed */
 const FAILED = "Discord に移れませんでした";
 
 export const LinkConnectionsButton = ({ label }: Readonly<{ label: string }>): ReactNode => {

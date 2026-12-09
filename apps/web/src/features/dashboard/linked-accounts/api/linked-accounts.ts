@@ -13,8 +13,10 @@ import {
 import type { DoneResult } from "#/features/dashboard/linked-accounts/api/linked-accounts.server";
 import type { SignedOut } from "#/shared/dashboard/dashboard.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-accounts.connection-key-schema */
 const ConnectionKeySchema = Schema.Struct({ type: Schema.String, name: Schema.String });
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-accounts.publish-input */
 const PublishInput = Schema.Struct({ selected: Schema.Array(ConnectionKeySchema) });
 
 const getLinkedAccounts = createServerFn({ method: "GET" }).handler(() =>
@@ -29,6 +31,7 @@ const postDiscardDraft = createServerFn({ method: "POST" }).handler(() => run(di
 
 const postWithdraw = createServerFn({ method: "POST" }).handler(() => run(withdrawFor));
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-accounts.linked-accounts-query */
 export const linkedAccountsQuery = queryOptions({
   queryKey: ["dashboard", "linked-accounts"],
   queryFn: () => getLinkedAccounts(),

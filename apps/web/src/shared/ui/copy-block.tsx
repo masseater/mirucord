@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useCallback, useMemo } from "react";
 import { useCopyToClipboard } from "usehooks-ts";
 
+/** @hime5 web.shared.ui.copy-block.copy-state */
 type CopyState =
   | Readonly<{ status: "idle" }>
   | Readonly<{ status: "copied" }>
@@ -14,6 +15,7 @@ const IDLE: CopyState = { status: "idle" };
 const COPIED: CopyState = { status: "copied" };
 const FAILED: CopyState = { status: "failed" };
 
+/** @hime5 web.shared.ui.copy-block.labels */
 const LABELS = {
   idle: "コピー",
   copied: "コピーしたよ！",

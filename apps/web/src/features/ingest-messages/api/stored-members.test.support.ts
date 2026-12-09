@@ -5,9 +5,12 @@ import { createGuildKey } from "#/shared/crypto/index.server";
 import { db, guild, ingestConsent } from "#/shared/db/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.test.features.ingest-messages.api.stored-members-support.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.stored-members-support.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.features.ingest-messages.api.stored-members-support.stored-row-schema */
 const StoredRowSchema = Schema.Struct({
   userId: Schema.String,
   roles: Schema.String.pipe(Schema.Array, Schema.fromJsonString),
@@ -19,8 +22,10 @@ export type StoredRow = typeof StoredRowSchema.Type;
 
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(StoredRowSchema));
 
+/** @hime5 web.test.features.ingest-messages.api.stored-members-support.select-members */
 const SELECT_MEMBERS = "SELECT userId, roles, joinedAt, leftAt FROM member";
 
+/** @hime5 web.test.features.ingest-messages.api.stored-members-support.seeded-guild */
 export type SeededGuild = Readonly<{ id: string; noticeChannelId: string | null }>;
 
 export const seedMemberGuild = ({ id, noticeChannelId }: SeededGuild): Effect.Effect<void> =>

@@ -6,48 +6,63 @@ import { decodeBody, withDiscord } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
 import { NOT_FOUND } from "./discord.server.ts";
 
+/** @hime5 web.shared.discord.reactions-server.users-per-page */
 const USERS_PER_PAGE = 100;
+/** @hime5 web.shared.discord.reactions-server.max-emojis */
 const MAX_EMOJIS = 20;
+/** @hime5 web.shared.discord.reactions-server.no-reactions */
 const NO_REACTIONS = 0;
 
+/** @hime5 web.shared.discord.reactions-server.count-details */
 const CountDetails = Schema.Struct({ burst: Schema.Finite, normal: Schema.Finite });
 
+/** @hime5 web.shared.discord.reactions-server.reaction */
 const Reaction = Schema.Struct({ emoji: DiscordEmojiSchema, count_details: CountDetails });
 
+/** @hime5 web.shared.discord.reactions-server.poll-media */
 const PollMedia = Schema.Struct({ text: Schema.optional(Schema.String) });
 
+/** @hime5 web.shared.discord.reactions-server.poll-answer */
 const PollAnswer = Schema.Struct({ answer_id: Schema.Int, poll_media: PollMedia });
 
+/** @hime5 web.shared.discord.reactions-server.poll */
 const Poll = Schema.Struct({ answers: Schema.Array(PollAnswer) });
 
+/** @hime5 web.shared.discord.reactions-server.message-reactions */
 const MessageReactions = Schema.Struct({
   author: Schema.Struct({ id: Schema.String }),
   reactions: Reaction.pipe(Schema.Array, Schema.optional),
   poll: Schema.optional(Poll),
 });
 
+/** @hime5 web.shared.discord.reactions-server.users */
 const Users = Schema.Array(Schema.Struct({ id: Schema.String }));
 
+/** @hime5 web.shared.discord.reactions-server.voters */
 const Voters = Schema.Struct({ users: Users });
 
 const decodeMessage = decodeBody(MessageReactions);
 const decodeUsers = decodeBody(Users);
 const decodeVoters = decodeBody(Voters);
 
+/** @hime5 web.shared.discord.reactions-server.reacted-emoji */
 export type ReactedEmoji = Readonly<{ emoji: string; burst: boolean; userIds: readonly string[] }>;
 
+/** @hime5 web.shared.discord.reactions-server.answer-voters */
 export type AnswerVoters = Readonly<{
   answerId: number;
   text: string | null;
   userIds: readonly string[];
 }>;
 
+/** @hime5 web.shared.discord.reactions-server.live-reactions */
 export type LiveReactions = Readonly<{
   authorId: string;
   reactions: readonly ReactedEmoji[];
   votes: readonly AnswerVoters[];
 }>;
 
+/** @hime5 web.shared.discord.reactions-server.message-ref */
 export type MessageRef = Readonly<{ channelId: string; messageId: string }>;
 
 const reactionTypeOf = Match.type<boolean>().pipe(
@@ -84,6 +99,7 @@ const votersOf = (
       .pipe(Effect.flatMap(decodeVoters)),
   ).pipe(Effect.map(({ users }) => ({ answerId, text, userIds: idsOf(users) })));
 
+/** @hime5 web.shared.discord.reactions-server.reacted */
 type Reacted = Readonly<{ emoji: string; burst: boolean }>;
 
 const reactedOf = (found: typeof MessageReactions.Type): readonly Reacted[] =>

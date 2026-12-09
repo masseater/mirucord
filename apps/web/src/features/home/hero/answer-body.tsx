@@ -3,9 +3,13 @@ import type { ReactNode } from "react";
 import { AnswerLinks } from "#/features/home/hero/answer-links";
 import { AnswerStatus } from "#/features/home/hero/answer-status";
 
+/** @hime5 web.features.home.hero.answer-body.question */
 const QUESTION = "去年のキャンプでカレー焦がしたの誰だっけ？";
+/** @hime5 web.features.home.hero.answer-body.answer-lead */
 const ANSWER_LEAD = "たなかさんです。その夜に「";
+/** @hime5 web.features.home.hero.answer-body.decision */
 const DECISION = "次こそカレー焦がさない";
+/** @hime5 web.features.home.hero.answer-body.answer-tail */
 const ANSWER_TAIL = "」と誓っていました。";
 
 export const AnswerBody = (): ReactNode => (

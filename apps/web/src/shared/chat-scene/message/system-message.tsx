@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Author } from "#/shared/chat-scene/message/author";
 import { AuthorName } from "#/shared/chat-scene/message/author-name";
 
+/** @hime5 web.shared.chat-scene.message.system-message.kinds */
 const KINDS = {
   join: { icon: ArrowRight, color: "text-dc-online" },
   pin: { icon: Pin, color: "text-dc-muted" },

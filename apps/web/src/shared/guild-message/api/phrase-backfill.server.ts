@@ -5,10 +5,12 @@ import { wrappedKeyOf } from "#/shared/db/index.server";
 import type { ExtractedPhrases, UnphrasedMessage } from "#/shared/guild-message/api/store-types";
 import { phraseHashes } from "#/shared/guild-message/lib/phrases.server";
 
+/** @hime5 web.shared.guild-message.api.phrase-backfill-server.backfill-batch */
 const BACKFILL_BATCH = 200;
 
 type GuildKeys = Effect.Success<ReturnType<typeof openGuildKeys>>;
 
+/** @hime5 web.shared.guild-message.api.phrase-backfill-server.backfill-target */
 export type BackfillTarget = Readonly<{
   guildId: string;
   unphrased: (now: number, limit: number) => readonly UnphrasedMessage[];

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { ChannelItems } from "#/features/home/client/channel-items";
 
+/** @hime5 web.features.home.client.mobile-channels.label */
 const LABEL = "チャンネル";
 
 export const MobileChannels = (): ReactNode => (

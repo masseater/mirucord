@@ -7,7 +7,9 @@ import { useInvalidateLinkedAccounts } from "#/features/dashboard/linked-account
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.linked-accounts.ui.withdraw-linked-accounts.withdraw */
 const WITHDRAW = "公開をやめる";
+/** @hime5 web.features.dashboard.linked-accounts.ui.withdraw-linked-accounts.failed */
 const FAILED = "やめられませんでした";
 
 export const WithdrawLinkedAccounts = (): ReactNode => {

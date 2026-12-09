@@ -1,5 +1,6 @@
 import type { ChannelKind } from "#/shared/discord";
 
+/** @hime5 web.shared.chat-scene.common.places.place */
 export type Place =
   | Readonly<{ type: "channel"; name: string; kind: ChannelKind }>
   | Readonly<{ type: "thread"; name: string; parent: string }>;

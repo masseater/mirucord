@@ -2,6 +2,7 @@ import { Schema } from "effect";
 
 import { IngestOutput } from "#/shared/scope";
 
+/** @hime5 web.features.get-server.model.channels-output.channel-output */
 export const ChannelOutput = Schema.Struct({
   id: Schema.String,
   name: Schema.String,

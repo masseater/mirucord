@@ -30,6 +30,7 @@ import {
 } from "#/shared/guild-message/model/guild-message.schema";
 import { TracedDurableObject } from "#/shared/observability/index.server";
 
+/** @hime5 web.shared.guild-message.api.message-store-server.no-messages */
 const NO_MESSAGES = 0;
 
 export abstract class MessageStore extends TracedDurableObject {

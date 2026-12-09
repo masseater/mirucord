@@ -2,9 +2,13 @@ import { Clock, Effect } from "effect";
 
 import { TracedDurableObject } from "#/shared/observability/index.server";
 
+/** @hime5 web.app.server.request-counter-server.one-hit */
 const ONE_HIT = 1;
+/** @hime5 web.app.server.request-counter-server.never */
 const NEVER = 0;
+/** @hime5 web.app.server.request-counter-server.no-hits */
 const NO_HITS = 0;
+/** @hime5 web.app.server.request-counter-server.ms-per-second */
 const MS_PER_SECOND = 1000;
 
 export class RequestCounter extends TracedDurableObject {

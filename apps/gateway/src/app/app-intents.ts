@@ -7,10 +7,15 @@ import type { HttpClientError } from "effect/http";
 
 import { BOT_TOKEN_ENV } from "./gateway-service.ts";
 
+/** @hime5 gateway.app.app-intents.resource-type */
 const APP_INTENTS = "Mirucord.AppIntents";
+/** @hime5 gateway.app.app-intents.application-url */
 const APPLICATION_URL = "https://discord.com/api/v10/applications/@me";
+/** @hime5 gateway.app.app-intents.no-flags */
 const NO_FLAGS = 0;
+/** @hime5 gateway.app.app-intents.bit-base */
 const BIT_BASE = 2;
+/** @hime5 gateway.app.app-intents.bit-set */
 const BIT_SET = 1;
 
 const LIMITED_INTENTS = [
@@ -19,6 +24,7 @@ const LIMITED_INTENTS = [
   ApplicationFlags.GatewayMessageContentLimited,
 ] as const;
 
+/** @hime5 gateway.app.app-intents.gateway-intents */
 const GATEWAY_INTENTS: readonly number[] = [
   ApplicationFlags.GatewayGuildMembersLimited,
   ApplicationFlags.GatewayMessageContentLimited,
@@ -32,8 +38,10 @@ type AppIntentsResource = Resource<
 
 const AppIntents = Resource<AppIntentsResource>(APP_INTENTS);
 
+/** @hime5 gateway.app.app-intents.application */
 const Application = Schema.Struct({ flags: Schema.optional(Schema.Finite) });
 
+/** @hime5 gateway.app.app-intents.bot-call */
 type BotCall = Effect.Effect<
   number,
   HttpClientError.HttpClientError | Schema.SchemaError | Config.ConfigError,
@@ -69,6 +77,7 @@ const setIntents = (wanted: (flag: number, current: number) => boolean): BotCall
     ),
   );
 
+/** @hime5 gateway.app.app-intents.intents-provider */
 const intentsProvider = succeedProvider(AppIntents, {
   diff: () => Effect.succeed({ action: "update" } as const),
   reconcile: ({ news }) =>
@@ -81,6 +90,8 @@ const intentsProvider = succeedProvider(AppIntents, {
     ),
 });
 
+/** @hime5 gateway.app.app-intents.app-intents */
 export const appIntents = AppIntents("AppIntents", { intents: GATEWAY_INTENTS });
 
+/** @hime5 gateway.app.app-intents.app-intents-provider */
 export const appIntentsProvider = intentsProvider.pipe(Layer.provide(FetchHttpClient.layer));

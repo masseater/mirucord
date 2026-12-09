@@ -9,6 +9,7 @@ import { AppFrame } from "#/shared/ui/app-frame";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.guide.ui.guide-document.source */
 const SOURCE = "ソースコードは GitHub で公開しています。";
 
 export const GuideDocument = ({

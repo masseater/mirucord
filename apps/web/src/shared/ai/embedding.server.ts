@@ -12,13 +12,21 @@ import type { Priority } from "./budget.server.ts";
 import { DIMENSIONS, quantize } from "./vector.ts";
 import type { Quantized } from "./vector.ts";
 
+/** @hime5 web.shared.ai.embedding-server.embed-model */
 const EMBED_MODEL = "@cf/baai/bge-m3";
+/** @hime5 web.shared.ai.embedding-server.neurons-per-million-tokens */
 const NEURONS_PER_MILLION_TOKENS = 1075;
+/** @hime5 web.shared.ai.embedding-server.million */
 const MILLION = 1_000_000;
+/** @hime5 web.shared.ai.embedding-server.max-chars */
 const MAX_CHARS = 4000;
+/** @hime5 web.shared.ai.embedding-server.special-tokens */
 const SPECIAL_TOKENS = 2;
+/** @hime5 web.shared.ai.embedding-server.clip-start */
 const CLIP_START = 0;
+/** @hime5 web.shared.ai.embedding-server.retry-times */
 const RETRY_TIMES = 4;
+/** @hime5 web.shared.ai.embedding-server.retry-base */
 const RETRY_BASE = "200 millis";
 
 const taggedError = Schema.TaggedError;
@@ -30,6 +38,7 @@ class EmbeddingError extends taggedError<EmbeddingError, { readonly brand: uniqu
   },
 ) {}
 
+/** @hime5 web.shared.ai.embedding-server.embedded */
 export type Embedded =
   | Readonly<{ status: "embedded"; vectors: readonly Quantized[] }>
   | Readonly<{ status: "over-budget" }>;

@@ -1,11 +1,17 @@
 import { Option, Result, Schema } from "effect";
 import { Base64Url } from "effect/encoding";
 
+/** @hime5 web.shared.mcp.paging.first-offset */
 export const FIRST_OFFSET = 0;
+/** @hime5 web.shared.mcp.paging.max-limit */
 const MAX_LIMIT = 50;
+/** @hime5 web.shared.mcp.paging.default-limit */
 const DEFAULT_LIMIT = 20;
+/** @hime5 web.shared.mcp.paging.max-member-limit */
 const MAX_MEMBER_LIMIT = 200;
+/** @hime5 web.shared.mcp.paging.default-member-limit */
 const DEFAULT_MEMBER_LIMIT = 100;
+/** @hime5 web.shared.mcp.paging.max-member-ids */
 const MAX_MEMBER_IDS = 100;
 
 export const limitOf = (limit: number | undefined): number =>
@@ -14,18 +20,21 @@ export const limitOf = (limit: number | undefined): number =>
 export const memberLimitOf = (limit: number | undefined): number =>
   Option.getOrElse(Option.fromUndefinedOr(limit), () => DEFAULT_MEMBER_LIMIT);
 
+/** @hime5 web.shared.mcp.paging.offset */
 export const Offset = Schema.optionalKey(
   Schema.Int.check(Schema.isGreaterThanOrEqualTo(FIRST_OFFSET)).annotate({
     description: "Advance by limit to read the next page",
   }),
 );
 
+/** @hime5 web.shared.mcp.paging.deprecated-offset */
 export const DeprecatedOffset = Schema.optionalKey(
   Schema.Int.check(Schema.isGreaterThanOrEqualTo(FIRST_OFFSET)).annotate({
     description: "Deprecated: use cursor. Ignored when cursor is given",
   }),
 );
 
+/** @hime5 web.shared.mcp.paging.cursor */
 export const Cursor = Schema.optionalKey(
   Schema.String.annotate({
     description:
@@ -33,6 +42,7 @@ export const Cursor = Schema.optionalKey(
   }),
 );
 
+/** @hime5 web.shared.mcp.paging.cursor-offset */
 const CursorOffset = Schema.fromJsonString(Schema.Struct({ offset: Schema.Int }));
 
 const cursorOf = (offset: number): string =>
@@ -59,16 +69,20 @@ export const nextCursorOf = (
     Option.map(cursorOf),
   );
 
+/** @hime5 web.shared.mcp.paging.bad-cursor */
 export const BAD_CURSOR = "The cursor is not valid; omit it to start from the first page";
 
+/** @hime5 web.shared.mcp.paging.limit */
 export const Limit = Schema.optionalKey(
   Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: MAX_LIMIT })).annotate({
     description: `Default ${DEFAULT_LIMIT}`,
   }),
 );
 
+/** @hime5 web.shared.mcp.paging.ids */
 export const Ids = Schema.Array(Schema.String).check(Schema.isMaxLength(MAX_MEMBER_IDS));
 
+/** @hime5 web.shared.mcp.paging.member-limit */
 export const MemberLimit = Schema.Int.check(
   Schema.isBetween({ minimum: 1, maximum: MAX_MEMBER_LIMIT }),
 );

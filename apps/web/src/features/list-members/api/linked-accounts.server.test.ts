@@ -19,13 +19,21 @@ import type { SeedLink } from "./linked-seed.test.support.ts";
 
 const callTool = userToolCaller([registerListLinkedAccounts]);
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.carol */
 const CAROL = "803";
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.joined */
 const JOINED = DateTime.makeUnsafe("2026-09-01T00:00:00Z");
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.left */
 const LEFT = DateTime.makeUnsafe("2026-10-20T00:00:00Z");
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.published */
 const PUBLISHED = DateTime.makeUnsafe("2026-11-02T09:00:00Z");
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.still-here */
 const STILL_HERE = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.no-nick */
 const NO_NICK = Option.getOrNull(Option.none<string>());
 
 const memberOf = (userId: string, leftAt: number | null): SeedMember => ({
@@ -66,22 +74,27 @@ const listLinkedAccounts = (
     Effect.orDie,
   );
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.network */
 const network = setupNetwork();
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.members */
 const MEMBERS = [
   memberOf(ALICE, STILL_HERE),
   memberOf(BOB, DateTime.toEpochMillis(LEFT)),
   memberOf(CAROL, STILL_HERE),
 ];
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.links */
 const LINKS = [
   linkOf(ALICE, "steam", "alice_s"),
   linkOf(ALICE, "github", "alice"),
   linkOf(BOB, "github", "bob"),
 ];
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.seeded-at */
 const SEEDED_AT = DateTime.toEpochMillis(PUBLISHED);
 
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.seeded */
 const seeded = Effect.promise(seedScenario).pipe(
   Effect.andThen(
     seedMembers({

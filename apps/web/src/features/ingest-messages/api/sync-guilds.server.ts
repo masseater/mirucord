@@ -31,6 +31,7 @@ const updateGuild = (discordGuild: DiscordGuild): Effect.Effect<void> =>
     ),
   );
 
+/** @hime5 web.features.ingest-messages.api.sync-guilds-server.guild-arrival */
 type GuildArrival = "joined" | "known";
 
 const insertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival> =>

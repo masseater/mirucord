@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import { LegalDocument } from "#/features/legal/ui/legal-document";
 import { SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.legal.ui.privacy-page.title */
 const TITLE = "プライバシーポリシー";
 
+/** @hime5 web.features.legal.ui.privacy-page.sections */
 const SECTIONS = [
   {
     heading: "第1条（総則）",

@@ -10,18 +10,22 @@ import { Array, Match, Option, pipe, Schema } from "effect";
 
 import { mergeGrouped } from "./guild-batch.ts";
 
+/** @hime5 gateway.app.voice-job.changes-per-job */
 const CHANGES_PER_JOB = 100;
 
+/** @hime5 gateway.app.voice-job.voice-state */
 const VoiceState = Schema.Struct({
   user_id: Schema.String,
   channel_id: Schema.NullOr(Schema.String),
 });
 
+/** @hime5 gateway.app.voice-job.voice-state-event */
 const VoiceStateEvent = Schema.Struct({
   ...VoiceState.fields,
   guild_id: Schema.NullOr(Schema.String),
 });
 
+/** @hime5 gateway.app.voice-job.guild-create-event */
 const GuildCreateEvent = Schema.Struct({
   id: Schema.String,
   voice_states: VoiceState.pipe(Schema.Array, Schema.optional),
@@ -92,6 +96,7 @@ export const voiceJobKeyOf = (job: VoiceJob | VoiceSnapshotJob): string => {
   return `${job.guildId}-${userId}-${at}`;
 };
 
+/** @hime5 gateway.app.voice-job.guild-voice */
 type GuildVoice = Readonly<{
   snapshot: Option.Option<VoiceSnapshotJob>;
   changes: readonly VoiceChange[];

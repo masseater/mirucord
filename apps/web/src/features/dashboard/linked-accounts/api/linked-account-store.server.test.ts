@@ -20,8 +20,10 @@ import {
   withdrawLinkedAccounts,
 } from "./linked-account-store.server.ts";
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.linked-account-store-server.no-token */
 const NO_TOKEN = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.linked-account-store-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {
@@ -34,6 +36,7 @@ afterAll(() => {
   network.disable();
 });
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.linked-account-store-server.published-rows */
 const publishedRows = Effect.promise(() =>
   db
     .select({ type: linkedAccount.type, name: linkedAccount.name })

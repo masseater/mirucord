@@ -1,5 +1,6 @@
 import { pipe, String as Str } from "effect";
 
+/** @hime5 util-app-name.app-name.app-name */
 export const APP_NAME = "mirucord";
 
 export const prefixesOf = (name: string): Readonly<{ prefix: string; envPrefix: string }> => ({

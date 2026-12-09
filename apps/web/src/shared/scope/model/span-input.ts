@@ -10,6 +10,7 @@ import {
   offsetOfCursor,
 } from "#/shared/mcp";
 
+/** @hime5 web.shared.scope.model.span-input.span-filter */
 export const SpanFilter = {
   serverId: Schema.String,
   userIds: Schema.optionalKey(Ids),
@@ -21,6 +22,7 @@ export const SpanFilter = {
   offset: DeprecatedOffset,
 };
 
+/** @hime5 web.shared.scope.model.span-input.span-input-schema */
 const SpanInputSchema = Schema.Struct(SpanFilter);
 
 export type SpanInput = Pick<
@@ -28,6 +30,7 @@ export type SpanInput = Pick<
   "userIds" | "since" | "until" | "limit" | "offset" | "cursor"
 >;
 
+/** @hime5 web.shared.scope.model.span-input.span-lookup */
 export type SpanLookup = Readonly<{
   userIds: readonly string[] | null;
   since: number | null;

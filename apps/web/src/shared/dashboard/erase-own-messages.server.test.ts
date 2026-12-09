@@ -9,11 +9,17 @@ import type { IndexedMessage } from "#/shared/guild-message/index.server";
 
 import { eraseOwnMessages } from "./erase-own-messages.server.ts";
 
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.author */
 const AUTHOR = "701";
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.other */
 const OTHER = "702";
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.channel */
 const CHANNEL = "600";
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.seeded */
 const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+/** @hime5 web.test.shared.dashboard.erase-own-messages-server.unbounded */
 const UNBOUNDED = Option.getOrNull(Option.none<number>());
 
 const messageBy = (id: string, authorId: string): IndexedMessage => ({

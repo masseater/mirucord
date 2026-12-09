@@ -8,7 +8,9 @@ import { WithdrawLinkedAccounts } from "#/features/dashboard/linked-accounts/ui/
 import { LinkConnectionsButton } from "#/shared/dashboard";
 import type { PublicConnection } from "#/shared/discord/index.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-body.load */
 const LOAD = "Discord から読み込む";
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-body.reload */
 const RELOAD = "選び直す";
 
 const IdleBody = ({ published }: Readonly<{ published: readonly PublicConnection[] }>): ReactNode =>

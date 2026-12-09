@@ -10,6 +10,7 @@ import type { MemberWrite } from "#/shared/guild-message/index.server";
 
 type StoredMemberRow = MemberWrite["members"][number];
 
+/** @hime5 web.features.ingest-messages.api.store-members-server.member-save */
 type MemberSave = Readonly<{
   guildId: string;
   members: readonly DiscordGuildMember[];

@@ -8,7 +8,9 @@ import { powerOfTwoAtLeast } from "#/shared/guild-message/lib/search-shard";
 import { searchArchive } from "#/shared/guild-message/model/search-segment.schema";
 import type { ArchivePiece } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-archive-ledger-server.archive-after */
 const ARCHIVE_AFTER = 2;
+/** @hime5 web.shared.guild-message.api.search-archive-ledger-server.first-shard */
 const FIRST_SHARD = 0;
 
 export type Archive = typeof searchArchive.$inferSelect;
@@ -122,6 +124,7 @@ const finishArchive = (db: DrizzleSqliteDODatabase, name: string): Option.Option
   return old;
 };
 
+/** @hime5 web.shared.guild-message.api.search-archive-ledger-server.archive-ledger */
 export type ArchiveLedger = Readonly<{
   live: () => Option.Option<Archive>;
   building: () => Option.Option<Archive>;

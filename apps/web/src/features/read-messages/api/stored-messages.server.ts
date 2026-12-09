@@ -10,6 +10,7 @@ const openedFrom = (
 ): Effect.Effect<readonly MessageView[]> =>
   Effect.promise(load).pipe(Effect.flatMap((stored) => openStored({ scope, stored })));
 
+/** @hime5 web.features.read-messages.api.stored-messages-server.read-request */
 export type ReadRequest = Readonly<{
   scope: GuildScope;
   channelId: string;
@@ -25,6 +26,7 @@ export const readMessages = (request: ReadRequest): Effect.Effect<readonly Messa
     }),
   );
 
+/** @hime5 web.features.read-messages.api.stored-messages-server.author-read-request */
 export type AuthorReadRequest = Readonly<{
   scope: GuildScope;
   authorId: string;

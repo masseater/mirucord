@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { OAuth2Routes, OAuth2Scopes, PermissionFlagsBits } from "discord-api-types/v10";
 
+/** @hime5 web.shared.discord.invite-server.bot-permissions */
 const BOT_PERMISSIONS =
   PermissionFlagsBits.ViewChannel +
   PermissionFlagsBits.ReadMessageHistory +

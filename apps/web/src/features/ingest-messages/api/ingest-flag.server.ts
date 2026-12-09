@@ -1,8 +1,10 @@
 import { OpenFeature, TypedInMemoryProvider } from "@openfeature/server-sdk";
 import { Boolean, Effect } from "effect";
 
+/** @hime5 web.features.ingest-messages.api.ingest-flag-server.ingest-flag */
 const INGEST_FLAG = "ingest-enabled";
 
+/** @hime5 web.features.ingest-messages.api.ingest-flag-server.flag-configuration */
 const flagConfiguration = {
   [INGEST_FLAG]: {
     variants: { on: true, off: false },

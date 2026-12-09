@@ -12,13 +12,16 @@ import { guildUpdateJob, joinJob, leaveJob, resyncJob, syncJob, syncJobOf } from
 import { guildWideKeyOf } from "./guild-wide-key.ts";
 import { departJob, membersJob, mergeMemberJobs } from "./member-job.ts";
 
+/** @hime5 gateway.app.gateway-job.gateway-payload */
 export type GatewayPayload = Readonly<{ op: Discord.GatewayOpcodes }>;
 
+/** @hime5 gateway.app.gateway-job.change */
 type Change =
   | Readonly<{ kind: "refresh" }>
   | Readonly<{ kind: "forget" }>
   | Readonly<{ kind: "store"; message: DiscordMessage }>;
 
+/** @hime5 gateway.app.gateway-job.messages-per-job */
 const MESSAGES_PER_JOB = 100;
 
 const MessageEvent = Schema.Struct({
@@ -27,6 +30,7 @@ const MessageEvent = Schema.Struct({
   guild_id: Schema.optionalKey(Schema.String),
 }) satisfies Schema.Decoder<GatewayMessageDeleteDispatchData>;
 
+/** @hime5 gateway.app.gateway-job.bulk-delete-event */
 const BulkDeleteEvent = Schema.Struct({
   ids: Schema.Array(Schema.String),
   channel_id: Schema.String,
@@ -40,6 +44,7 @@ const decodeBulkDelete = Schema.decodeOption(BulkDeleteEvent);
 const isDispatch = (payload: GatewayPayload): payload is Discord.GatewayDispatchPayload =>
   payload.op === Discord.GatewayOpcodes.Dispatch;
 
+/** @hime5 gateway.app.gateway-job.place */
 type Place = Readonly<{ guildId: string; channelId: string }>;
 
 type PlaceSource = Readonly<
@@ -132,6 +137,7 @@ const jobOfDispatch = Match.type<Discord.GatewayDispatchPayload>().pipe(
   Match.orElse((): Option.Option<GatewayJob> => Option.none()),
 );
 
+/** @hime5 gateway.app.gateway-job.received */
 export type Received = Readonly<{ payload: GatewayPayload; now: number }>;
 
 export const toGatewayJobs = ({ payload, now }: Received): readonly GatewayJob[] =>
@@ -164,6 +170,7 @@ export const jobKeyOf = (job: GatewayJob): string => {
   return Array.headNonEmpty(job.messageIds);
 };
 
+/** @hime5 gateway.app.gateway-job.message-change */
 type MessageChange = Place & Readonly<{ messageId: string; change: Change }>;
 
 const messageChangesOf = (job: GatewayJob): readonly MessageChange[] => {

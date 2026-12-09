@@ -4,8 +4,11 @@ import type { ReactNode } from "react";
 import type { ConnectedApp } from "#/shared/auth/index.server";
 import { dateFormat } from "#/shared/dashboard";
 
+/** @hime5 web.features.dashboard.overview.ui.connected-app-dates.connected-at */
 const CONNECTED_AT = "つないだ日時";
+/** @hime5 web.features.dashboard.overview.ui.connected-app-dates.updated-at */
 const UPDATED_AT = "更新日時";
+/** @hime5 web.features.dashboard.overview.ui.connected-app-dates.unknown */
 const UNKNOWN = "不明";
 
 const formatted = (epoch: number | null): string =>

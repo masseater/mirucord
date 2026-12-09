@@ -3,11 +3,15 @@ import { Array, Effect, Option, pipe, Schema } from "effect";
 
 import { chunkCountOf } from "#/shared/guild-message/lib/search-segment";
 
+/** @hime5 web.shared.guild-message.api.search-files-server.write-concurrency */
 const WRITE_CONCURRENCY = 16;
+/** @hime5 web.shared.guild-message.api.search-files-server.delete-batch */
 const DELETE_BATCH = 1000;
 
+/** @hime5 web.shared.guild-message.api.search-files-server.segment-vectors-schema */
 const SegmentVectorsSchema = Schema.Struct({ through: Schema.Int, clusters: Schema.Int });
 
+/** @hime5 web.shared.guild-message.api.search-files-server.segment-entry-schema */
 const SegmentEntrySchema = Schema.Struct({
   name: Schema.String,
   kind: Schema.Literals(["sealed", "recent"]),
@@ -18,6 +22,7 @@ const SegmentEntrySchema = Schema.Struct({
   vectors: Schema.optionalKey(SegmentVectorsSchema),
 });
 
+/** @hime5 web.shared.guild-message.api.search-files-server.archive-entry-schema */
 const ArchiveEntrySchema = Schema.Struct({
   name: Schema.String,
   shards: Schema.Int,
@@ -30,6 +35,7 @@ export type SegmentVectors = typeof SegmentVectorsSchema.Type;
 
 export type SegmentEntry = typeof SegmentEntrySchema.Type;
 
+/** @hime5 web.shared.guild-message.api.search-files-server.search-head-schema */
 const SearchHeadSchema = Schema.Struct({
   segments: Schema.Array(SegmentEntrySchema),
   channels: Schema.Array(Schema.String),
@@ -40,10 +46,12 @@ const SearchHeadSchema = Schema.Struct({
 
 export type SearchHead = typeof SearchHeadSchema.Type;
 
+/** @hime5 web.shared.guild-message.api.search-files-server.search-head-json */
 const SearchHeadJson = Schema.fromJsonString(SearchHeadSchema);
 const decodeHead = Schema.decodeEffect(SearchHeadJson);
 const encodeHead = Schema.encodeEffect(SearchHeadJson);
 
+/** @hime5 web.shared.guild-message.api.search-files-server.segment-file */
 export type SegmentFile = Readonly<{ guildId: string; segment: string }>;
 
 const headKey = (guildId: string): string => `${guildId}/head`;
@@ -155,6 +163,7 @@ export const readHead = (guildId: string): Effect.Effect<SearchHead> =>
     Effect.withSpan("search.readHead"),
   );
 
+/** @hime5 web.shared.guild-message.api.search-files-server.bucketed */
 export type Bucketed = Readonly<{ bucket: Readonly<R2Bucket>; guildId: string }>;
 
 export const writeHead = ({
@@ -168,6 +177,7 @@ export const writeHead = ({
     Effect.asVoid,
   );
 
+/** @hime5 web.shared.guild-message.api.search-files-server.stored-file */
 export type StoredFile = Readonly<{ key: string; body: Readonly<ArrayBuffer> | string }>;
 
 export const writeFiles = ({

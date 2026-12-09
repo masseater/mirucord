@@ -18,29 +18,53 @@ import {
 
 import { ingestChannel } from "./ingest-channel.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.default-message */
 const DEFAULT_MESSAGE = 0;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.described-with */
 const DESCRIBED_WITH = "test-model";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.guild */
 const GUILD = "700";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.stored-channel */
 const STORED_CHANNEL = "710";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.stored */
 const STORED = "711";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.phraseful */
 const PHRASEFUL = "712";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.many-phrases */
 const MANY_PHRASES = 60;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.batch-size */
 const BATCH_SIZE = 30;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.batch-first */
 const BATCH_FIRST = 8000;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.duplicated */
 const DUPLICATED = 1;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.undescribed-channel */
 const UNDESCRIBED_CHANNEL = "740";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.undescribed */
 const UNDESCRIBED = "741";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.forward-channel */
 const FORWARD_CHANNEL = "750";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.forward */
 const FORWARD = "751";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.forwarded-text */
 const FORWARDED_TEXT = "麺のことを綿と呼んでいる";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.rich-channel */
 const RICH_CHANNEL = "760";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.rich */
 const RICH = "761";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.reply-channel */
 const REPLY_CHANNEL = "770";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.reply */
 const REPLY = "771";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.replied */
 const REPLIED = "769";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.reply-message */
 const REPLY_MESSAGE = 19;
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.mentioned */
 const MENTIONED = "902";
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 const discordMessage = (id: string): unknown => ({
@@ -92,6 +116,7 @@ const replyMessage = (id: string): unknown => ({
   attachments: [],
 });
 
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.network */
 const network = setupNetwork();
 
 const answerWith = (id: string, message = discordMessage): void => {
@@ -113,6 +138,7 @@ const bodyIn = (channelId: string, messageId: string): Effect.Effect<MessageBody
     return yield* openMessage(sealed, key, { guildId: GUILD, channelId, messageId });
   });
 
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seed-messages */
 const seedMessages = Effect.gen(function* seed() {
   const wrappedKey = yield* createGuildKey;
   const channelRows = pipe(

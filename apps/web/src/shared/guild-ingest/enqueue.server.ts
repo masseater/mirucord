@@ -3,6 +3,7 @@ import { Array, Effect, pipe } from "effect";
 
 import type { QueueJob } from "#/shared/guild-ingest/ingest-job";
 
+/** @hime5 web.shared.guild-ingest.enqueue-server.queue-batch-limit */
 const QUEUE_BATCH_LIMIT = 100;
 
 export const enqueue = (jobs: readonly QueueJob[]): Effect.Effect<void> =>

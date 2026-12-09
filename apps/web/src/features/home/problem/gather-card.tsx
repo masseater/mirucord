@@ -8,7 +8,18 @@ import { FRAGMENTS } from "#/features/home/problem/fragment-rows";
 
 import cutinMiru from "./cutin-miru.svg";
 
-const SPARKS = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
+/** @hime5 web.features.home.problem.gather-card.sparks */
+const SPARKS = [
+  "spark-1",
+  "spark-2",
+  "spark-3",
+  "spark-4",
+  "spark-5",
+  "spark-6",
+  "spark-7",
+  "spark-8",
+] as const;
+/** @hime5 web.features.home.problem.gather-card.spark */
 const SPARK = "✦";
 
 export const GatherCard = (): ReactNode => (

@@ -5,6 +5,7 @@ import { ChannelGroups } from "#/features/dashboard/guild-settings/ui/channel-gr
 import type { ChannelListProps } from "#/features/dashboard/guild-settings/ui/channel-groups";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.readable-channel-list.title */
 const TITLE = `${MASCOT_NAME}が見られるチャンネル`;
 
 export const ReadableChannelList = ({ settings, channels }: ChannelListProps): ReactNode => (

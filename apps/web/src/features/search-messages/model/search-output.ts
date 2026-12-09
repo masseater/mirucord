@@ -3,6 +3,7 @@ import { Schema } from "effect";
 import { MessageOutput } from "#/shared/guild-message/index.server";
 import { NotFullyIngestedOutput } from "#/shared/scope";
 
+/** @hime5 web.features.search-messages.model.search-output.searched-message */
 const SearchedMessage = Schema.Struct({
   ...MessageOutput.fields,
   match: Schema.Literals(["exact", "meaning"]).annotate({
@@ -14,6 +15,7 @@ const SearchedMessage = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.search-messages.model.search-output.search-messages-output */
 export const SearchMessagesOutput = Schema.Struct({
   total: Schema.Int.annotate({
     description:

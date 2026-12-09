@@ -1,6 +1,7 @@
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.features.home.problem.captions.captions */
 const CAPTIONS = [
   ["あのキャンプの話", "どこだっけ…"],
   ["チャンネルに スレッドに フォーラム", "思い出はあちこちにバラバラ"],

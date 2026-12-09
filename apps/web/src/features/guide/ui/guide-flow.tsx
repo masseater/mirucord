@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { FlowEdge } from "#/features/guide/model/guide-block";
 
+/** @hime5 web.features.guide.ui.guide-flow.node */
 const NODE = "bg-dc-input text-dc-bright rounded-2xl px-3 py-2 text-sm font-bold";
 
 const flowRow = (edge: FlowEdge): ReactNode => (

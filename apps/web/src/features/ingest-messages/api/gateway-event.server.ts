@@ -26,9 +26,13 @@ import {
 import { syncJoinedGuild, syncKnownGuild } from "#/features/ingest-messages/api/sync-guilds.server";
 import { forgetGuild } from "#/shared/guild-ingest/guild-membership.server";
 
+/** @hime5 web.features.ingest-messages.api.gateway-event-server.processed */
 const PROCESSED = 200;
+/** @hime5 web.features.ingest-messages.api.gateway-event-server.failed */
 const FAILED = 500;
+/** @hime5 web.features.ingest-messages.api.gateway-event-server.bad-request */
 const BAD_REQUEST = 400;
+/** @hime5 web.features.ingest-messages.api.gateway-event-server.unauthorized */
 const UNAUTHORIZED = 401;
 
 const decodeJob = Schema.decodeOption(Schema.fromJsonString(GatewayJobSchema));

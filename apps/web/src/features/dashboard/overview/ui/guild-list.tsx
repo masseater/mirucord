@@ -7,7 +7,9 @@ import type { ManagedGuild } from "#/shared/dashboard/index.server";
 import { Panel } from "#/shared/ui/panel";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.overview.ui.guild-list.title */
 const TITLE = "あなたが管理しているサーバー";
+/** @hime5 web.features.dashboard.overview.ui.guild-list.invite */
 const INVITE = `${MASCOT_NAME}をサーバーに招待`;
 
 export const GuildList = ({

@@ -14,6 +14,7 @@ import type {
 import { unlessErased } from "#/shared/guild-message/api/unless-erased";
 import { pollVote, reaction } from "#/shared/guild-message/model/reaction.schema";
 
+/** @hime5 web.shared.guild-message.api.reaction-ledger-server.reaction-ledger */
 export type ReactionLedger = Readonly<{
   change: (changes: readonly ReactionChange[], erased: readonly string[]) => void;
   read: (lookup: ReactionLookup, erased: readonly string[]) => ReactionPage;
@@ -150,6 +151,7 @@ const voteRowsOf = (db: DrizzleSqliteDODatabase, lookup: ReactionLookup): readon
   });
 };
 
+/** @hime5 web.shared.guild-message.api.reaction-ledger-server.filtered */
 type Filtered = Readonly<{ channelId: string; userId: string; at: number }>;
 
 const keeps =

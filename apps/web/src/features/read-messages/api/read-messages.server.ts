@@ -11,6 +11,7 @@ import { IngestOutput, PendingChannelOutput } from "#/shared/scope";
 import { ingestById, notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.read-messages.api.read-messages-server.read-messages-input */
 const ReadMessagesInput = Schema.Struct({
   serverId: Schema.String,
   channelId: Schema.optionalKey(
@@ -27,12 +28,14 @@ const ReadMessagesInput = Schema.Struct({
   limit: Limit,
 });
 
+/** @hime5 web.features.read-messages.api.read-messages-server.read-messages-output */
 const ReadMessagesOutput = Schema.Struct({
   ingest: Schema.optionalKey(IngestOutput),
   notFullyIngested: PendingChannelOutput.pipe(Schema.Array, Schema.optionalKey),
   messages: Schema.Array(MessageOutput),
 });
 
+/** @hime5 web.features.read-messages.api.read-messages-server.read-messages-tool */
 const READ_MESSAGES_TOOL = {
   name: "read_messages",
   title: "Read messages",
@@ -41,16 +44,19 @@ const READ_MESSAGES_TOOL = {
   inputSchema: ReadMessagesInput.pipe(Schema.toStandardSchemaV1, Schema.toStandardJSONSchemaV1),
 };
 
+/** @hime5 web.features.read-messages.api.read-messages-server.needs-channel-or-author */
 const NEEDS_CHANNEL_OR_AUTHOR = "Pass channelId, authorId or both";
 
 type Output = typeof ReadMessagesOutput.Type;
 
+/** @hime5 web.features.read-messages.api.read-messages-server.reading */
 type Reading = Readonly<{
   channelId: Option.Option<string>;
   read: (channelIds: readonly string[]) => Effect.Effect<Output["messages"]>;
   progress: (channelIds: readonly string[]) => Omit<Output, "messages">;
 }>;
 
+/** @hime5 web.features.read-messages.api.read-messages-server.request */
 type Request = Readonly<{
   authorId: Option.Option<string>;
   channelId: Option.Option<string>;

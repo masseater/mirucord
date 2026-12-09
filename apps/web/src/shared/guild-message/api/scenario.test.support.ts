@@ -16,39 +16,66 @@ import { guildStore } from "#/shared/guild-message/api/store-stub.server";
 import type { IndexedMessage } from "#/shared/guild-message/api/store-types";
 import { indexTokens } from "#/shared/guild-message/lib/search-tokens.server";
 
+/** @hime5 web.test.shared.guild-message.api.scenario-support.user */
 export const USER = "900";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.owner */
 export const OWNER = "901";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.guild-a */
 export const GUILD_A = "100";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.guild-b */
 export const GUILD_B = "200";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.guild-c */
 export const GUILD_C = "300";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.guild-d */
 export const GUILD_D = "400";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.member-role */
 export const MEMBER_ROLE = "150";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.staff-role */
 const STAFF_ROLE = "160";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-open */
 export const A_OPEN = "110";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-staff */
 export const A_STAFF = "120";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-category */
 const A_CATEGORY = "130";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-staff-thread */
 export const A_STAFF_THREAD = "121";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-private-thread */
 export const A_PRIVATE_THREAD = "111";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.b-open */
 export const B_OPEN = "210";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.c-open */
 const C_OPEN = "310";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.d-open */
 export const D_OPEN = "410";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.a-open-message */
 export const A_OPEN_MESSAGE = "1100";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.same-words */
 export const SAME_WORDS = "来週のオフ会の集合場所";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.nothing */
 const NOTHING = "0";
+/** @hime5 web.test.shared.guild-message.api.scenario-support.not-found */
 const NOT_FOUND = 404;
+/** @hime5 web.test.shared.guild-message.api.scenario-support.view */
 const VIEW = PermissionFlagsBits.ViewChannel.toString();
+/** @hime5 web.test.shared.guild-message.api.scenario-support.read */
 const READ = (PermissionFlagsBits.ViewChannel + PermissionFlagsBits.ReadMessageHistory).toString();
+/** @hime5 web.test.shared.guild-message.api.scenario-support.seeded */
 export const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+/** @hime5 web.test.shared.guild-message.api.scenario-support.seeded-at */
 const SEEDED_AT = DateTime.toDate(SEEDED);
 
 type Overwrite = (typeof channel.$inferInsert)["permissionOverwrites"][number];
+/** @hime5 web.test.shared.guild-message.api.scenario-support.scenario-channel */
 type ScenarioChannel = Readonly<{
   id: string;
   type: ChannelType;
   parentId: Option.Option<string>;
   overwrites: readonly Overwrite[];
 }>;
+/** @hime5 web.test.shared.guild-message.api.scenario-support.scenario-message */
 type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
+/** @hime5 web.test.shared.guild-message.api.scenario-support.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
   consent: "granted" | "withdrawing" | "notConsented";
@@ -122,12 +149,14 @@ const GUILDS: readonly ScenarioGuild[] = [
   openGuild({ id: GUILD_D, consent: "withdrawing", channelId: D_OPEN, messageId: "4100" }),
 ];
 
+/** @hime5 web.test.shared.guild-message.api.scenario-support.roles-by-membership */
 const ROLES_BY_MEMBERSHIP: Readonly<Record<string, readonly string[]>> = {
   [`${GUILD_A}/${USER}`]: [MEMBER_ROLE],
   [`${GUILD_B}/${USER}`]: [],
   [`${GUILD_D}/${USER}`]: [],
 };
 
+/** @hime5 web.test.shared.guild-message.api.scenario-support.discord-members */
 export const discordMembers = http.get<Readonly<{ guildId: string; userId: string }>>(
   `${RouteBases.api}${decodeURIComponent(Routes.guildMember(":guildId", ":userId"))}`,
   ({ params: { guildId, userId } }) =>

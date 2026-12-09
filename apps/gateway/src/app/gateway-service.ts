@@ -10,12 +10,18 @@ import { FetchHttpClient } from "effect/http";
 import { makeDeliver } from "./deliver.ts";
 import { mergeJobs, toGatewayJobs } from "./gateway-job.ts";
 
+/** @hime5 gateway.app.gateway-service.gateway-app */
 export const GatewayApp = App("MirucordGatewayApp", { name: `${PREFIX}gateway-app` });
 
+/** @hime5 gateway.app.gateway-service.bot-token-env */
 export const BOT_TOKEN_ENV = "DISCORD_BOT_TOKEN";
+/** @hime5 gateway.app.gateway-service.bot-token-secret */
 export const BOT_TOKEN_SECRET = `${ENV_PREFIX}${BOT_TOKEN_ENV}`;
+/** @hime5 gateway.app.gateway-service.flush-events */
 const FLUSH_EVENTS = 1000;
+/** @hime5 gateway.app.gateway-service.flush-interval */
 const FLUSH_INTERVAL = "5 seconds";
+/** @hime5 gateway.app.gateway-service.intents */
 const INTENTS =
   Discord.GatewayIntentBits.Guilds +
   Discord.GatewayIntentBits.GuildMembers +

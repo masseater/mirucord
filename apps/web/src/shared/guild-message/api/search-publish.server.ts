@@ -23,6 +23,7 @@ import type { PieceRow, PieceSpec, Plan } from "#/shared/guild-message/api/searc
 import { recentPlan } from "#/shared/guild-message/api/search-recent.server";
 import { SEQUENTIAL } from "#/shared/guild-message/lib/search-layout";
 
+/** @hime5 web.shared.guild-message.api.search-publish-server.replacement */
 type Replacement = Readonly<{
   kind: Segment["kind"];
   replaced: readonly Segment[];
@@ -65,6 +66,7 @@ const rebuildSealed = (publisher: Publisher, plan: Plan): Effect.Effect<readonly
   });
 };
 
+/** @hime5 web.shared.guild-message.api.search-publish-server.recent-rebuild */
 type RecentRebuild = Readonly<{ replaced: readonly Segment[]; rows: readonly PieceRow[] }>;
 
 const replaceRecent = (
@@ -120,6 +122,7 @@ const nextRun = (publisher: Publisher, archive: ArchiveStatus): Option.Option<nu
   return laterRun(publisher);
 };
 
+/** @hime5 web.shared.guild-message.api.search-publish-server.rebuilt */
 type Rebuilt = Readonly<{ replaced: readonly Segment[]; changed: boolean }>;
 
 const rebuildAll = (publisher: Publisher): Effect.Effect<Rebuilt> => {

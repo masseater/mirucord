@@ -5,7 +5,9 @@ import { ForumPostPanel } from "#/features/dashboard/guild-settings/ui/forum-pos
 import { ChannelLabel, IngestPill, countFormat } from "#/shared/dashboard";
 import type { SettingsChannel } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.forum-toggle.posts */
 const POSTS = "投稿";
+/** @hime5 web.features.dashboard.guild-settings.ui.forum-toggle.unit */
 const UNIT = "件";
 
 export type ForumChannel = Extract<SettingsChannel, Readonly<{ kind: "forum" }>>;

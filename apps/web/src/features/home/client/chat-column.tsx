@@ -6,6 +6,7 @@ import { MobileChannels } from "#/features/home/client/mobile-channels";
 import { SERVICE_NAME } from "#/shared/config";
 import { Footer } from "#/shared/ui/footer";
 
+/** @hime5 web.features.home.client.chat-column.notice */
 const NOTICE = `Discord は Discord Inc. の商標です。${SERVICE_NAME} は Discord Inc. とは関係ありません。`;
 
 export const ChatColumn = ({ children }: Readonly<{ children: ReactNode }>): ReactNode => (

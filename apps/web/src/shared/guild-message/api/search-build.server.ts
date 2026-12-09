@@ -18,8 +18,10 @@ import {
 import type { IndexRow } from "#/shared/guild-message/lib/search-segment";
 import { searchSegment } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-build-server.no-channel */
 const NO_CHANNEL = 0;
 
+/** @hime5 web.shared.guild-message.api.search-build-server.publisher */
 export type Publisher = Readonly<{
   db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
@@ -28,6 +30,7 @@ export type Publisher = Readonly<{
   flush: Flush;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-build-server.built-piece */
 export type BuiltPiece = Readonly<{
   entry: Readonly<{ name: string; count: number; shards: number }>;
   ids: readonly string[];
@@ -38,6 +41,7 @@ export type BuiltPiece = Readonly<{
 const pieceName = ({ now }: Publisher, kind: Segment["kind"], range: Range): string =>
   `${kind}-${range.from}-${now}`;
 
+/** @hime5 web.shared.guild-message.api.search-build-server.built-files */
 type BuiltFiles = Readonly<{
   index: readonly Readonly<ArrayBuffer>[];
   chunks: readonly string[];
@@ -96,6 +100,7 @@ const indexFiles = (
   return buildIndex(rows).shards;
 };
 
+/** @hime5 web.shared.guild-message.api.search-build-server.piece-build */
 export type PieceBuild = Readonly<{
   publisher: Publisher;
   kind: Segment["kind"];
@@ -127,6 +132,7 @@ export const buildPiece = ({
   );
 };
 
+/** @hime5 web.shared.guild-message.api.search-build-server.recorded */
 export type Recorded = Readonly<{
   publisher: Publisher;
   kind: Segment["kind"];

@@ -9,10 +9,15 @@ import { SERVICE_NAME } from "#/shared/config";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-chooser.pick */
 const PICK = `${SERVICE_NAME} で見せるものを選んでください`;
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-chooser.none */
 const NONE = "Discord のプロフィールで全員に公開している連携アカウントがありません";
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-chooser.publish */
 const PUBLISH = "選んだものを公開する";
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-chooser.cancel */
 const CANCEL = "選ばずにやめる";
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-chooser.failed */
 const FAILED = "保存できませんでした";
 
 export const LinkedAccountChooser = ({

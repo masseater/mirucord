@@ -12,11 +12,16 @@ import {
 import type { GemmaOutput } from "#/shared/ai/index.server";
 import { SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.get-server.api.phrase-narrow-server.max-tokens */
 const MAX_TOKENS = 120;
+/** @hime5 web.features.get-server.api.phrase-narrow-server.reserved-input-tokens */
 const RESERVED_INPUT_TOKENS = 300;
+/** @hime5 web.features.get-server.api.phrase-narrow-server.reserved-neurons */
 const RESERVED_NEURONS = gemmaNeurons({ input: RESERVED_INPUT_TOKENS, output: MAX_TOKENS });
+/** @hime5 web.features.get-server.api.phrase-narrow-server.hedge */
 const HEDGE = "あるいは";
 
+/** @hime5 web.features.get-server.api.phrase-narrow-server.hedged */
 export type Hedged = Readonly<{ label: string; note: string }>;
 
 const promptOf = ({ label, note }: Hedged): string =>

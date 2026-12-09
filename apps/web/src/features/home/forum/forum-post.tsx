@@ -6,8 +6,11 @@ import { ForumTag } from "#/features/home/forum/forum-tag";
 import type { Member } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.forum.forum-post.replies */
 const REPLIES = "💬";
+/** @hime5 web.features.home.forum.forum-post.replies-label */
 const REPLIES_LABEL = "返信";
+/** @hime5 web.features.home.forum.forum-post.read */
 const READ = `${MASCOT_NAME}がよんだよ`;
 
 export const ForumPost = ({

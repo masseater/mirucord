@@ -8,6 +8,7 @@ import { runTraced } from "#/shared/observability/index.server";
 
 import { buildServer } from "./mcp-tools.server.ts";
 
+/** @hime5 web.app.server.mcp-server.forbidden */
 const FORBIDDEN = 403;
 const notLinked = (): Response =>
   new Response("This account is not linked to Discord", { status: FORBIDDEN });

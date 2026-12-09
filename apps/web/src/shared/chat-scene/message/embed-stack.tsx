@@ -3,6 +3,7 @@ import type { HTMLElementType, ReactNode } from "react";
 
 import { Embed } from "#/shared/chat-scene/message/embed";
 
+/** @hime5 web.shared.chat-scene.message.embed-stack.embed-item */
 export type EmbedItem = Readonly<{ accent: string; title: string; body: ReactNode }>;
 
 export const EmbedStack = ({

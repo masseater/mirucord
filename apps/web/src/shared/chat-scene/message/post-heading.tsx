@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.chat-scene.message.post-heading.heading */
 export type Heading = Readonly<{ guide?: string; lead: string; tail?: string }>;
 
 export const PostHeading = ({ heading }: Readonly<{ heading: Heading }>): ReactNode => (

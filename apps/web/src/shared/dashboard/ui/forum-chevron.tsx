@@ -1,6 +1,7 @@
 import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.dashboard.ui.forum-chevron.chevron */
 const CHEVRON = "▸";
 
 export const ForumChevron = ({ open }: Readonly<{ open: boolean }>): ReactNode => (

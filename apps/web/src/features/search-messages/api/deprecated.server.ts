@@ -17,6 +17,7 @@ import {
 } from "#/shared/mcp";
 import { notFullyIngested, withChannel, withScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.search-messages.api.deprecated-server.find-messages-input */
 const FindMessagesInput = Schema.Struct({
   serverId: Schema.String,
   query: Schema.NonEmptyString,
@@ -25,6 +26,7 @@ const FindMessagesInput = Schema.Struct({
   offset: Offset,
 });
 
+/** @hime5 web.features.search-messages.api.deprecated-server.find-similar-messages-input */
 const FindSimilarMessagesInput = Schema.Struct({
   serverId: Schema.String,
   query: Schema.NonEmptyString,
@@ -32,7 +34,9 @@ const FindSimilarMessagesInput = Schema.Struct({
   limit: Limit,
 });
 
+/** @hime5 web.features.search-messages.api.deprecated-server.similar-limit */
 const SIMILAR_LIMIT = 10;
+/** @hime5 web.features.search-messages.api.deprecated-server.over-budget */
 const OVER_BUDGET = `${SERVICE_NAME} has used up today's allowance for meaning-based search; try again after 00:00 UTC`;
 
 const find =

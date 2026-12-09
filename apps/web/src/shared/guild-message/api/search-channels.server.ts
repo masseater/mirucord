@@ -5,7 +5,9 @@ import { Array, Option, pipe } from "effect";
 import { rowChunks } from "#/shared/guild-message/api/bound-chunks.server";
 import { searchChannel } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-channels-server.first-position */
 const FIRST_POSITION = 0;
+/** @hime5 web.shared.guild-message.api.search-channels-server.next */
 const NEXT = 1;
 
 const knownChannels = (db: DrizzleSqliteDODatabase): ReadonlyMap<string, number> =>
@@ -64,6 +66,7 @@ const channelList = (db: DrizzleSqliteDODatabase): readonly string[] =>
     Array.map(({ id }) => id),
   );
 
+/** @hime5 web.shared.guild-message.api.search-channels-server.search-channels */
 export type SearchChannels = Readonly<{
   positions: (channelIds: readonly string[]) => ReadonlyMap<string, number>;
   list: () => readonly string[];

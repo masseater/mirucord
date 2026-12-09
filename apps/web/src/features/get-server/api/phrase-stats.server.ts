@@ -6,13 +6,20 @@ import { commonPhrase, db } from "#/shared/db/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 import type { PhraseCandidate } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.features.get-server.api.phrase-stats-server.top-phrases */
 const TOP_PHRASES = 30;
+/** @hime5 web.features.get-server.api.phrase-stats-server.rows-per-insert */
 const ROWS_PER_INSERT = 50;
+/** @hime5 web.features.get-server.api.phrase-stats-server.bound-limit */
 const BOUND_LIMIT = 90;
+/** @hime5 web.features.get-server.api.phrase-stats-server.no-guilds */
 const NO_GUILDS = 0;
+/** @hime5 web.features.get-server.api.phrase-stats-server.one-guild */
 const ONE_GUILD = 1;
+/** @hime5 web.features.get-server.api.phrase-stats-server.channel-separator */
 const CHANNEL_SEPARATOR = ",";
 
+/** @hime5 web.features.get-server.api.phrase-stats-server.stored-phrase-schema */
 const StoredPhraseSchema = Schema.Struct({
   phrase: Schema.String,
   uses: Schema.Int,
@@ -21,6 +28,7 @@ const StoredPhraseSchema = Schema.Struct({
   channels: Schema.Array(Schema.Struct({ channelId: Schema.String, uses: Schema.Int })),
   examples: Schema.Array(Schema.String),
 });
+/** @hime5 web.features.get-server.api.phrase-stats-server.stored-stats-schema */
 const StoredStatsSchema = Schema.fromJsonString(
   Schema.Struct({ phrases: Schema.Array(StoredPhraseSchema) }),
 );
@@ -29,9 +37,12 @@ const encodeStats = Schema.encodeEffect(StoredStatsSchema);
 
 export type StoredStats = typeof StoredStatsSchema.Type;
 export type StoredPhrase = typeof StoredPhraseSchema.Type;
+/** @hime5 web.features.get-server.api.phrase-stats-server.stats-request */
 export type StatsRequest = Readonly<{ guildId: string; channelIds: readonly string[] }>;
+/** @hime5 web.features.get-server.api.phrase-stats-server.tallied */
 type Tallied = Readonly<{ stats: StoredStats; written: number; generation: number }>;
 
+/** @hime5 web.features.get-server.api.phrase-stats-server.text-encoder */
 const textEncoder = new TextEncoder();
 
 const visibilityOf = (channelIds: readonly string[]): Effect.Effect<string> =>
@@ -98,6 +109,7 @@ const guildsUsing = (commons: readonly string[]): Effect.Effect<Readonly<Record<
     ),
   );
 
+/** @hime5 web.features.get-server.api.phrase-stats-server.rarity */
 type Rarity = Readonly<{ guilds: number; using: Readonly<Record<string, number>> }>;
 
 const scoreOf = ({ guilds, using }: Rarity, { uses, common }: PhraseCandidate): number => {

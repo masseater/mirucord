@@ -4,10 +4,14 @@ import { expect } from "vite-plus/test";
 
 import { mcpRejection } from "./throttle.server.ts";
 
+/** @hime5 web.test.app.server.throttle-server.none-allowed */
 const NONE_ALLOWED = 0;
+/** @hime5 web.test.app.server.throttle-server.next */
 const NEXT = 1;
+/** @hime5 web.test.app.server.throttle-server.too-many-requests */
 const TOO_MANY_REQUESTS = 429;
 
+/** @hime5 web.test.app.server.throttle-server.exhausted */
 interface Exhausted {
   readonly allowed: number;
   readonly rejected: Response;

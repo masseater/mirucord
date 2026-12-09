@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { CATEGORIES } from "#/features/home/client/sidebar-categories";
 import { SidebarGroup } from "#/features/home/client/sidebar-group";
 
+/** @hime5 web.features.home.client.channel-sidebar.server */
 const SERVER = "みんなのサーバー";
+/** @hime5 web.features.home.client.channel-sidebar.label */
 const LABEL = "チャンネル";
 
 export const ChannelSidebar = (): ReactNode => (

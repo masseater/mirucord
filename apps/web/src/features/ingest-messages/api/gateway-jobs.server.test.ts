@@ -16,28 +16,45 @@ import {
 
 import { forgetMessages, refreshMessages, storeGatewayMessages } from "./gateway-jobs.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.guild */
 const GUILD = "700";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.channel */
 const CHANNEL = "710";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.other-channel */
 const OTHER_CHANNEL = "720";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.forgotten */
 const FORGOTTEN = "711";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.vanished */
 const VANISHED = "712";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.posted */
 const POSTED = "713";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.delivered */
 const DELIVERED = "714";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.elsewhere */
 const ELSEWHERE = "721";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.not-found */
 const NOT_FOUND = 404;
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.listed-from */
 const LISTED_FROM = "711";
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.unknown-message */
 const UNKNOWN_MESSAGE = 10_008;
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.default-type */
 const DEFAULT_TYPE = 0;
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.edited-never */
 const EDITED_NEVER: string | null = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.seeded */
 const SEEDED = [
   { id: FORGOTTEN, channelId: CHANNEL },
   { id: VANISHED, channelId: CHANNEL },
   { id: ELSEWHERE, channelId: OTHER_CHANNEL },
 ] as const;
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.posted-message */
 const POSTED_MESSAGE = {
   id: POSTED,
   type: DEFAULT_TYPE,
@@ -48,10 +65,13 @@ const POSTED_MESSAGE = {
   attachments: [],
 };
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.network */
 const network = setupNetwork();
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.lookups */
 const lookups: string[] = [];
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.seed */
 const seed = Effect.gen(function* seed() {
   const wrappedKey = yield* createGuildKey;
   const channelRows = pipe(
@@ -87,6 +107,7 @@ const seed = Effect.gen(function* seed() {
   });
 });
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.stored-ids */
 const storedIds = Effect.forEach(
   [CHANNEL, OTHER_CHANNEL],
   (channelId) => storedIdsIn({ guildId: GUILD, channelId }),

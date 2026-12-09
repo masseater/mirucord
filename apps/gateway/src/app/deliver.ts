@@ -12,8 +12,11 @@ import type { HttpClientError } from "effect/http";
 
 import { jobKeyOf } from "./gateway-job.ts";
 
+/** @hime5 gateway.app.deliver.gateway-endpoint */
 const GATEWAY_ENDPOINT = `https://mirucord.masseater.dev${GATEWAY_PATH}`;
+/** @hime5 gateway.app.deliver.retry-times */
 const RETRY_TIMES = 5;
+/** @hime5 gateway.app.deliver.retry-base */
 const RETRY_BASE = "1 second";
 
 const encodeJob = Schema.encodeEffect(Schema.fromJsonString(GatewayJobSchema));

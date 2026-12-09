@@ -11,11 +11,16 @@ import { guildStore, openStored, searchSimilar } from "#/shared/guild-message/in
 import type { MessageView } from "#/shared/guild-message/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.search-messages.api.similar-server.cache-name */
 const CACHE_NAME = "query-vectors";
+/** @hime5 web.features.search-messages.api.similar-server.cache-control */
 const CACHE_CONTROL = "public, max-age=604800, immutable";
+/** @hime5 web.features.search-messages.api.similar-server.none */
 const NONE = 0;
+/** @hime5 web.features.search-messages.api.similar-server.max-score */
 const MAX_SCORE = 1;
 
+/** @hime5 web.features.search-messages.api.similar-server.similar-request */
 export type SimilarRequest = Readonly<{
   scope: GuildScope;
   query: string;
@@ -23,8 +28,10 @@ export type SimilarRequest = Readonly<{
   limit: number;
 }>;
 
+/** @hime5 web.features.search-messages.api.similar-server.coverage */
 type Coverage = Readonly<{ stored: number; embedded: number }>;
 
+/** @hime5 web.features.search-messages.api.similar-server.similar-messages */
 export type SimilarMessages =
   | Readonly<{
       status: "found";
@@ -33,6 +40,7 @@ export type SimilarMessages =
     }>
   | Readonly<{ status: "overBudget" }>;
 
+/** @hime5 web.features.search-messages.api.similar-server.text-encoder */
 const textEncoder = new TextEncoder();
 
 const cacheUrlOf = (query: string): Effect.Effect<string> =>
@@ -40,6 +48,7 @@ const cacheUrlOf = (query: string): Effect.Effect<string> =>
     Effect.map((digest) => `${SITE_ORIGIN}/${CACHE_NAME}/${Hex.encode(new Uint8Array(digest))}`),
   );
 
+/** @hime5 web.features.search-messages.api.similar-server.query-cache */
 const queryCache = Effect.promise(() => caches.open(CACHE_NAME));
 
 const cachedVector = (url: string): Effect.Effect<Option.Option<Quantized>> =>

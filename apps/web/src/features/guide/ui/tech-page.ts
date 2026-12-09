@@ -2,8 +2,11 @@ import type { GuideSection } from "#/features/guide/model/guide-block";
 import { guidePage } from "#/features/guide/ui/guide-page";
 import { MASCOT_NAME, SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.guide.ui.tech-page.title */
 const TITLE = "技術の話";
+/** @hime5 web.features.guide.ui.tech-page.tip */
 const TIP = `${MASCOT_NAME}の中身を見せちゃうよ`;
+/** @hime5 web.features.guide.ui.tech-page.lead */
 const LEAD = `${SERVICE_NAME} の構成、データの流れ、権限と同意の設計、検索の仕組みをまとめました。Cloudflare Workers と MCP をなんとなく知っている人に向けて書いています。`;
 
 const SECTIONS: readonly GuideSection[] = [

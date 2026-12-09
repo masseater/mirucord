@@ -4,6 +4,7 @@ import type { Context } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import type { HttpClientError } from "effect/http";
 
+/** @hime5 web.shared.cloudflare.script-settings.not-found */
 const NOT_FOUND = 404;
 
 type CloudflareCredentials = Effect.Success<Context.Service.Shape<typeof Credentials>>;
@@ -25,15 +26,19 @@ const authHeaders = Match.type<CloudflareCredentials>().pipe(
   }),
 );
 
+/** @hime5 web.shared.cloudflare.script-settings.issues-setting */
 const IssuesSetting = Schema.NullOr(Schema.Struct({ enabled: Schema.Boolean }));
 
+/** @hime5 web.shared.cloudflare.script-settings.observability */
 const Observability = Schema.StructWithRest(
   Schema.Struct({ issues: Schema.optional(IssuesSetting) }),
   [Schema.Record(Schema.String, Schema.Unknown)],
 );
 
+/** @hime5 web.shared.cloudflare.script-settings.observability-setting */
 const ObservabilitySetting = Observability.pipe(Schema.NullOr, Schema.optional);
 
+/** @hime5 web.shared.cloudflare.script-settings.script-settings */
 const ScriptSettings = Schema.Struct({
   result: Schema.Struct({ observability: ObservabilitySetting }),
 });

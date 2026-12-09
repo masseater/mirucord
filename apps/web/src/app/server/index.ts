@@ -1,3 +1,4 @@
+import { securedResponse } from "@r_masseater/masseater-utils/security-headers/response";
 import { Array as Arr, Effect, Option, pipe, Record, String as Str } from "effect";
 
 import { ingestDeliveries, resyncGuilds } from "#/features/ingest-messages/index.server";
@@ -11,8 +12,11 @@ import { withWebAnalytics } from "./web-analytics.server.ts";
 
 const handleApi = api.handle;
 
+/** @hime5 web.app.server.mcp-path */
 const MCP_PATH = new URL(MCP_URL).pathname;
+/** @hime5 web.app.server.api-prefix */
 const API_PREFIX = "/api/";
+/** @hime5 web.app.server.auth-prefix */
 const AUTH_PREFIX = "/api/auth/";
 
 const unlessRejected = (
@@ -58,7 +62,7 @@ const missingIn = (headers: Headers): readonly (readonly [string, string])[] =>
 
 const unindexed = (request: Request): Promise<Response> =>
   runTraced(
-    Effect.promise(() => Promise.resolve(route(request))).pipe(
+    Effect.promise(() => securedResponse(() => route(request))).pipe(
       Effect.map((indexed) => {
         const response = new Response(indexed.body, indexed);
         response.headers.set("X-Robots-Tag", "noindex");

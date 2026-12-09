@@ -4,16 +4,22 @@ import { Array, Effect, Option, pipe, Schema, String as Str } from "effect";
 import { decodeBody, withDiscord } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
 
+/** @hime5 web.shared.discord.outreach-server.webhook-path-parts */
 const WEBHOOK_PATH_PARTS = 2;
 
+/** @hime5 web.shared.discord.outreach-server.no-mentions */
 const NO_MENTIONS = { parse: [] };
 
+/** @hime5 web.shared.discord.outreach-server.nullable-id */
 const NullableId = Schema.String.pipe(Schema.NullOr, Schema.optional);
 
+/** @hime5 web.shared.discord.outreach-server.audit-log-entry */
 const AuditLogEntry = Schema.Struct({ target_id: NullableId, user_id: NullableId });
 
+/** @hime5 web.shared.discord.outreach-server.audit-log */
 const AuditLog = Schema.Struct({ audit_log_entries: Schema.Array(AuditLogEntry) });
 
+/** @hime5 web.shared.discord.outreach-server.channel */
 const Channel = Schema.Struct({ id: Schema.String });
 
 const decodeAuditLog = decodeBody(AuditLog);
@@ -36,6 +42,7 @@ export const postWebhookMessage = ({
   ).pipe(Effect.asVoid);
 };
 
+/** @hime5 web.shared.discord.outreach-server.outgoing-message */
 export type OutgoingMessage = Readonly<{
   content: string;
   links?: readonly Readonly<{

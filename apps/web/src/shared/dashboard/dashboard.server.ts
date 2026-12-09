@@ -24,18 +24,22 @@ import type {
 import { botInviteUrl } from "#/shared/discord/index.server";
 import { readableGuilds } from "#/shared/scope/index.server";
 
+/** @hime5 web.shared.dashboard.dashboard-server.signed-out */
 export type SignedOut = Readonly<{ status: "signedOut" }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.readable-guild */
 export type ReadableGuild = Readonly<{
   id: string;
   name: string;
   icon: string | null;
 }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.guild-listing */
 export type GuildListing =
   | Readonly<{ status: "ready"; guilds: readonly ReadableGuild[] }>
   | Readonly<{ status: "unavailable" }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.dashboard */
 export type Dashboard =
   | SignedOut
   | Readonly<{
@@ -47,18 +51,22 @@ export type Dashboard =
       apps: readonly ConnectedApp[];
     }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.disconnect-result */
 export type DisconnectResult = SignedOut | Readonly<{ status: "disconnected" }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.guild-page */
 export type GuildPage =
   | SignedOut
   | Readonly<{ status: "notManaged" }>
   | Readonly<{ status: "ready"; settings: GuildSettings }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.consent-input */
 export type ConsentInput = Readonly<{
   guildId: string;
   noticeChannelId: string;
 }>;
 
+/** @hime5 web.shared.dashboard.dashboard-server.channel-target */
 export type ChannelTarget = Readonly<{ guildId: string; channelId: string }>;
 
 const SIGNED_OUT: SignedOut = { status: "signedOut" };

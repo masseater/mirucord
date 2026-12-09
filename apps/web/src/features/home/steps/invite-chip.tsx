@@ -9,7 +9,9 @@ import { MASCOT_NAME } from "#/shared/config";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.home.steps.invite-chip.label */
 const LABEL = `${MASCOT_NAME}をサーバーに招待`;
+/** @hime5 web.features.home.steps.invite-chip.full */
 const FULL = "招待の受付を締め切りました";
 
 export const InviteChip = (): ReactNode => {

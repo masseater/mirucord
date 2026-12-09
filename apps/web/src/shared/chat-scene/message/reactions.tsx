@@ -2,9 +2,12 @@ import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, Match, pipe } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.chat-scene.message.reactions.reaction */
 export type Reaction = Readonly<{ emoji: string; count: number; by: "me" | "others" }>;
 
+/** @hime5 web.shared.chat-scene.message.reactions.mine */
 const MINE = "、自分も押した";
+/** @hime5 web.shared.chat-scene.message.reactions.mine-mark */
 const MINE_MARK = "✓";
 
 const reactionLabel = (item: Reaction): string =>

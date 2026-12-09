@@ -25,6 +25,7 @@ import {
 import { phraseLedger, phraseStats } from "#/shared/guild-message/model/phrase-stats.schema";
 import { phraseUse } from "#/shared/guild-message/model/phrase-use.schema";
 
+/** @hime5 web.shared.guild-message.api.phrase-store-server.ledger */
 export type Ledger = Readonly<{
   guildId: string | null;
   written: number;
@@ -32,25 +33,42 @@ export type Ledger = Readonly<{
   backfillRequestedAt: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.phrase-store-server.ledger-id */
 const LEDGER_ID = 1;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.nothing-written */
 const NOTHING_WRITTEN = 0;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.next-generation */
 const NEXT_GENERATION = 1;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.never */
 const NEVER = 0;
 const byUsesDescending = Order.flip(
   Order.mapInput(Order.Number, ({ uses }: Readonly<{ uses: number }>) => uses),
 );
+/** @hime5 web.shared.guild-message.api.phrase-store-server.min-uses */
 const MIN_USES = 5;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.min-people */
 const MIN_PEOPLE = 3;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.present-uses */
 const PRESENT_USES = 2;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.presence-limit */
 const PRESENCE_LIMIT = 500;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.examples-per-phrase */
 const EXAMPLES_PER_PHRASE = 2;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.example-scan */
 const EXAMPLE_SCAN = 20;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.previous-messages */
 const PREVIOUS_MESSAGES = 1;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.refresh-after-writes */
 const REFRESH_AFTER_WRITES = 200;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.refresh-after-days */
 const REFRESH_AFTER_DAYS = 1;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.backfill-retry-minutes */
 const BACKFILL_RETRY_MINUTES = 10;
+/** @hime5 web.shared.guild-message.api.phrase-store-server.refresh-after-ms */
 const REFRESH_AFTER_MS = Duration.toMillis(Duration.days(REFRESH_AFTER_DAYS));
+/** @hime5 web.shared.guild-message.api.phrase-store-server.backfill-retry-ms */
 const BACKFILL_RETRY_MS = Duration.toMillis(Duration.minutes(BACKFILL_RETRY_MINUTES));
+/** @hime5 web.shared.guild-message.api.phrase-store-server.phrase-window-ms */
 const PHRASE_WINDOW_MS = Duration.toMillis(Duration.days(PHRASE_WINDOW_DAYS));
 
 const EMPTY_LEDGER: Ledger = {

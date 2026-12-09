@@ -13,10 +13,15 @@ const BASE: ReadyDashboard = {
   apps: [],
 };
 
+/** @hime5 web.test.features.dashboard.overview.model.next-steps.no-icon */
 const NO_ICON: string | null = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.features.dashboard.overview.model.next-steps.never */
 const NEVER: number | null = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.features.dashboard.overview.model.next-steps.awaiting */
 const AWAITING = { id: "700", name: "game", icon: NO_ICON, ingest: "awaiting" } as const;
+/** @hime5 web.test.features.dashboard.overview.model.next-steps.app */
 const APP = { clientId: "claude", name: "Claude", connectedAt: NEVER, updatedAt: NEVER };
+/** @hime5 web.test.features.dashboard.overview.model.next-steps.readable */
 const READABLE = { id: "700", name: "game", icon: NO_ICON };
 
 it("asks someone with nothing set up to invite the bot and register the app", () => {

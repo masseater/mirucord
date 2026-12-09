@@ -8,11 +8,13 @@ import type {
 } from "#/shared/discord/index.server";
 import { postableChannelIds, visibleChannelIds } from "#/shared/permissions";
 
+/** @hime5 web.shared.guild-ingest.bot-readable-server.bot-view */
 export type BotView = Readonly<{
   botUserId: string;
   discordGuild: DiscordGuild;
 }>;
 
+/** @hime5 web.shared.guild-ingest.bot-readable-server.bot-reader */
 export type BotReader = (
   channels: readonly DiscordChannel[],
 ) => Readonly<{ readable: ReadonlySet<string>; postable: ReadonlySet<string> }>;

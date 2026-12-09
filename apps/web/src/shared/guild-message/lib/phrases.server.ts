@@ -3,27 +3,38 @@ import { Array, Effect, Option, pipe, String } from "effect";
 import type { MessageBody } from "#/shared/crypto/index.server";
 import { hmac, tokenOf } from "#/shared/guild-message/lib/hmac.server";
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.longest-phrase */
 const LONGEST_PHRASE = 15;
+/** @hime5 web.shared.guild-message.lib.phrases-server.phrase-window-days */
 export const PHRASE_WINDOW_DAYS = 30;
+/** @hime5 web.shared.guild-message.lib.phrases-server.custom-emoji */
 const CUSTOM_EMOJI = /<a?:(?<name>\w+):(?<id>\d+)>/gu;
+/** @hime5 web.shared.guild-message.lib.phrases-server.not-plain-text */
 const NOT_PLAIN_TEXT = /<a?:\w+:\d+>|<[@#]|https?:\/\//u;
+/** @hime5 web.shared.guild-message.lib.phrases-server.whitespace */
 const WHITESPACE = /\s+/gu;
+/** @hime5 web.shared.guild-message.lib.phrases-server.wordlike */
 const WORDLIKE = /[\p{L}\p{Extended_Pictographic}]/u;
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.phrase-kind */
 export type PhraseKind = "text" | "emoji" | "sticker";
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.phrase */
 export type Phrase = Readonly<{ kind: PhraseKind; key: string; label: string }>;
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.phrase-hash */
 export type PhraseHash = Readonly<{ phrase: string; common: string }>;
 
 export type PhraseSource = Pick<MessageBody, "content" | "stickers">;
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.hash-request */
 export type HashRequest = Readonly<{
   searchKey: CryptoKey;
   commonKey: CryptoKey;
   source: PhraseSource;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.phrases-server.label-request */
 export type LabelRequest = Readonly<{ searchKey: CryptoKey; source: PhraseSource; phrase: string }>;
 
 const normalize = (text: string): string =>

@@ -1,5 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+/** @hime5 web.shared.guild-message.model.reaction-schema.reaction */
 export const reaction = sqliteTable(
   "reaction",
   {
@@ -19,6 +20,7 @@ export const reaction = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.guild-message.model.reaction-schema.poll-vote */
 export const pollVote = sqliteTable(
   "poll_vote",
   {

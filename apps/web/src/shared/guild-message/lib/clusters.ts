@@ -7,13 +7,21 @@ import { nearestRows } from "#/shared/guild-message/lib/nearest";
 import { blockOf } from "#/shared/guild-message/lib/vector-block";
 import type { VectorBlock, VectorEntry } from "#/shared/guild-message/lib/vector-block";
 
+/** @hime5 web.shared.guild-message.lib.clusters.max-iterations */
 const MAX_ITERATIONS = 20;
+/** @hime5 web.shared.guild-message.lib.clusters.seed */
 const SEED = 1;
+/** @hime5 web.shared.guild-message.lib.clusters.min-clusters */
 const MIN_CLUSTERS = 1;
+/** @hime5 web.shared.guild-message.lib.clusters.max-clusters */
 const MAX_CLUSTERS = 256;
+/** @hime5 web.shared.guild-message.lib.clusters.flat-limit */
 const FLAT_LIMIT = 4096;
+/** @hime5 web.shared.guild-message.lib.clusters.sample-size */
 const SAMPLE_SIZE = 1024;
+/** @hime5 web.shared.guild-message.lib.clusters.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.lib.clusters.nearest */
 const NEAREST = 1;
 
 const clusterCountFor = (vectors: number): number => {
@@ -58,6 +66,7 @@ const nearestCentroids = ({
     Array.map(({ row }) => row),
   );
 
+/** @hime5 web.shared.guild-message.lib.clusters.grouped */
 export type Grouped = Readonly<{
   centroids: Option.Option<readonly VectorEntry[]>;
   clusters: readonly (readonly VectorEntry[])[];

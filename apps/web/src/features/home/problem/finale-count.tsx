@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
+/** @hime5 web.features.home.problem.finale-count.label */
 const LABEL = "キャンプの思い出";
+/** @hime5 web.features.home.problem.finale-count.count */
 const COUNT = "8";
+/** @hime5 web.features.home.problem.finale-count.unit */
 const UNIT = "件";
 
 export const FinaleCount = (): ReactNode => (

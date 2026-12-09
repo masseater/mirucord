@@ -9,12 +9,15 @@ import { GUILD_A, userToolCaller } from "#/shared/guild-message/index.test.suppo
 
 const callTool = userToolCaller([registerGetServer]);
 
+/** @hime5 web.test.features.get-server.api.phrase-model-support.model-answers */
 export type ModelAnswers = Readonly<{ common: string; note: string }>;
 
+/** @hime5 web.test.features.get-server.api.phrase-model-support.prompts */
 export const prompts: string[] = [];
 
 const decodePhrases = Schema.decodeUnknownEffect(ListServerPhrasesOutput);
 
+/** @hime5 web.test.features.get-server.api.phrase-model-support.list-phrases */
 export const listPhrases = callTool({
   name: "get_server",
   args: { serverId: GUILD_A },
@@ -26,6 +29,7 @@ export const listPhrases = callTool({
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+/** @hime5 web.test.features.get-server.api.phrase-model-support.model-reply */
 type ModelReply = Readonly<{ choices: readonly Readonly<{ message: { content: string } }>[] }>;
 
 const answerFor = (

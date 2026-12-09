@@ -6,10 +6,13 @@ import { Array, Option, pipe, Schema } from "effect";
 
 import { latestBy, mergeGrouped } from "./guild-batch.ts";
 
+/** @hime5 gateway.app.member-job.members-per-job */
 const MEMBERS_PER_JOB = 100;
 
+/** @hime5 gateway.app.member-job.member-event */
 const MemberEvent = Schema.Struct({ ...DiscordMemberSchema.fields, guild_id: Schema.String });
 
+/** @hime5 gateway.app.member-job.depart-event */
 const DepartEvent = Schema.Struct({
   guild_id: Schema.String,
   user: Schema.Struct({ id: Schema.String }),
@@ -39,6 +42,7 @@ export const memberJobKeyOf = (job: MemberJob): string => {
   return `${job.guildId}-${Array.headNonEmpty(job.userIds)}`;
 };
 
+/** @hime5 gateway.app.member-job.member-change */
 type MemberChange = Readonly<{
   guildId: string;
   userId: string;

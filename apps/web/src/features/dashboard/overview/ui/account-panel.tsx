@@ -9,8 +9,11 @@ import { IconLine } from "#/shared/ui/icon-line";
 import { Panel } from "#/shared/ui/panel";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.overview.ui.account-panel.title */
 const TITLE = "アカウント";
+/** @hime5 web.features.dashboard.overview.ui.account-panel.sign-out */
 const SIGN_OUT = "ログアウト";
+/** @hime5 web.features.dashboard.overview.ui.account-panel.failed */
 const FAILED = "ログアウトできませんでした";
 
 export const AccountPanel = ({ name }: Readonly<{ name: string }>): ReactNode => {

@@ -9,8 +9,10 @@ import { openGuildKey, openMessage, openSearchKey } from "#/shared/crypto/index.
 import type { MessageBody } from "#/shared/crypto/index.server";
 import { guildStore, labelOf, PHRASE_WINDOW_DAYS } from "#/shared/guild-message/index.server";
 import type { Phrase, PhraseKind } from "#/shared/guild-message/index.server";
+import { CONSENT } from "#/shared/scope";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.get-server.api.phrases-server.phrase-view */
 export type PhraseView = Readonly<{
   kind: PhraseKind;
   phrase: string;
@@ -22,12 +24,16 @@ export type PhraseView = Readonly<{
   note: string | null;
 }>;
 
+/** @hime5 web.features.get-server.api.phrases-server.server-phrases */
 export type ServerPhrases = Readonly<{ days: number; phrases: readonly PhraseView[] }>;
 
+/** @hime5 web.features.get-server.api.phrases-server.phrases-request */
 export type PhrasesRequest = Readonly<{ scope: GuildScope; channelIds: readonly string[] }>;
 
+/** @hime5 web.features.get-server.api.phrases-server.example */
 type Example = Readonly<{ message: MessageBody; context: readonly MessageBody[] }>;
 
+/** @hime5 web.features.get-server.api.phrases-server.labelled */
 type Labelled = Readonly<{ view: Omit<PhraseView, "note">; input: NoteSubject }>;
 
 const openExamples = Effect.fn("openPhraseExamples")(function* open(
@@ -133,6 +139,7 @@ const viewOf =
     );
   };
 
+/** @hime5 web.features.get-server.api.phrases-server.no-note */
 const NO_NOTE = Option.getOrNull(Option.none<string>());
 
 const withNote = (view: Labelled["view"], note: string | null): PhraseView => ({ ...view, note });
@@ -187,7 +194,7 @@ export const serverPhrases = ({
   scope,
   channelIds,
 }: PhrasesRequest): Effect.Effect<ServerPhrases> => {
-  if (scope.guild.consent !== "consented") {
+  if (scope.guild.consent !== CONSENT.consented) {
     return Effect.succeed({ days: PHRASE_WINDOW_DAYS, phrases: [] });
   }
   return phraseStatsOf({ guildId: scope.guild.guildId, channelIds }).pipe(

@@ -17,15 +17,24 @@ import type { Range, Segment } from "#/shared/guild-message/api/search-ledger.se
 import { guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 import { searchInvalid } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.recent-limit */
 const RECENT_LIMIT = 500;
+/** @hime5 web.shared.guild-message.api.search-plan-server.recent-max */
 const RECENT_MAX = 2000;
+/** @hime5 web.shared.guild-message.api.search-plan-server.piece-target */
 const PIECE_TARGET = 12_000;
+/** @hime5 web.shared.guild-message.api.search-plan-server.split-above */
 const SPLIT_ABOVE = 18_000;
+/** @hime5 web.shared.guild-message.api.search-plan-server.purge-after-ms */
 export const PURGE_AFTER_MS = 3_600_000;
+/** @hime5 web.shared.guild-message.api.search-plan-server.none */
 const NONE = 0;
+/** @hime5 web.shared.guild-message.api.search-plan-server.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.api.search-plan-server.last */
 const LAST = -1;
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.piece-row */
 export type PieceRow = Readonly<{
   id: string;
   channelId: string;
@@ -33,14 +42,17 @@ export type PieceRow = Readonly<{
   tokens: readonly number[];
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.piece-spec */
 export type PieceSpec = Readonly<{ range: Range; rows: readonly PieceRow[] }>;
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.plan */
 export type Plan =
   | Readonly<{ status: "rebuild"; replaced: readonly Segment[]; pieces: readonly PieceSpec[] }>
   | Readonly<{ status: "recentOnly" }>;
 
 const RECENT_ONLY: Plan = { status: "recentOnly" };
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.piece-columns */
 const PIECE_COLUMNS = {
   id: guildMessage.id,
   channelId: guildMessage.channelId,
@@ -48,8 +60,10 @@ const PIECE_COLUMNS = {
   tokens: guildMessage.tokens,
 };
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.newest-first */
 const NEWEST_FIRST = [desc(guildMessage.createdAt), desc(guildMessage.id)];
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.loaded-row */
 type LoadedRow = Readonly<{
   id: string;
   channelId: string;
@@ -170,6 +184,7 @@ const overdueNames = (
   );
 };
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.ranked-segment */
 type RankedSegment = Readonly<{ segment: Segment; pending: number }>;
 
 const byPendingDesc = Order.mapInput(
@@ -234,6 +249,7 @@ const recentRows = (db: DrizzleSqliteDODatabase, sealed: readonly Segment[]): re
       .all(),
   );
 
+/** @hime5 web.shared.guild-message.api.search-plan-server.search-planner */
 export type SearchPlanner = Readonly<{
   plan: (now: number) => Plan;
   recentRows: (sealed: readonly Segment[]) => readonly PieceRow[];

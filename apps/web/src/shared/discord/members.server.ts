@@ -5,6 +5,7 @@ import { Array, Effect, Option, Schema } from "effect";
 import { decodeBody, withDiscord } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
 
+/** @hime5 web.shared.discord.members-server.member-page */
 const MEMBER_PAGE = 1000;
 
 const decodeMembers = decodeBody(Schema.Array(DiscordMemberSchema));

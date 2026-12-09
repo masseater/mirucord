@@ -3,34 +3,45 @@ import { Array, Effect, pipe, Schema } from "effect";
 import { DIMENSIONS } from "#/shared/ai";
 import type { Quantized } from "#/shared/ai";
 
+/** @hime5 web.shared.guild-message.lib.vector-block.header-bytes */
 const HEADER_BYTES = 4;
+/** @hime5 web.shared.guild-message.lib.vector-block.float-bytes */
 const FLOAT_BYTES = 4;
+/** @hime5 web.shared.guild-message.lib.vector-block.little-endian */
 const LITTLE_ENDIAN = true;
+/** @hime5 web.shared.guild-message.lib.vector-block.start */
 const START = 0;
+/** @hime5 web.shared.guild-message.lib.vector-block.next-row */
 const NEXT_ROW = 1;
 
+/** @hime5 web.shared.guild-message.lib.vector-block.block-header */
 const BlockHeader = Schema.Struct({
   ordinals: Schema.Array(Schema.Int),
   channelIds: Schema.Array(Schema.String),
 });
 
+/** @hime5 web.shared.guild-message.lib.vector-block.block-header-json */
 const BlockHeaderJson = Schema.fromJsonString(BlockHeader);
 const encodeHeader = Schema.encodeEffect(BlockHeaderJson);
 const decodeHeader = Schema.decodeEffect(BlockHeaderJson);
 
+/** @hime5 web.shared.guild-message.lib.vector-block.vector-entry */
 export type VectorEntry = Readonly<{
   ordinal: number;
   channelId: string;
   vector: Quantized;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.vector-block.vector-block */
 export type VectorBlock = typeof BlockHeader.Type &
   Readonly<{
     scales: Float32Array;
     values: Int8Array;
   }>;
 
+/** @hime5 web.shared.guild-message.lib.vector-block.text-encoder */
 const textEncoder = new TextEncoder();
+/** @hime5 web.shared.guild-message.lib.vector-block.text-decoder */
 const textDecoder = new TextDecoder();
 
 const alignedTo = (bytes: number, alignment: number): number =>

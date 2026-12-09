@@ -27,17 +27,28 @@ import {
 
 const callTool = userToolCaller([registerSearchMessages]);
 
+/** @hime5 web.test.features.search-messages.api.search-messages-server.ramen */
 const RAMEN = "81";
+/** @hime5 web.test.features.search-messages.api.search-messages-server.cat */
 const CAT = "82";
+/** @hime5 web.test.features.search-messages.api.search-messages-server.staff-ramen */
 const STAFF_RAMEN = "83";
+/** @hime5 web.test.features.search-messages.api.search-messages-server.late */
 const LATE = "84";
+/** @hime5 web.test.features.search-messages.api.search-messages-server.allowance-bits */
 const ALLOWANCE_BITS = 48;
+/** @hime5 web.test.features.search-messages.api.search-messages-server.highest-bit */
 const HIGHEST_BIT = 15;
+/** @hime5 web.test.features.search-messages.api.search-messages-server.binary */
 const BINARY = 2;
+/** @hime5 web.test.features.search-messages.api.search-messages-server.once */
 const ONCE = 1;
+/** @hime5 web.test.features.search-messages.api.search-messages-server.nothing */
 const NOTHING = 0;
+/** @hime5 web.test.features.search-messages.api.search-messages-server.second-page */
 const SECOND_PAGE = "eyJvZmZzZXQiOjF9";
 
+/** @hime5 web.test.features.search-messages.api.search-messages-server.spend-whole-allowance */
 const spendWholeAllowance = Effect.forEach(
   Array.makeBy(ALLOWANCE_BITS, (step) => BINARY ** (HIGHEST_BIT - step)),
   (neurons) => spendNeurons("query", neurons),
@@ -52,6 +63,7 @@ const findSimilar = (query: string): Effect.Effect<typeof SearchMessagesOutput.T
     Effect.orDie,
   );
 
+/** @hime5 web.test.features.search-messages.api.search-messages-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

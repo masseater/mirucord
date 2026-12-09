@@ -5,14 +5,17 @@ import { db, message } from "#/shared/db/index.server";
 import { deleteAlong } from "#/shared/guild-ingest/id-chunks.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.shared.guild-ingest.message-rows-server.stored-message */
 export type StoredMessage = Readonly<{
   id: string;
   editedAt: Option.Option<number>;
   describedWith: Option.Option<string>;
 }>;
 
+/** @hime5 web.shared.guild-ingest.message-rows-server.channel-ref */
 export type ChannelRef = Readonly<{ guildId: string; channelId: string }>;
 
+/** @hime5 web.shared.guild-ingest.message-rows-server.guild-messages */
 export type GuildMessages = Readonly<{ guildId: string; ids: readonly string[] }>;
 
 export const findStored = ({
@@ -32,6 +35,7 @@ export const findStored = ({
     ),
   );
 
+/** @hime5 web.shared.guild-ingest.message-rows-server.no-bound */
 const NO_BOUND = Option.getOrNull(Option.none<number>());
 
 export const channelMessagesSince = ({

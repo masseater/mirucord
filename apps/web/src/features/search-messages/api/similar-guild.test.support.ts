@@ -8,18 +8,29 @@ import { guildStore, indexTokens } from "#/shared/guild-message/index.server";
 import type { IndexedMessage } from "#/shared/guild-message/index.server";
 import { GUILD_A, guildKeys } from "#/shared/guild-message/index.test.support";
 
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.ramen-axis */
 const RAMEN_AXIS = 0;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.cat-axis */
 const CAT_AXIS = 1;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.other-axis */
 const OTHER_AXIS = 2;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.shared-axis */
 const SHARED_AXIS = 3;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.shared-weight */
 const SHARED_WEIGHT = 0.1;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.full-weight */
 const FULL_WEIGHT = 1;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.no-weight */
 const NO_WEIGHT = 0;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.minute-ms */
 const MINUTE_MS = 60_000;
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.max-alarms */
 const MAX_ALARMS = 30;
 
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.similar-seed */
 type SimilarSeed = Readonly<{ id: string; channelId: string; content: string }>;
 
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.embedded-texts */
 export const embeddedTexts: string[] = [];
 
 const axisOf = (text: string): number => {
@@ -101,10 +112,12 @@ export const writeMessages = (
     ),
   );
 
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.run-alarms */
 const runAlarms = Effect.promise(() => runDurableObjectAlarm(guildStore(GUILD_A))).pipe(
   Effect.repeat({ while: (ran) => ran, times: MAX_ALARMS }),
 );
 
+/** @hime5 web.test.features.search-messages.api.similar-guild-support.drain-alarms */
 export const drainAlarms = Effect.promise(() => guildStore(GUILD_A).publish()).pipe(
   Effect.andThen(runAlarms),
   Effect.asVoid,

@@ -2,8 +2,11 @@ import type { GuideSection } from "#/features/guide/model/guide-block";
 import { guidePage } from "#/features/guide/ui/guide-page";
 import { FREE_GUILD_LIMIT, MASCOT_NAME, REPOSITORY_URL, SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.guide.ui.self-host-page.title */
 const TITLE = "セルフホスト";
+/** @hime5 web.features.guide.ui.self-host-page.tip */
 const TIP = `自分のおうちでも${MASCOT_NAME}は働けるよ`;
+/** @hime5 web.features.guide.ui.self-host-page.lead */
 const LEAD = `${SERVICE_NAME} はコードとインフラの定義をすべて公開しています。運営を信用しなくても、自分の Cloudflare アカウントで同じものを動かせます。このページでは、ホスト名を例として \`${SERVICE_NAME}.example.com\` にしています。`;
 
 const SECTIONS: readonly GuideSection[] = [

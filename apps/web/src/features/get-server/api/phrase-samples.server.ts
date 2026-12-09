@@ -10,8 +10,10 @@ import type { MessageBody } from "#/shared/crypto/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 import type { NoteSample, SealedMessage } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.features.get-server.api.phrase-samples-server.prepared */
 export type Prepared = Readonly<{ input: NoteInput; examples: readonly string[] }>;
 
+/** @hime5 web.features.get-server.api.phrase-samples-server.samples-request */
 export type SamplesRequest = Readonly<{
   guildId: string;
   key: CryptoKey;

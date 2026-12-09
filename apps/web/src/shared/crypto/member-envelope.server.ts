@@ -3,6 +3,7 @@ import { Schema } from "effect";
 import { typedEnvelope } from "./typed-envelope.server.ts";
 import type { Opener, Sealer } from "./typed-envelope.server.ts";
 
+/** @hime5 web.shared.crypto.member-envelope-server.member-profile-schema */
 const MemberProfileSchema = Schema.Struct({
   username: Schema.String,
   globalName: Schema.NullOr(Schema.String),
@@ -11,10 +12,13 @@ const MemberProfileSchema = Schema.Struct({
 
 export type MemberProfile = typeof MemberProfileSchema.Type;
 
+/** @hime5 web.shared.crypto.member-envelope-server.member-address */
 export type MemberAddress = Readonly<{ guildId: string; userId: string }>;
 
+/** @hime5 web.shared.crypto.member-envelope-server.profile-json */
 const ProfileJson = Schema.fromJsonString(MemberProfileSchema);
 
+/** @hime5 web.shared.crypto.member-envelope-server.envelope */
 const envelope = typedEnvelope<
   MemberProfile,
   MemberAddress,

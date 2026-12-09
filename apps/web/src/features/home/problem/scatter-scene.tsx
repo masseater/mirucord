@@ -6,6 +6,7 @@ import { Fragments } from "#/features/home/problem/fragments";
 import { GatherCard } from "#/features/home/problem/gather-card";
 import { SceneMiru } from "#/features/home/problem/scene-miru";
 
+/** @hime5 web.features.home.problem.scatter-scene.found */
 const FOUND = "みっけ";
 
 export const ScatterScene = (): ReactNode => (

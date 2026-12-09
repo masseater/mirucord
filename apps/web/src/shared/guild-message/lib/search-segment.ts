@@ -4,16 +4,21 @@ import { STAMP_BYTES } from "#/shared/guild-message/lib/search-layout";
 import { encodeShard, shardCountOf, shardOf } from "#/shared/guild-message/lib/search-shard";
 import type { Postings, TokenPostings } from "#/shared/guild-message/lib/search-shard";
 
+/** @hime5 web.shared.guild-message.lib.search-segment.chunk-size */
 export const CHUNK_SIZE = 128;
+/** @hime5 web.shared.guild-message.lib.search-segment.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.lib.search-segment.one-shard */
 const ONE_SHARD = 1;
 
+/** @hime5 web.shared.guild-message.lib.search-segment.index-row */
 export type IndexRow = Readonly<{
   channel: number;
   createdAt: number;
   tokens: readonly number[];
 }>;
 
+/** @hime5 web.shared.guild-message.lib.search-segment.sealed-entry-schema */
 export const SealedEntrySchema = Schema.Struct({
   id: Schema.String,
   channelId: Schema.String,
@@ -26,17 +31,20 @@ export type SealedEntry = typeof SealedEntrySchema.Type;
 
 const encodeChunkJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(SealedEntrySchema)));
 
+/** @hime5 web.shared.guild-message.lib.search-segment.built-index */
 export type BuiltIndex = Readonly<{ count: number; shards: readonly ArrayBuffer[] }>;
 
 export const chunkOf = (ordinal: number): number => Math.floor(ordinal / CHUNK_SIZE);
 
 export const chunkCountOf = (rows: number): number => Math.ceil(rows / CHUNK_SIZE);
 
+/** @hime5 web.shared.guild-message.lib.search-segment.collecting */
 interface Collecting {
   ordinals: number[];
   channels: number[];
 }
 
+/** @hime5 web.shared.guild-message.lib.search-segment.bucket */
 type Bucket = Map<number, Collecting>;
 
 const entriesOf = (bucket: readonly (readonly [number, Postings])[]): readonly TokenPostings[] =>

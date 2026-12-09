@@ -2,22 +2,35 @@ import { Array, Boolean, Number, Option, pipe } from "effect";
 
 import { CHANNEL_BYTES, ORDINAL_BYTES, WORD_BYTES } from "#/shared/guild-message/lib/search-layout";
 
+/** @hime5 web.shared.guild-message.lib.search-shard.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.lib.search-shard.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.lib.search-shard.half */
 const HALF = 2;
+/** @hime5 web.shared.guild-message.lib.search-shard.header-words */
 const HEADER_WORDS = 1;
+/** @hime5 web.shared.guild-message.lib.search-shard.little-endian */
 const LITTLE_ENDIAN = true;
+/** @hime5 web.shared.guild-message.lib.search-shard.shard-target-bytes */
 const SHARD_TARGET_BYTES = 65_536;
+/** @hime5 web.shared.guild-message.lib.search-shard.one-shard */
 const ONE_SHARD = 1;
+/** @hime5 web.shared.guild-message.lib.search-shard.double */
 const DOUBLE = 2;
+/** @hime5 web.shared.guild-message.lib.search-shard.last */
 const LAST = -1;
 
+/** @hime5 web.shared.guild-message.lib.search-shard.postings */
 export type Postings = Readonly<{ ordinals: readonly number[]; channels: readonly number[] }>;
 
+/** @hime5 web.shared.guild-message.lib.search-shard.token-postings */
 export type TokenPostings = Readonly<{ token: number } & Postings>;
 
+/** @hime5 web.shared.guild-message.lib.search-shard.posting-view */
 export type PostingView = Readonly<{ ordinals: Uint32Array; channels: Uint16Array }>;
 
+/** @hime5 web.shared.guild-message.lib.search-shard.shard-layout */
 type ShardLayout = Readonly<{
   count: number;
   tokens: Uint32Array;
@@ -26,6 +39,7 @@ type ShardLayout = Readonly<{
   channels: Uint16Array;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.search-shard.posting-bytes */
 const POSTING_BYTES = ORDINAL_BYTES + CHANNEL_BYTES;
 
 export const powerOfTwoAtLeast = (wanted: number): number => {
@@ -114,6 +128,7 @@ const viewAt = (layout: ShardLayout, index: number): PostingView => {
   };
 };
 
+/** @hime5 web.shared.guild-message.lib.search-shard.search */
 type Search = Readonly<{ layout: ShardLayout; token: number; low: number; high: number }>;
 
 const findToken = (search: Search): Option.Option<number> => {
@@ -153,6 +168,7 @@ export const tokensIn = (
   }));
 };
 
+/** @hime5 web.shared.guild-message.lib.search-shard.placed */
 export type Placed = Readonly<{ offset: number; count: number }>;
 
 type RangeSearch<Piece extends Placed> = Readonly<{

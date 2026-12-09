@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import proudMiru from "#/features/home/faq/proud-miru.webp";
 import { SpeechBubble } from "#/shared/ui/speech-bubble";
 
+/** @hime5 web.features.home.faq.proud-miru.boast */
 const BOAST = "えっへん！";
 
 export const ProudMiru = (): ReactNode => (

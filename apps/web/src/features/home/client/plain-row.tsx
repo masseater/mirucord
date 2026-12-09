@@ -13,6 +13,7 @@ const TONE: Readonly<Record<Activity["status"], string>> = {
   mention: "text-dc-bright",
 };
 
+/** @hime5 web.features.home.client.plain-row.unread-label */
 const UNREAD_LABEL = "未読";
 
 const spoken = (activity: Activity): string => {

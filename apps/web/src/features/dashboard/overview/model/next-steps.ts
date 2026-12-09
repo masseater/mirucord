@@ -5,13 +5,16 @@ import type { ManagedGuild } from "#/shared/dashboard/index.server";
 
 export type ReadyDashboard = Extract<Dashboard, Readonly<{ status: "ready" }>>;
 
+/** @hime5 web.features.dashboard.overview.model.next-steps.consent-step */
 export type ConsentStep =
   | Readonly<{ status: "awaiting"; guilds: readonly ManagedGuild[] }>
   | Readonly<{ status: "invite" }>
   | Readonly<{ status: "done" }>;
 
+/** @hime5 web.features.dashboard.overview.model.next-steps.register-step */
 export type RegisterStep = Readonly<{ status: "todo" }> | Readonly<{ status: "done" }>;
 
+/** @hime5 web.features.dashboard.overview.model.next-steps.next-steps */
 export type NextSteps =
   | Readonly<{ status: "pending"; consent: ConsentStep; register: RegisterStep }>
   | Readonly<{ status: "finished" }>;

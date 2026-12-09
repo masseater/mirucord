@@ -4,18 +4,30 @@ import { Array, DateTime, Effect, pipe } from "effect";
 import { createGuildKey } from "#/shared/crypto/index.server";
 import { channel, db, guild, ingestConsent } from "#/shared/db/index.server";
 
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.owner */
 const OWNER = "901";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.awaiting */
 export const AWAITING = "400";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.granted */
 export const GRANTED = "500";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.other */
 const OTHER = "600";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.awaiting-channel */
 const AWAITING_CHANNEL = "410";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.readable */
 export const READABLE = "510";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.hidden */
 const HIDDEN = "520";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.other-channel */
 const OTHER_CHANNEL = "610";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.caught-up */
 export const CAUGHT_UP = "700";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.caught-up-channel */
 export const CAUGHT_UP_CHANNEL = "710";
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
   consented: boolean;
@@ -44,6 +56,7 @@ const GUILDS: readonly ScenarioGuild[] = [
   },
 ];
 
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.jobs-outside-scope */
 export const JOBS_OUTSIDE_SCOPE = [
   { guildId: AWAITING, channelId: AWAITING_CHANNEL },
   { guildId: GRANTED, channelId: HIDDEN },
@@ -94,6 +107,7 @@ const seedConsents = (): Promise<unknown> =>
     ),
   );
 
+/** @hime5 web.test.shared.lib.test-support.consent-scenario-support.seed-scenario */
 export const seedScenario = Effect.forEach(GUILDS, seedGuild, {
   concurrency: 1,
   discard: true,

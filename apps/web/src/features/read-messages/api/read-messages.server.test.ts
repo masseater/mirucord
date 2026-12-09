@@ -25,15 +25,19 @@ import { registerReadMessages } from "./read-messages.server.ts";
 import { readMessages } from "./stored-messages.server.ts";
 
 const callTool = userToolCaller([registerReadMessages]);
+/** @hime5 web.test.features.read-messages.api.read-messages-server.read-limit */
 const READ_LIMIT = 50;
 
+/** @hime5 web.test.features.read-messages.api.read-messages-server.authored-message */
 const AuthoredMessage = Schema.Struct({ id: Schema.String, authorId: Schema.String });
+/** @hime5 web.test.features.read-messages.api.read-messages-server.authored */
 const Authored = Schema.Struct({ messages: Schema.Array(AuthoredMessage) });
 const decodeAuthored = Schema.decodeUnknownEffect(Authored);
 
 const structuredOf = (outcome: Effect.Effect<ToolOutcome>): Effect.Effect<unknown> =>
   outcome.pipe(Effect.map(({ structured }) => Option.getOrUndefined(structured)));
 
+/** @hime5 web.test.features.read-messages.api.read-messages-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

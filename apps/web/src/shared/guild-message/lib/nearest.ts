@@ -4,8 +4,10 @@ import { DIMENSIONS } from "#/shared/ai";
 import type { Quantized } from "#/shared/ai";
 import type { VectorBlock } from "#/shared/guild-message/lib/vector-block";
 
+/** @hime5 web.shared.guild-message.lib.nearest.scored */
 export type Scored = Readonly<{ row: number; score: number }>;
 
+/** @hime5 web.shared.guild-message.lib.nearest.score-request */
 export type ScoreRequest = Readonly<{
   query: Quantized;
   block: VectorBlock;
@@ -13,7 +15,9 @@ export type ScoreRequest = Readonly<{
   limit: number;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.nearest.no-score */
 const NO_SCORE = 0;
+/** @hime5 web.shared.guild-message.lib.nearest.next */
 const NEXT = 1;
 
 const byScore = Order.flip(Order.mapInput(Order.Number, ({ score }: Scored) => score));

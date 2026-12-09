@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.ui.icon-line.icons */
 const ICONS = {
   alert: CircleAlert,
   warning: TriangleAlert,

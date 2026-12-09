@@ -1,13 +1,21 @@
 import { Array, Boolean, Option, pipe } from "effect";
 
+/** @hime5 web.shared.ai.vector.dimensions */
 export const DIMENSIONS = 1024;
+/** @hime5 web.shared.ai.vector.int8-max */
 const INT8_MAX = 127;
+/** @hime5 web.shared.ai.vector.no-scale */
 const NO_SCALE = 0;
+/** @hime5 web.shared.ai.vector.scale-bytes */
 const SCALE_BYTES = 4;
+/** @hime5 web.shared.ai.vector.vector-bytes */
 const VECTOR_BYTES = SCALE_BYTES + DIMENSIONS;
+/** @hime5 web.shared.ai.vector.start */
 const START = 0;
+/** @hime5 web.shared.ai.vector.little-endian */
 const LITTLE_ENDIAN = true;
 
+/** @hime5 web.shared.ai.vector.quantized */
 export type Quantized = Readonly<{ values: Int8Array; scale: number }>;
 
 const lengthOf = (vector: readonly number[]): number => Math.hypot(...vector);

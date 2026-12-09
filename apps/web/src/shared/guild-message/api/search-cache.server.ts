@@ -4,11 +4,17 @@ import { Context, Effect, Option, Semaphore } from "effect";
 import { SITE_ORIGIN } from "#/shared/config";
 import { runTraced } from "#/shared/observability/index.server";
 
+/** @hime5 web.shared.guild-message.api.search-cache-server.cache-control */
 const CACHE_CONTROL = "public, max-age=86400, immutable";
+/** @hime5 web.shared.guild-message.api.search-cache-server.cache-name */
 const CACHE_NAME = "search-files";
+/** @hime5 web.shared.guild-message.api.search-cache-server.match-timeout */
 const MATCH_TIMEOUT = "2 seconds";
+/** @hime5 web.shared.guild-message.api.search-cache-server.read-permits */
 const READ_PERMITS = 4;
+/** @hime5 web.shared.guild-message.api.search-cache-server.write-permits */
 const WRITE_PERMITS = 1;
+/** @hime5 web.shared.guild-message.api.search-cache-server.one */
 const ONE = 1;
 
 class FileGate extends Context.Service<
@@ -30,6 +36,7 @@ export const withFileGate = <Value, Failure, Needs>(
 
 const cacheUrl = (key: string): string => `${SITE_ORIGIN}/search-files/${key}`;
 
+/** @hime5 web.shared.guild-message.api.search-cache-server.search-cache */
 const searchCache = Effect.promise(() => caches.open(CACHE_NAME));
 
 const objectBytes = (key: string): Effect.Effect<Option.Option<ArrayBuffer>> =>
@@ -69,6 +76,7 @@ const remember = (
     ),
   );
 
+/** @hime5 web.shared.guild-message.api.search-cache-server.file-read */
 export type FileRead = Readonly<{
   key: string;
   bytes: Option.Option<ArrayBuffer>;

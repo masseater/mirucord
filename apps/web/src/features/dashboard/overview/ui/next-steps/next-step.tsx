@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { IconLine } from "#/shared/ui/icon-line";
 
+/** @hime5 web.features.dashboard.overview.ui.next-steps.next-step.step-state */
 export type StepState = "done" | "todo" | "awaiting" | "invite";
 
 const BADGE = {
@@ -12,6 +13,7 @@ const BADGE = {
   invite: "bg-grape text-dc-bright",
 } as const satisfies Record<StepState, string>;
 
+/** @hime5 web.features.dashboard.overview.ui.next-steps.next-step.done */
 const DONE = "済み";
 
 export const NextStep = ({

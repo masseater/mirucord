@@ -4,24 +4,34 @@ import { Array, Effect, Option, pipe, Schema, String as Str } from "effect";
 
 import { SITE_ORIGIN } from "#/shared/config";
 
+/** @hime5 web.test.shared.mcp.index-support.sse-data */
 const SSE_DATA = "data: ";
 
+/** @hime5 web.test.shared.mcp.index-support.text-content */
 const TextContent = Schema.Struct({ text: Schema.String });
+/** @hime5 web.test.shared.mcp.index-support.tool-result */
 const ToolResult = Schema.Struct({
   content: Schema.Tuple([TextContent]),
   structuredContent: Schema.optionalKey(Schema.Unknown),
   isError: Schema.Boolean,
 });
+/** @hime5 web.test.shared.mcp.index-support.tool-response */
 const ToolResponse = Schema.fromJsonString(Schema.Struct({ result: ToolResult }));
+/** @hime5 web.test.shared.mcp.index-support.ids */
 const Ids = Schema.Array(Schema.Struct({ id: Schema.String }));
+/** @hime5 web.test.shared.mcp.index-support.listing */
 const Listing = Schema.Struct({
   servers: Schema.optionalKey(Ids),
   channels: Schema.optionalKey(Ids),
   messages: Schema.optionalKey(Ids),
 });
+/** @hime5 web.test.shared.mcp.index-support.read-ingest */
 const ReadIngest = Schema.Struct({ ingest: Schema.String });
+/** @hime5 web.test.shared.mcp.index-support.tool-arguments */
 const ToolArguments = Schema.Record(Schema.String, Schema.Unknown);
+/** @hime5 web.test.shared.mcp.index-support.tool-params */
 const ToolParams = Schema.Struct({ name: Schema.String, arguments: ToolArguments });
+/** @hime5 web.test.shared.mcp.index-support.tool-call */
 const ToolCall = Schema.fromJsonString(
   Schema.Struct({
     jsonrpc: Schema.String,
@@ -35,6 +45,7 @@ const decodeToolResponse = Schema.decodeEffect(ToolResponse);
 const decodeListing = Schema.decodeUnknownEffect(Listing);
 const decodeReadIngest = Schema.decodeUnknownEffect(ReadIngest);
 
+/** @hime5 web.test.shared.mcp.index-support.tool-outcome */
 export type ToolOutcome = Readonly<{
   text: string;
   isError: boolean;
@@ -58,6 +69,7 @@ const sseData = (body: string): string =>
     Array.join(""),
   );
 
+/** @hime5 web.test.shared.mcp.index-support.call-tool */
 export type CallTool = (
   call: Readonly<{ name: string; args: Readonly<Record<string, unknown>> }>,
 ) => Effect.Effect<ToolOutcome>;

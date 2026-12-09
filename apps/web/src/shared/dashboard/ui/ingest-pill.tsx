@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
 import { MASCOT_NAME } from "#/shared/config";
-import type { SettingsChannel } from "#/shared/dashboard/index.server";
 import { Pill } from "#/shared/dashboard/ui/pill";
-import type { GuildIngest } from "#/shared/guild-ingest";
 
+/** @hime5 web.shared.dashboard.ui.ingest-pill.ingest */
 const INGEST = {
   unreadable: { label: `${MASCOT_NAME}が見られないチャンネル`, tone: "bg-dc-active text-dc-muted" },
   awaiting: { label: "同意待ち", tone: "bg-dc-active text-dc-muted" },
@@ -22,8 +21,6 @@ const INGEST = {
   done: { label: "取り込み済み", tone: "bg-mint" },
 } as const;
 
-export const IngestPill = ({
-  ingest,
-}: Readonly<{ ingest: SettingsChannel["ingest"] | GuildIngest }>): ReactNode => (
+export const IngestPill = ({ ingest }: Readonly<{ ingest: keyof typeof INGEST }>): ReactNode => (
   <Pill tone={INGEST[ingest].tone}>{INGEST[ingest].label}</Pill>
 );

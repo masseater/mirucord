@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 
 import { LegalLinks } from "#/shared/ui/legal-links";
 
+/** @hime5 web.shared.ui.footer.layout */
 const LAYOUT = {
   page: { frame: "bg-dc-rail py-6", links: "mx-auto w-full max-w-3xl px-5" },
   chat: { frame: "bg-dc-chat px-4 py-6", links: "" },
 } as const;
 
+/** @hime5 web.shared.ui.footer.footer-props */
 export type FooterProps = Readonly<{
   layout: keyof typeof LAYOUT;
   children?: ReactNode;

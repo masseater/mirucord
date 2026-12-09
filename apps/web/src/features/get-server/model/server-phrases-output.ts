@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+/** @hime5 web.features.get-server.model.server-phrases-output.server-phrase */
 const ServerPhrase = Schema.Struct({
   kind: Schema.Literals(["text", "emoji", "sticker"]),
   phrase: Schema.String,
@@ -15,6 +16,7 @@ const ServerPhrase = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.get-server.model.server-phrases-output.list-server-phrases-output */
 export const ListServerPhrasesOutput = Schema.Struct({
   days: Schema.Int,
   phrases: Schema.Array(ServerPhrase).annotate({

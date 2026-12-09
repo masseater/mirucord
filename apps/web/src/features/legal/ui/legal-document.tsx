@@ -5,10 +5,14 @@ import { LegalSection } from "#/features/legal/ui/legal-section";
 import { REPOSITORY_URL } from "#/shared/config";
 import { AppFrame } from "#/shared/ui/app-frame";
 
+/** @hime5 web.features.legal.ui.legal-document.revised */
 const REVISED = "2026 年 10 月 10 日 制定、2026 年 10 月 13 日 改定";
+/** @hime5 web.features.legal.ui.legal-document.contact */
 const CONTACT = "本サービスに関するお問い合わせは、GitHub の Issues にて受け付ける。";
+/** @hime5 web.features.legal.ui.legal-document.issues-url */
 const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 
+/** @hime5 web.features.legal.ui.legal-document.section */
 export type Section = Readonly<{ heading: string; paragraphs: readonly string[] }>;
 
 export const LegalDocument = ({

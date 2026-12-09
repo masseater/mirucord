@@ -1,25 +1,31 @@
 import { and, eq, inArray, or } from "drizzle-orm";
 import { Array, Effect, pipe } from "effect";
 
-import { channel, db } from "#/shared/db/index.server";
+import { BACKFILL, BOT_ACCESS, channel, db } from "#/shared/db/index.server";
 import { MESSAGE_TYPES } from "#/shared/guild-ingest/channel-kind";
 import type { ConsentScope } from "#/shared/guild-ingest/consent-scope";
 import { enqueue, enqueueMembers } from "#/shared/guild-ingest/enqueue.server";
 import { loadScope } from "#/shared/guild-ingest/load-scope.server";
 import { purgeOutOfScope } from "#/shared/guild-ingest/purge-channel.server";
 
+/** @hime5 web.shared.guild-ingest.consent-scope-server.readable-messages */
 const READABLE_MESSAGES = and(
-  eq(channel.botAccess, "readable"),
+  eq(channel.botAccess, BOT_ACCESS.readable),
   inArray(channel.type, [...MESSAGE_TYPES]),
 );
 
+/** @hime5 web.shared.guild-ingest.consent-scope-server.ingest-reach */
 const INGEST_REACH = {
-  all: and(READABLE_MESSAGES, or(eq(channel.archive, "open"), eq(channel.backfill, "pending"))),
-  pending: and(READABLE_MESSAGES, eq(channel.backfill, "pending")),
+  all: and(
+    READABLE_MESSAGES,
+    or(eq(channel.archive, "open"), eq(channel.backfill, BACKFILL.pending)),
+  ),
+  pending: and(READABLE_MESSAGES, eq(channel.backfill, BACKFILL.pending)),
 } as const;
 
 type IngestReach = keyof typeof INGEST_REACH;
 
+/** @hime5 web.shared.guild-ingest.consent-scope-server.ingest-refresh */
 type IngestRefresh = Readonly<{ guildId: string; reach: IngestReach }>;
 
 const enqueueReadable = ({ guildId, reach }: IngestRefresh): Effect.Effect<void> =>
@@ -59,4 +65,4 @@ export const refreshConsented = (guildId: string): Effect.Effect<void> =>
   refreshIngest(guildId).pipe(Effect.andThen(enqueueMembers(guildId)));
 
 export const refreshPendingIngest = (guildId: string): Effect.Effect<void> =>
-  refreshIngestOf({ guildId, reach: "pending" });
+  refreshIngestOf({ guildId, reach: BACKFILL.pending });

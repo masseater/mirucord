@@ -8,9 +8,12 @@ import { deleteByIds } from "#/shared/guild-ingest/id-chunks.server";
 import { guildStore, sealedTokens } from "#/shared/guild-message/index.server";
 import type { IndexedMessage, StoredRow } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.features.ingest-messages.api.migrate-messages-server.migrate-batch */
 const MIGRATE_BATCH = 200;
+/** @hime5 web.features.ingest-messages.api.migrate-messages-server.any-row */
 const ANY_ROW = 1;
 
+/** @hime5 web.features.ingest-messages.api.migrate-messages-server.legacy-row */
 type LegacyRow = StoredRow & Readonly<{ guildId: string; wrappedKey: string }>;
 
 const loadBatch: Effect.Effect<readonly LegacyRow[]> = Effect.promise(() =>

@@ -7,6 +7,7 @@ import { ForumPostPanel } from "#/features/dashboard/guild-settings/ui/forum-pos
 import { CategoryHeading, ChannelLabel, Pill } from "#/shared/dashboard";
 import type { GuildSettings, SettingsChannel } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.channel-groups.channel-list-props */
 export type ChannelListProps = Readonly<{
   settings: GuildSettings;
   channels: readonly SettingsChannel[];

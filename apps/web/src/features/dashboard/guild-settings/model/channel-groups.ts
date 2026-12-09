@@ -2,14 +2,17 @@ import { Array, Function, pipe } from "effect";
 
 import type { GuildSettings, SettingsChannel } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.model.channel-groups.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
+/** @hime5 web.features.dashboard.guild-settings.model.channel-groups.channel-group */
 export type ChannelGroup = Readonly<{
   id: string;
   name: string;
   channels: readonly SettingsChannel[];
 }>;
 
+/** @hime5 web.features.dashboard.guild-settings.model.channel-groups.uncategorized */
 const UNCATEGORIZED = { id: "", name: "" } as const;
 
 const groupByCategoryDataFirst = (

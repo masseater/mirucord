@@ -9,6 +9,7 @@ import {
   oauthRefreshToken,
 } from "#/shared/db/index.server";
 
+/** @hime5 web.shared.auth.connected-apps-server.connected-app */
 export type ConnectedApp = Readonly<{
   clientId: string;
   name: string;
@@ -16,6 +17,7 @@ export type ConnectedApp = Readonly<{
   updatedAt: number | null;
 }>;
 
+/** @hime5 web.shared.auth.connected-apps-server.app-grant */
 export type AppGrant = Readonly<{ userId: string; clientId: string }>;
 
 export const listConnectedApps = (userId: string): Effect.Effect<readonly ConnectedApp[]> => {

@@ -9,8 +9,10 @@ import type { EmbedOutcome } from "#/shared/guild-message/api/vector-embed.serve
 import { publishVectors } from "#/shared/guild-message/api/vector-publish.server";
 import { FLUSH_DELAY_MS } from "#/shared/guild-message/lib/search-layout";
 
+/** @hime5 web.shared.guild-message.api.vector-alarm-server.no-delay */
 const NO_DELAY = 0;
 
+/** @hime5 web.shared.guild-message.api.vector-alarm-server.followup */
 type Followup = Readonly<{ embedded: EmbedOutcome; publishedMore: boolean }>;
 
 const delayOf = ({ embedded, publishedMore }: Followup, now: number): Option.Option<number> =>

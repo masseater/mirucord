@@ -14,6 +14,7 @@ import { saveConsent, useReturnToDashboard } from "#/shared/dashboard";
 import type { ConsentInput } from "#/shared/dashboard/dashboard.server";
 import type { ConsentResult, GuildSettings } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.model.use-consent-form.consent-form */
 export type ConsentForm = Readonly<{
   noticeChannelId: string;
   canSubmit: boolean;

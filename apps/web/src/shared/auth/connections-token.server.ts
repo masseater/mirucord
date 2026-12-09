@@ -7,10 +7,15 @@ import { account, db } from "#/shared/db/index.server";
 import { getAuth } from "./auth.server.ts";
 import type { SignedInUser } from "./discord-user.server.ts";
 
+/** @hime5 web.shared.auth.connections-token-server.discord-provider */
 const DISCORD_PROVIDER = "discord";
+/** @hime5 web.shared.auth.connections-token-server.connections-scope */
 const CONNECTIONS_SCOPE = "connections";
+/** @hime5 web.shared.auth.connections-token-server.sign-in-scope */
 const SIGN_IN_SCOPE = "identify";
+/** @hime5 web.shared.auth.connections-token-server.no-token */
 const NO_TOKEN = Option.getOrNull(Option.none<string>());
+/** @hime5 web.shared.auth.connections-token-server.no-expiry */
 const NO_EXPIRY = Option.getOrNull(Option.none<Date>());
 
 export type TokenOwner = Pick<SignedInUser, "userId" | "discordUserId">;

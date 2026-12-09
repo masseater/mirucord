@@ -14,7 +14,9 @@ import {
 } from "#/shared/dashboard";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.purge-channel-button.label */
 const LABEL = "今すぐ削除";
+/** @hime5 web.features.dashboard.guild-settings.ui.purge-channel-button.results */
 const RESULTS = {
   purged: Option.none(),
   notPaused: success("取り込みを再開したので削除しませんでした"),

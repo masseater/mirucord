@@ -2,15 +2,18 @@ import { Array, Option, Schema } from "effect";
 
 import type { Dashboard } from "#/shared/dashboard/dashboard.server";
 
+/** @hime5 web.features.dashboard.overview.model.sign-in-landing.dashboard-search-schema */
 const DashboardSearchSchema = Schema.Struct({ from: Schema.optional(Schema.Literal("signIn")) });
 
 export type DashboardSearch = typeof DashboardSearchSchema.Type;
 
+/** @hime5 web.features.dashboard.overview.model.sign-in-landing.landing */
 export type Landing =
   | Readonly<{ status: "stay" }>
   | Readonly<{ status: "tidy" }>
   | Readonly<{ status: "consent"; guildId: string }>;
 
+/** @hime5 web.features.dashboard.overview.model.sign-in-landing.validate-dashboard-search */
 export const validateDashboardSearch = Schema.toStandardSchemaV1(DashboardSearchSchema);
 
 const STAY: Landing = { status: "stay" };

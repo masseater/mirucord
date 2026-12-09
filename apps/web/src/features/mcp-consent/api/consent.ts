@@ -4,8 +4,10 @@ import { Effect, Option, Schema } from "effect";
 
 import { authClient } from "#/shared/auth";
 
+/** @hime5 web.features.mcp-consent.api.consent.consent-search-schema */
 const ConsentSearchSchema = Schema.Struct({ client_id: Schema.optional(Schema.String) });
 
+/** @hime5 web.features.mcp-consent.api.consent.validate-consent-search */
 export const validateConsentSearch = Schema.toStandardSchemaV1(ConsentSearchSchema);
 
 const fetchClientName = (clientId: string): Promise<string> =>

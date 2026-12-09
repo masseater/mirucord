@@ -10,14 +10,17 @@ import { openEntries, sealFiles } from "#/shared/guild-message/api/vector-files.
 import { vectorLedger } from "#/shared/guild-message/api/vector-ledger.server";
 import { groupEntries } from "#/shared/guild-message/lib/clusters";
 
+/** @hime5 web.shared.guild-message.api.vector-publish-server.one-segment */
 const ONE_SEGMENT = 1;
 
+/** @hime5 web.shared.guild-message.api.vector-publish-server.vector-publisher */
 export type VectorPublisher = Readonly<{
   db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
   keys: Keys;
 }>;
 
+/** @hime5 web.shared.guild-message.api.vector-publish-server.outcome */
 type Outcome = Readonly<{ status: "idle" | "more" }>;
 
 const rebuildSegment = Effect.fn("vectors.rebuildSegment")(function* rebuildSegment(

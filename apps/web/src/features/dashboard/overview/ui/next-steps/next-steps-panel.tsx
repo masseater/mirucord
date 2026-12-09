@@ -4,6 +4,7 @@ import type { ConsentStep, RegisterStep } from "#/features/dashboard/overview/mo
 import { NextStepList } from "#/features/dashboard/overview/ui/next-steps/next-step-list";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.dashboard.overview.ui.next-steps.next-steps-panel.title */
 const TITLE = "次にやること";
 
 export const NextStepsPanel = ({

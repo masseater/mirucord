@@ -4,9 +4,13 @@ import { openMessage } from "#/shared/crypto/index.server";
 import type { MessageAddress, MessageBody } from "#/shared/crypto/index.server";
 import { hmac, wordOf } from "#/shared/guild-message/lib/hmac.server";
 
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.shortest-gram */
 const SHORTEST_GRAM = 1;
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.longest-gram */
 const LONGEST_GRAM = 3;
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.none */
 const NONE = 0;
 const charsOf = (text: string): readonly string[] => Array.fromIterable(String.toLowerCase(text));
 
@@ -20,6 +24,7 @@ const tokensOf = (key: CryptoKey, grams: readonly string[]): Effect.Effect<reado
     concurrency: "unbounded",
   });
 
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.gram-sizes */
 const GRAM_SIZES = Array.range(SHORTEST_GRAM, LONGEST_GRAM);
 
 export const indexTokens = ({
@@ -101,6 +106,7 @@ export const containsQuery = ({
   );
 };
 
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.sealed-text */
 export type SealedText = Readonly<{
   sealed: string;
   keys: Readonly<{ key: CryptoKey; searchKey: CryptoKey }>;

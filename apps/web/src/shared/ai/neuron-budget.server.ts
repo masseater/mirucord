@@ -1,12 +1,16 @@
 import { DurableObject } from "cloudflare:workers";
 import { Match, Option, Schema } from "effect";
 
+/** @hime5 web.shared.ai.neuron-budget-server.spent-key */
 const SPENT_KEY = "spent";
+/** @hime5 web.shared.ai.neuron-budget-server.nothing-spent */
 const NOTHING_SPENT = 0;
 
+/** @hime5 web.shared.ai.neuron-budget-server.spent */
 const Spent = Schema.Struct({ day: Schema.String, neurons: Schema.Finite });
 const decodeSpent = Schema.decodeUnknownOption(Spent);
 
+/** @hime5 web.shared.ai.neuron-budget-server.spending */
 export type Spending =
   | Readonly<{ status: "capped"; day: string; neurons: number; limit: number }>
   | Readonly<{ status: "settled"; day: string; neurons: number }>;

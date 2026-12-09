@@ -1,5 +1,5 @@
 export type { ConsentDetail } from "#/shared/scope/model/consent-detail";
-export { CONSENTS } from "#/shared/scope/model/ingest-status";
+export { CONSENT, CONSENTS, INGEST_STATUS } from "#/shared/scope/model/ingest-status";
 export {
   ConsentOutput,
   IngestOutput,

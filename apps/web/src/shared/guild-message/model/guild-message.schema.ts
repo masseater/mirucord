@@ -14,8 +14,10 @@ const bytesColumn = customType<{ data: Uint8Array; driverData: ArrayBuffer }>({
   fromDriver: (blob) => new Uint8Array(blob),
 });
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.unpublished */
 const UNPUBLISHED = 0;
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.guild-message */
 export const guildMessage = sqliteTable(
   "message",
   {
@@ -45,14 +47,17 @@ export const guildMessage = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.bound-limit */
 export const BOUND_LIMIT = 90;
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.tracked-columns */
 export const TRACKED_COLUMNS = {
   id: guildMessage.id,
   createdAt: guildMessage.createdAt,
   version: guildMessage.version,
 };
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.sealed-columns */
 export const SEALED_COLUMNS = {
   id: guildMessage.id,
   channelId: guildMessage.channelId,
@@ -61,12 +66,14 @@ export const SEALED_COLUMNS = {
   editedAt: guildMessage.editedAt,
 };
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.vector-centroid */
 export const vectorCentroid = sqliteTable("vector_centroid", {
   segment: text().primaryKey(),
   through: integer().notNull(),
   sealed: bytesColumn().notNull(),
 });
 
+/** @hime5 web.shared.guild-message.model.guild-message-schema.vector-centroid-file */
 export const vectorCentroidFile = sqliteTable("vector_centroid_file", {
   id: integer().primaryKey(),
   stamp: integer().notNull(),

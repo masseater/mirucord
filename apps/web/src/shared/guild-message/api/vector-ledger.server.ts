@@ -9,11 +9,15 @@ import type { Segment } from "#/shared/guild-message/api/search-ledger.server";
 import { BOUND_LIMIT, guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 import { searchSegment } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.no-vector */
 const NO_VECTOR = 0;
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.one-row */
 const ONE_ROW = 1;
 
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.stored-vector */
 export type StoredVector = Readonly<{ id: string; channelId: string; vector: Uint8Array | null }>;
 
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.coverage */
 export type Coverage = Readonly<{ stored: number; embedded: number }>;
 
 const hasRow = (db: DrizzleSqliteDODatabase, condition: SQL): boolean =>
@@ -103,6 +107,7 @@ const coverageOf = (db: DrizzleSqliteDODatabase): Coverage => {
   }));
 };
 
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.vector-ledger */
 export type VectorLedger = Readonly<{
   coverage: () => Coverage;
   latestVectorAt: () => number;

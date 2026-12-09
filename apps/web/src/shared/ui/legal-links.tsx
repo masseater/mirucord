@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 
 import { PRIVACY_PATH, SITE_HOST, TERMS_PATH } from "#/shared/config";
 
+/** @hime5 web.shared.ui.legal-links.privacy */
 const PRIVACY = "プライバシーポリシー";
+/** @hime5 web.shared.ui.legal-links.terms */
 const TERMS = "利用規約";
 
 export const LegalLinks = (): ReactNode => (

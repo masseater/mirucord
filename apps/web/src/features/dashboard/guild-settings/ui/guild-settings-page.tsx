@@ -10,7 +10,9 @@ import { SignInPanel } from "#/shared/sign-in";
 import { AppFrame } from "#/shared/ui/app-frame";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.guild-settings-page.back */
 const BACK = "サーバー一覧";
+/** @hime5 web.features.dashboard.guild-settings.ui.guild-settings-page.not-managed */
 const NOT_MANAGED = "このサーバーの設定は開けないよ";
 
 export const GuildSettingsPage = (): ReactNode => {

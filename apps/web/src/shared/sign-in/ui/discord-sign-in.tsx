@@ -6,7 +6,9 @@ import { authClient } from "#/shared/auth";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.shared.sign-in.ui.discord-sign-in.sign-in */
 const SIGN_IN = "Discord でログイン";
+/** @hime5 web.shared.sign-in.ui.discord-sign-in.failed */
 const FAILED = "ログインできませんでした";
 
 export const DiscordSignIn = ({

@@ -66,6 +66,7 @@ const removeDepartedGuilds = (
     { concurrency: 1, discard: true },
   );
 
+/** @hime5 web.shared.guild-ingest.guild-membership-server.membership */
 export type Membership = Readonly<{
   botUserId: string;
   admitted: readonly string[];

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { InlineText } from "#/features/guide/ui/inline-text";
 
+/** @hime5 web.features.guide.ui.guide-table.row */
 export type Row = readonly string[];
 
 const headCell = (cell: string): ReactNode => (
@@ -17,9 +18,12 @@ const bodyCell = (column: string | undefined, cell: string): ReactNode => (
   </td>
 );
 
+/** @hime5 web.features.guide.ui.guide-table.head-line */
 const HEAD_LINE = "border-dc-line text-dc-bright border-b";
+/** @hime5 web.features.guide.ui.guide-table.body-line */
 const BODY_LINE = "border-dc-line text-dc-muted border-b align-top";
 
+/** @hime5 web.features.guide.ui.guide-table.line */
 type Line = Readonly<{
   className: string;
   cell: (text: string, column: number) => ReactNode;

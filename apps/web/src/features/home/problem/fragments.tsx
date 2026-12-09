@@ -7,8 +7,10 @@ import type { Member, Place } from "#/shared/chat-scene";
 import type { ChannelKind } from "#/shared/discord";
 import { ChannelIcon } from "#/shared/ui/channel-icon";
 
+/** @hime5 web.features.home.problem.fragments.thread */
 const THREAD = "·";
 
+/** @hime5 web.features.home.problem.fragments.rows */
 const ROWS = [
   { id: "a", width: "w-3/4" },
   { id: "b", width: "w-1/2" },

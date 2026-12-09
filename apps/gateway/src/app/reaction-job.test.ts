@@ -5,9 +5,13 @@ import { expect, it } from "vite-plus/test";
 
 import { mergeJobs, toGatewayJobs } from "./gateway-job.ts";
 
+/** @hime5 gateway.test.app.reaction-job.reacted-at */
 const REACTED_AT = 1000;
+/** @hime5 gateway.test.app.reaction-job.voted-at */
 const VOTED_AT = 2000;
+/** @hime5 gateway.test.app.reaction-job.answer */
 const ANSWER = 2;
+/** @hime5 gateway.test.app.reaction-job.no-emoji-id */
 const NO_EMOJI_ID = Option.getOrNull(Option.none<string>());
 
 const jobsOf = (
@@ -26,6 +30,7 @@ const jobsOf = (
     now,
   });
 
+/** @hime5 gateway.test.app.reaction-job.target */
 const TARGET = { guild_id: "700", channel_id: "710", message_id: "711" };
 
 it("carries who reacted with which emoji to whose message", () => {

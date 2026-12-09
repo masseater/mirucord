@@ -8,15 +8,21 @@ import type { TrackedRow } from "#/shared/guild-message/api/store-types";
 import { guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 import { searchInvalid, searchSegment } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-ledger-server.earliest */
 export const EARLIEST = 0;
+/** @hime5 web.shared.guild-message.api.search-ledger-server.none */
 const NONE = 0;
+/** @hime5 web.shared.guild-message.api.search-ledger-server.no-version */
 const NO_VERSION = 0;
+/** @hime5 web.shared.guild-message.api.search-ledger-server.next-version */
 const NEXT_VERSION = 1;
 
 export type Segment = typeof searchSegment.$inferSelect;
 
+/** @hime5 web.shared.guild-message.api.search-ledger-server.position */
 export type Position = Readonly<{ segment: string; ordinal: number }>;
 
+/** @hime5 web.shared.guild-message.api.search-ledger-server.range */
 export type Range = Readonly<{ from: number; to: Option.Option<number> }>;
 
 const covers = ({ from, to }: Range, createdAt: number): boolean =>
@@ -79,6 +85,7 @@ export const pendingCondition = (sealed: readonly Segment[]): SQL => {
   return and(indexed, or(...stale)) ?? indexed;
 };
 
+/** @hime5 web.shared.guild-message.api.search-ledger-server.counting */
 export type Counting = Readonly<{ condition: SQL; limit: number }>;
 
 const countWhere = (db: DrizzleSqliteDODatabase, { condition, limit }: Counting): number => {
@@ -194,6 +201,7 @@ const invalidSince = (
   return Option.map(Option.fromUndefinedOr(oldest), ({ since }) => since);
 };
 
+/** @hime5 web.shared.guild-message.api.search-ledger-server.search-ledger */
 export type SearchLedger = Readonly<{
   segments: () => readonly Segment[];
   count: (counting: Counting) => number;

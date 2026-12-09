@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { CipherRow } from "#/features/home/features/cipher-row";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.features.cipher-list.rows */
 const ROWS = [
   { before: "カレー焦がさない", after: "q7Vb2…Xe9=" },
   { before: `${MASCOT_NAME}を外す`, after: "ぜんぶ削除" },

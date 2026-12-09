@@ -1,8 +1,10 @@
 import { Array, Effect, Function } from "effect";
 import type { Option } from "effect";
 
+/** @hime5 web.shared.discord.member-checks-server.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
+/** @hime5 web.shared.discord.member-checks-server.member-concurrency */
 const MEMBER_CONCURRENCY = 4;
 
 export const keepWhereMember: {

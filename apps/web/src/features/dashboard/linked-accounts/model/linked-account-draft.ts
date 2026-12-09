@@ -5,6 +5,7 @@ import type {
   LinkedChoice,
 } from "#/features/dashboard/linked-accounts/api/linked-account-store.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.model.linked-account-draft.linked-draft */
 export type LinkedDraft =
   | Readonly<{ status: "untouched" }>
   | Readonly<{ status: "edited"; selected: readonly string[] }>;

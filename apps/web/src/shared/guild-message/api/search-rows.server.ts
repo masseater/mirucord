@@ -66,6 +66,7 @@ const changedSince = (
   );
 };
 
+/** @hime5 web.shared.guild-message.api.search-rows-server.search-rows */
 export type SearchRows = Readonly<{
   entries: (ids: readonly string[]) => readonly SealedEntry[];
   changedSince: (ids: readonly string[], built: number) => readonly number[];

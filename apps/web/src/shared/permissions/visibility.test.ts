@@ -5,16 +5,26 @@ import { expect, it } from "vite-plus/test";
 import { postableChannelIds, visibleChannelIds } from "./visibility.ts";
 import type { GuildChannel, GuildSnapshot, Member } from "./visibility.ts";
 
+/** @hime5 web.test.shared.permissions.visibility.guild */
 const GUILD = "100";
+/** @hime5 web.test.shared.permissions.visibility.owner */
 const OWNER = "200";
+/** @hime5 web.test.shared.permissions.visibility.user */
 const USER = "300";
+/** @hime5 web.test.shared.permissions.visibility.member-role */
 const MEMBER_ROLE = "400";
+/** @hime5 web.test.shared.permissions.visibility.admin-role */
 const ADMIN_ROLE = "500";
+/** @hime5 web.test.shared.permissions.visibility.nothing */
 const NOTHING = "0";
 
+/** @hime5 web.test.shared.permissions.visibility.read */
 const READ = (PermissionFlagsBits.ViewChannel + PermissionFlagsBits.ReadMessageHistory).toString();
+/** @hime5 web.test.shared.permissions.visibility.view */
 const VIEW = PermissionFlagsBits.ViewChannel.toString();
+/** @hime5 web.test.shared.permissions.visibility.administrator */
 const ADMINISTRATOR = PermissionFlagsBits.Administrator.toString();
+/** @hime5 web.test.shared.permissions.visibility.send */
 const SEND = PermissionFlagsBits.SendMessages.toString();
 
 const textChannel = (

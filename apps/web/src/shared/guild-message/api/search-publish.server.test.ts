@@ -20,27 +20,49 @@ import {
   totalOf,
 } from "./search-publish.test.support.ts";
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.other-channel */
 const OTHER_CHANNEL = "601";
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.other-word */
 const OTHER_WORD = 8;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.big-timeout */
 const BIG_TIMEOUT = 120_000;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.second */
 const SECOND = 2;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.third */
 const THIRD = 3;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.oldest */
 const OLDEST = 0;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.sealed-rows */
 const SEALED_ROWS = 12_500;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.recent-edge */
 const RECENT_EDGE = 12_001;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.edge-offset */
 const EDGE_OFFSET = 498;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.edge-page */
 const EDGE_PAGE = 4;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.edited */
 const EDITED = 10;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.removed */
 const REMOVED = 20;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.grown-rows */
 const GROWN_ROWS = 32_000;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.split-rows */
 const SPLIT_ROWS = 43_000;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.lost-rows */
 const LOST_ROWS = 2;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.grown-publishes */
 const GROWN_PUBLISHES = 3;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.split-publishes */
 const SPLIT_PUBLISHES = 2;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.nothing */
 const NOTHING = 0;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.archived-edit */
 const ARCHIVED_EDIT = 100;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.many-pieces-rows */
 const MANY_PIECES_ROWS = 50_000;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.many-publishes */
 const MANY_PUBLISHES = 7;
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.archived-removal */
 const ARCHIVED_REMOVAL = 200;
 
 const write = (guildId: string, messages: readonly IndexedMessage[]): Effect.Effect<void> =>
@@ -50,6 +72,7 @@ const write = (guildId: string, messages: readonly IndexedMessage[]): Effect.Eff
     { concurrency: 1, discard: true },
   );
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.seed-range */
 type SeedRange = Readonly<{ guildId: string; from: number; upTo: number }>;
 
 const seedRange = ({ guildId, from, upTo }: SeedRange): Effect.Effect<void> =>
@@ -136,6 +159,7 @@ it.effect("drops edited and removed messages at once and finds new text once pub
   }),
 );
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.seal-history */
 const sealHistory = Effect.gen(function* sealed() {
   yield* seedRange({ guildId: "930", from: OLDEST, upTo: SEALED_ROWS });
   yield* publish("930");
@@ -160,6 +184,7 @@ const sealHistory = Effect.gen(function* sealed() {
   });
 });
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.edit-sealed */
 const editSealed = Effect.gen(function* edited() {
   yield* write("930", [messageAt({ index: EDITED, tokens: [OTHER_WORD] })]);
   yield* remove("930", REMOVED);
@@ -178,6 +203,7 @@ const editSealed = Effect.gen(function* edited() {
   });
 });
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.grow-history */
 const growHistory = Effect.gen(function* grown() {
   yield* seedRange({ guildId: "930", from: SEALED_ROWS, upTo: GROWN_ROWS });
   yield* publish("930", GROWN_PUBLISHES);
@@ -187,6 +213,7 @@ const growHistory = Effect.gen(function* grown() {
   expect(page).toStrictEqual({ total, ids: [idOf(SECOND), idOf(FIRST), idOf(OLDEST)] });
 });
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.split-history */
 const splitHistory = Effect.gen(function* split() {
   yield* seedRange({ guildId: "930", from: GROWN_ROWS, upTo: SPLIT_ROWS });
   yield* publish("930", SPLIT_PUBLISHES);
@@ -198,6 +225,7 @@ const splitHistory = Effect.gen(function* split() {
   });
 });
 
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.archive-history */
 const archiveHistory = Effect.gen(function* archived() {
   const head = yield* readHead("930");
 

@@ -1,8 +1,10 @@
 import { DateTime, Result } from "effect";
 import { Webhook } from "standardwebhooks";
 
+/** @hime5 util-gateway-contract.gateway-signature.millis-per-second */
 const MILLIS_PER_SECOND = 1000;
 
+/** @hime5 util-gateway-contract.gateway-signature.signed-event */
 export type SignedEvent = Readonly<{
   botToken: string;
   id: string;
@@ -10,6 +12,7 @@ export type SignedEvent = Readonly<{
   body: string;
 }>;
 
+/** @hime5 util-gateway-contract.gateway-signature.gateway-headers */
 export type GatewayHeaders = Readonly<{
   "webhook-id": string;
   "webhook-timestamp": string;

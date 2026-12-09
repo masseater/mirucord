@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { SAMPLE_PROMPT } from "#/shared/config";
 
+/** @hime5 web.features.home.steps.prompt-box.enter */
 const ENTER = "↵";
 
 export const PromptBox = (): ReactNode => (

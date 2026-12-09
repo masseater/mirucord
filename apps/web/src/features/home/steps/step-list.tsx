@@ -8,6 +8,7 @@ import { DASHBOARD_PATH, ONBOARDING_STEPS } from "#/shared/config";
 import { CopyBlock } from "#/shared/ui/copy-block";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.home.steps.step-list.consent */
 const CONSENT = "同意する";
 
 const ITEMS: readonly EmbedItem[] = [

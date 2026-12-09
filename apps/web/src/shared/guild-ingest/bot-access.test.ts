@@ -4,11 +4,15 @@ import { expect, it } from "vite-plus/test";
 import { isPastRetention, observeAccess } from "./bot-access.ts";
 import type { BotAccess } from "./bot-access.ts";
 
+/** @hime5 web.test.shared.guild-ingest.bot-access.hidden-at */
 const HIDDEN_AT = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+/** @hime5 web.test.shared.guild-ingest.bot-access.later */
 const LATER = DateTime.makeUnsafe("2026-10-05T00:00:00Z");
 const HIDDEN: BotAccess = { status: "hidden", since: HIDDEN_AT };
 const READABLE: BotAccess = { status: "readable" };
+/** @hime5 web.test.shared.guild-ingest.bot-access.retention-days */
 const RETENTION_DAYS = 30;
+/** @hime5 web.test.shared.guild-ingest.bot-access.one-day-short */
 const ONE_DAY_SHORT = 29;
 
 it("starts the clock when the bot loses sight of a channel", () => {

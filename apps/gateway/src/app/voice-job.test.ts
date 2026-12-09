@@ -5,9 +5,13 @@ import { expect, it } from "vite-plus/test";
 
 import { mergeJobs, toGatewayJobs } from "./gateway-job.ts";
 
+/** @hime5 gateway.test.app.voice-job.joined-at */
 const JOINED_AT = 1000;
+/** @hime5 gateway.test.app.voice-job.moved-at */
 const MOVED_AT = 2000;
+/** @hime5 gateway.test.app.voice-job.snapshot-at */
 const SNAPSHOT_AT = 1500;
+/** @hime5 gateway.test.app.voice-job.left */
 const LEFT = Option.getOrNull(Option.none<string>());
 
 const jobsOf = (

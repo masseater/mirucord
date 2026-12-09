@@ -2,8 +2,10 @@ import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
 import type { Discord } from "dfx";
 import { Option, Schema } from "effect";
 
+/** @hime5 gateway.app.guild-job.guild-event */
 const GuildEvent = Schema.Struct({ id: Schema.String });
 
+/** @hime5 gateway.app.guild-job.guild-change-event */
 const GuildChangeEvent = Schema.Struct({ guild_id: Schema.optionalKey(Schema.String) });
 
 const decodeGuild = Schema.decodeOption(GuildEvent);

@@ -10,9 +10,12 @@ import type { DiscordMessage } from "#/shared/discord/index.server";
 import { deleteMessages, storedInChannel } from "#/shared/guild-ingest/message-rows.server";
 import type { ChannelRef } from "#/shared/guild-ingest/message-rows.server";
 
+/** @hime5 web.features.ingest-messages.api.gateway-jobs-server.snowflake-step */
 const SNOWFLAKE_STEP = 1n;
+/** @hime5 web.features.ingest-messages.api.gateway-jobs-server.listed-lookup-min */
 const LISTED_LOOKUP_MIN = 2;
 
+/** @hime5 web.features.ingest-messages.api.gateway-jobs-server.lookup */
 type Lookup = Readonly<{ id: string; found: Option.Option<DiscordMessage> }>;
 
 const forgetIn = (ref: ChannelRef, ids: readonly string[]): Effect.Effect<void> =>

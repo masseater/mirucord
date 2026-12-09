@@ -16,6 +16,7 @@ class GuildDataRemainsError extends taggedError<
   remaining: Schema.Finite,
 }) {}
 
+/** @hime5 web.shared.guild-ingest.withdraw-guild-server.nothing-stored */
 const NOTHING_STORED = 0;
 
 const storedCount = (guildId: string): Effect.Effect<number> =>

@@ -9,12 +9,16 @@ import { SEQUENTIAL } from "#/shared/guild-message/lib/search-layout";
 import { sealedTokens } from "#/shared/guild-message/lib/search-tokens.server";
 import { guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.reindex-server.reindex-batch */
 const REINDEX_BATCH = 500;
 
+/** @hime5 web.shared.guild-message.api.reindex-server.reindexing */
 export type Reindexing = Readonly<{ store: DrizzleSqliteDODatabase; guildId: string }>;
 
+/** @hime5 web.shared.guild-message.api.reindex-server.missing-row */
 type MissingRow = Readonly<{ id: string; channelId: string; sealed: string }>;
 
+/** @hime5 web.shared.guild-message.api.reindex-server.reindexed */
 type Reindexed = Readonly<{ id: string; tokens: readonly number[] }>;
 
 const missingRows = (store: DrizzleSqliteDODatabase): readonly MissingRow[] =>

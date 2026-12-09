@@ -13,12 +13,18 @@ import type { StoredFile } from "#/shared/guild-message/api/search-files.server"
 import { encodeShard, rangeAt, tokensIn } from "#/shared/guild-message/lib/search-shard";
 import type { PostingView, TokenPostings } from "#/shared/guild-message/lib/search-shard";
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.archive-batch */
 const ARCHIVE_BATCH = 64;
+/** @hime5 web.shared.guild-message.api.search-archive-server.read-concurrency */
 const READ_CONCURRENCY = 4;
+/** @hime5 web.shared.guild-message.api.search-archive-server.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.api.search-archive-server.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.api.search-archive-server.dropped */
 const DROPPED = -1;
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.merging */
 export type Merging = Readonly<{
   db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
@@ -27,12 +33,16 @@ export type Merging = Readonly<{
   mayStart: boolean;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.remap */
 type Remap = (ordinal: number) => number;
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.source */
 type Source = Readonly<{ key: string; remap: Remap }>;
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.archive-status */
 export type ArchiveStatus = "idle" | "more" | "finished";
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.shard-job */
 type ShardJob = Readonly<{
   merging: Merging;
   target: Archive;
@@ -40,11 +50,13 @@ type ShardJob = Readonly<{
   shard: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.feeding */
 type Feeding = Readonly<{ from: number; shard: number; shards: number }>;
 
 const shardsFeeding = ({ from, shard, shards }: Feeding): readonly number[] =>
   Array.makeBy(Math.max(from / shards, NEXT), (index) => (shard % from) + index * shards);
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.feeders */
 type Feeders = Feeding & Readonly<{ keyOf: (feeding: number) => string; remap: Remap }>;
 
 const feedingSources = ({ from, shard, shards, keyOf, remap }: Feeders): readonly Source[] =>
@@ -123,6 +135,7 @@ const sourcesFor = (job: ShardJob): readonly Source[] => {
   return [...oldArchiveSources(job), ...fromPieces];
 };
 
+/** @hime5 web.shared.guild-message.api.search-archive-server.pair */
 type Pair = Readonly<{ ordinal: number; channel: number }>;
 
 const byOrdinal = Order.mapInput(Number.Order, ({ ordinal }: Pair) => ordinal);

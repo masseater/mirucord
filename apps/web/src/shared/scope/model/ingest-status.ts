@@ -2,24 +2,47 @@ import { Array, Option, pipe } from "effect";
 
 import type { Backfill } from "#/shared/db";
 
-export const CONSENTS = ["consented", "notConsented"] as const;
+/** @hime5 web.shared.scope.model.ingest-status.consent */
+export const CONSENT = {
+  consented: "consented",
+  notConsented: "notConsented",
+} as const;
+
+export const CONSENTS = [CONSENT.consented, CONSENT.notConsented] as const;
 
 export type Consent = (typeof CONSENTS)[number];
 
-export const INGEST_STATUSES = ["notConsented", "waiting", "backfilling", "done", "empty"] as const;
+/** @hime5 web.shared.scope.model.ingest-status.ingest-status */
+export const INGEST_STATUS = {
+  notConsented: "notConsented",
+  waiting: "waiting",
+  backfilling: "backfilling",
+  done: "done",
+  empty: "empty",
+} as const;
+
+export const INGEST_STATUSES = [
+  INGEST_STATUS.notConsented,
+  INGEST_STATUS.waiting,
+  INGEST_STATUS.backfilling,
+  INGEST_STATUS.done,
+  INGEST_STATUS.empty,
+] as const;
 
 export type IngestStatus = (typeof INGEST_STATUSES)[number];
 
+/** @hime5 web.shared.scope.model.ingest-status.channel-progress */
 export type ChannelProgress = Readonly<{
   newest: Option.Option<string>;
   backfill: Backfill;
 }>;
 
-export const READY: ReadonlySet<IngestStatus> = new Set(["done", "empty"]);
+export const READY: ReadonlySet<IngestStatus> = new Set([INGEST_STATUS.done, INGEST_STATUS.empty]);
 
+/** @hime5 web.shared.scope.model.ingest-status.progress-status */
 const PROGRESS_STATUS = {
-  pending: { stored: "backfilling", none: "waiting" },
-  done: { stored: "done", none: "empty" },
+  pending: { stored: INGEST_STATUS.backfilling, none: INGEST_STATUS.waiting },
+  done: { stored: INGEST_STATUS.done, none: INGEST_STATUS.empty },
 } as const;
 
 const progressStatus = ({ newest, backfill }: ChannelProgress): IngestStatus =>
@@ -28,23 +51,27 @@ const progressStatus = ({ newest, backfill }: ChannelProgress): IngestStatus =>
     onSome: () => PROGRESS_STATUS[backfill].stored,
   });
 
+/** @hime5 web.shared.scope.model.ingest-status.forum-rule */
 type ForumRule = Readonly<{
   status: IngestStatus;
   matches: (statuses: readonly IngestStatus[]) => boolean;
 }>;
 
 const FORUM_RULES: readonly ForumRule[] = [
-  { status: "waiting", matches: (statuses) => !Array.isReadonlyArrayNonEmpty(statuses) },
   {
-    status: "empty",
+    status: INGEST_STATUS.waiting,
+    matches: (statuses) => !Array.isReadonlyArrayNonEmpty(statuses),
+  },
+  {
+    status: INGEST_STATUS.empty,
     matches: (statuses) =>
       pipe(
         statuses,
-        Array.every((status) => status === "empty"),
+        Array.every((status) => status === INGEST_STATUS.empty),
       ),
   },
   {
-    status: "done",
+    status: INGEST_STATUS.done,
     matches: (statuses) =>
       pipe(
         statuses,
@@ -52,11 +79,11 @@ const FORUM_RULES: readonly ForumRule[] = [
       ),
   },
   {
-    status: "waiting",
+    status: INGEST_STATUS.waiting,
     matches: (statuses) =>
       pipe(
         statuses,
-        Array.every((status) => status === "waiting"),
+        Array.every((status) => status === INGEST_STATUS.waiting),
       ),
   },
 ];
@@ -68,17 +95,18 @@ const postsStatus = (posts: readonly ChannelProgress[]): IngestStatus => {
   );
   return Array.findFirst(FORUM_RULES, ({ matches }) => matches(statuses)).pipe(
     Option.map(({ status }) => status),
-    Option.getOrElse((): IngestStatus => "backfilling"),
+    Option.getOrElse((): IngestStatus => INGEST_STATUS.backfilling),
   );
 };
 
+/** @hime5 web.shared.scope.model.ingest-status.status-request */
 export type StatusRequest =
   | Readonly<{ consent: Consent; kind: "channel"; progress: ChannelProgress }>
   | Readonly<{ consent: Consent; kind: "forum"; posts: readonly ChannelProgress[] }>;
 
 export const ingestStatus = (request: StatusRequest): IngestStatus => {
-  if (request.consent === "notConsented") {
-    return "notConsented";
+  if (request.consent === CONSENT.notConsented) {
+    return INGEST_STATUS.notConsented;
   }
   if (request.kind === "forum") {
     return postsStatus(request.posts);

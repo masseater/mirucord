@@ -6,6 +6,7 @@ import { RefreshButton } from "#/shared/dashboard/ui/refresh-button";
 import { SignInAgain } from "#/shared/dashboard/ui/sign-in-again";
 import { IconLine } from "#/shared/ui/icon-line";
 
+/** @hime5 web.shared.dashboard.ui.feedback-line.icon */
 const ICON = { error: "alert", busy: "busy", done: "done" } as const;
 
 export const FeedbackLine = ({

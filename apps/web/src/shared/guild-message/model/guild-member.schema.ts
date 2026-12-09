@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+/** @hime5 web.shared.guild-message.model.guild-member-schema.guild-member */
 export const guildMember = sqliteTable(
   "member",
   {

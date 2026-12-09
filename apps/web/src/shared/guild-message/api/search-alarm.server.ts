@@ -8,22 +8,29 @@ import type { Flush } from "#/shared/guild-message/api/search-recent.server";
 import type { TrackedRow } from "#/shared/guild-message/api/store-types";
 import { FLUSH_DELAY_MS } from "#/shared/guild-message/lib/search-layout";
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.no-delay */
 const NO_DELAY = 0;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.alarms */
 export type Alarms = Readonly<{
   current: () => Promise<number | null>;
   set: (at: number) => Promise<void>;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.alarmed */
 export type Alarmed = Readonly<{ db: DrizzleSqliteDODatabase; alarms: Alarms }>;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.scheduled */
 export type Scheduled = Alarmed & Readonly<{ delay: number }>;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.forgotten */
 export type Forgotten = Alarmed &
   Readonly<{ rows: readonly TrackedRow[]; publishHead: Effect.Effect<void> }>;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.published */
 export type Published = Alarmed & Readonly<{ bucket: Readonly<R2Bucket>; guildId: string }>;
 
+/** @hime5 web.shared.guild-message.api.search-alarm-server.flushing */
 export type Flushing = Published & Readonly<{ flush: Flush }>;
 
 export const scheduleSearch = ({ alarms, delay }: Scheduled): Effect.Effect<void> =>

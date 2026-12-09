@@ -14,9 +14,12 @@ import type { TrackedRow } from "#/shared/guild-message/api/store-types";
 import { publishGuildVectors } from "#/shared/guild-message/api/vector-alarm.server";
 import { FLUSH_DELAY_MS } from "#/shared/guild-message/lib/search-layout";
 
+/** @hime5 web.shared.guild-message.api.search-hooks-server.one-publish */
 const ONE_PUBLISH = 1;
+/** @hime5 web.shared.guild-message.api.search-hooks-server.no-delay */
 const NO_DELAY = 0;
 
+/** @hime5 web.shared.guild-message.api.search-hooks-server.hook-target */
 export type HookTarget = Readonly<{
   db: DrizzleSqliteDODatabase;
   alarms: Alarms;
@@ -24,6 +27,7 @@ export type HookTarget = Readonly<{
   guildId: Option.Option<string>;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-hooks-server.search-hooks */
 export type SearchHooks = Readonly<{
   forget: (rows: readonly TrackedRow[]) => Effect.Effect<void>;
   flushLater: () => Effect.Effect<void>;

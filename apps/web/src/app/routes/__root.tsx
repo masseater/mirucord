@@ -6,7 +6,13 @@ import { SERVICE_NAME } from "#/shared/config";
 
 import appCss from "#/app/styles.css?url";
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+/** @hime5 web.app.routes.root.router-context */
+export interface RouterContext {
+  readonly queryClient: QueryClient;
+}
+
+/** @hime5 web.app.routes.root.route */
+export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     meta: [
       { name: "viewport", content: "width=device-width, initial-scale=1" },

@@ -8,6 +8,7 @@ import { SITE_ORIGIN } from "#/shared/config";
 
 import { api } from "./api.server.ts";
 
+/** @hime5 web.test.app.server.api-server.bad-request */
 const BAD_REQUEST = 400;
 
 it.live("passes the raw gateway body to the gateway handler", () =>

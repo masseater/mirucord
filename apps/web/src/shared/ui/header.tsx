@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.ui.header.layout */
 const LAYOUT = {
   page: {
     frame: "bg-dc-rail",
@@ -11,6 +12,7 @@ const LAYOUT = {
   },
 } as const;
 
+/** @hime5 web.shared.ui.header.header-props */
 export type HeaderProps = Readonly<{
   layout: keyof typeof LAYOUT;
   children: ReactNode;

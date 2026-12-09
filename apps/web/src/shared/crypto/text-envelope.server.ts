@@ -1,11 +1,15 @@
 import { Effect, Function } from "effect";
 import { CompactEncrypt, compactDecrypt } from "jose";
 
+/** @hime5 web.shared.crypto.text-envelope-server.data-first-arity */
 const DATA_FIRST_ARITY = 3;
 
+/** @hime5 web.shared.crypto.text-envelope-server.message-algorithms */
 const MESSAGE_ALGORITHMS = { alg: "dir", enc: "A256GCM" } as const;
 
+/** @hime5 web.shared.crypto.text-envelope-server.text-encoder */
 const textEncoder = new TextEncoder();
+/** @hime5 web.shared.crypto.text-envelope-server.text-decoder */
 const textDecoder = new TextDecoder();
 
 const sealDataFirst = (plaintext: string, key: CryptoKey, context: string): Effect.Effect<string> =>

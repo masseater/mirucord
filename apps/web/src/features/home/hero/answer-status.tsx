@@ -5,8 +5,11 @@ import { Mascot } from "#/shared/brand";
 import { TYPING_DOTS } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.hero.answer-status.searching */
 const SEARCHING = `${MASCOT_NAME}がさがしてるよ`;
+/** @hime5 web.features.home.hero.answer-status.done */
 const DONE = `${MASCOT_NAME}が見つけてきたよ`;
+/** @hime5 web.features.home.hero.answer-status.done-mark */
 const DONE_MARK = "✓";
 
 export const AnswerStatus = (): ReactNode => (

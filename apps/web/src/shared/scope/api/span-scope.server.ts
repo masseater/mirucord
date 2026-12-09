@@ -4,11 +4,13 @@ import type { GuildScope } from "#/shared/scope/api/scope.server";
 import { spanLookupOf } from "#/shared/scope/model/span-input";
 import type { SpanInput, SpanLookup } from "#/shared/scope/model/span-input";
 
+/** @hime5 web.shared.scope.api.span-scope-server.span-request */
 export type SpanRequest = Readonly<{
   scope: GuildScope;
   input: SpanInput & Readonly<{ channelIds?: readonly string[] }>;
 }>;
 
+/** @hime5 web.shared.scope.api.span-scope-server.span-scope */
 export type SpanScope = Readonly<{
   names: Record.ReadonlyRecord<string, string>;
   lookup: SpanLookup & Readonly<{ channelIds: readonly string[] }>;

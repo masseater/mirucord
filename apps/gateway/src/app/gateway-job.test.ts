@@ -6,12 +6,17 @@ import { expect, it } from "vite-plus/test";
 import { mergeJobs, toGatewayJobs } from "./gateway-job.ts";
 import type { Received } from "./gateway-job.ts";
 
+/** @hime5 gateway.test.app.gateway-job.burst */
 const BURST = 150;
+/** @hime5 gateway.test.app.gateway-job.first-id */
 const FIRST_ID = 1000;
+/** @hime5 gateway.test.app.gateway-job.messages-per-job */
 const MESSAGES_PER_JOB = 100;
 
+/** @hime5 gateway.test.app.gateway-job.message */
 const MESSAGE = { id: "711", channel_id: "710", guild_id: "700" };
 
+/** @hime5 gateway.test.app.gateway-job.received-at */
 const RECEIVED_AT = 0;
 
 const firstJobOf = (payload: Received["payload"]): Option.Option<GatewayJob> =>
@@ -26,6 +31,7 @@ const jobOf = (event: Discord.GatewayDispatchEvents, data: unknown): Option.Opti
     ]),
   });
 
+/** @hime5 gateway.test.app.gateway-job.full-message */
 const FULL_MESSAGE = {
   ...MESSAGE,
   type: 0,
@@ -225,6 +231,7 @@ it("syncs each changed server once and not right after it joined", () => {
   ]);
 });
 
+/** @hime5 gateway.test.app.gateway-job.member */
 const MEMBER = {
   guild_id: "700",
   user: { id: "901", username: "someone" },

@@ -2,6 +2,7 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 
 import type { ChannelOutput } from "#/features/get-server/model/channels-output";
 import { guildStore } from "#/shared/guild-message/index.server";
+import { CONSENT } from "#/shared/scope";
 import { ingestOf, readableChannels } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
@@ -9,7 +10,7 @@ const oldestStored = (
   scope: GuildScope,
   channelIds: readonly string[],
 ): Effect.Effect<ReadonlyMap<string, string>> => {
-  if (scope.guild.consent !== "consented") {
+  if (scope.guild.consent !== CONSENT.consented) {
     return Effect.succeed(new Map());
   }
   return Effect.promise(() => guildStore(scope.guild.guildId).oldestByChannel(channelIds)).pipe(

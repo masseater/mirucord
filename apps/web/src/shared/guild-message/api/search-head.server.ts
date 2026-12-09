@@ -27,6 +27,7 @@ const entryOf = (segment: Segment, isArchived: (name: string) => boolean): Segme
   }),
 });
 
+/** @hime5 web.shared.guild-message.api.search-head-server.invalid-row */
 type InvalidRow = Readonly<{ segment: string; ordinal: number }>;
 
 const ordinalsBySegment = (rows: readonly InvalidRow[]): SearchHead["invalid"] => {
@@ -85,6 +86,7 @@ const headOf = (db: DrizzleSqliteDODatabase): SearchHead => {
   };
 };
 
+/** @hime5 web.shared.guild-message.api.search-head-server.head-target */
 export type HeadTarget = Readonly<{
   db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;

@@ -18,13 +18,21 @@ import type {
 import { guildMessage, SEALED_COLUMNS } from "#/shared/guild-message/model/guild-message.schema";
 import { phraseNote } from "#/shared/guild-message/model/phrase-note.schema";
 
+/** @hime5 web.shared.guild-message.api.note-store-server.example-separator */
 const EXAMPLE_SEPARATOR = ",";
+/** @hime5 web.shared.guild-message.api.note-store-server.never */
 const NEVER = 0;
+/** @hime5 web.shared.guild-message.api.note-store-server.claim-minutes */
 const CLAIM_MINUTES = 3;
+/** @hime5 web.shared.guild-message.api.note-store-server.claim-ms */
 const CLAIM_MS = Duration.toMillis(Duration.minutes(CLAIM_MINUTES));
+/** @hime5 web.shared.guild-message.api.note-store-server.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.api.note-store-server.samples-per-phrase */
 const SAMPLES_PER_PHRASE = 6;
+/** @hime5 web.shared.guild-message.api.note-store-server.sample-scan */
 const SAMPLE_SCAN = 60;
+/** @hime5 web.shared.guild-message.api.note-store-server.around */
 const AROUND = 2;
 const SETTLED_NOTES = ["common", "server"] as const satisfies readonly NoteStatus[];
 

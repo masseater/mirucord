@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect, Schema } from "effect";
 
+/** @hime5 web.shared.mcp.result.result-not-encodable */
 const RESULT_NOT_ENCODABLE = "The result could not be written as JSON";
 
 export const errorResult = (text: string): CallToolResult => ({

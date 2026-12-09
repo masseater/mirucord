@@ -5,6 +5,7 @@ import { HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 
+/** @hime5 web.app.shell.root-document.devtools-plugins */
 const devtoolsPlugins = [
   { name: "TanStack Router", render: <TanStackRouterDevtoolsPanel /> },
   { name: "TanStack Query", render: <ReactQueryDevtoolsPanel /> },

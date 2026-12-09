@@ -8,8 +8,10 @@ import { ListServerPhrasesOutput } from "#/features/get-server/model/server-phra
 import { structuredResult, toolRegistration } from "#/shared/mcp";
 import { readableChannels, withScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.get-server.api.deprecated-server.server-input */
 const ServerInput = Schema.Struct({ serverId: Schema.String });
 
+/** @hime5 web.features.get-server.api.deprecated-server.list-channels-output */
 const ListChannelsOutput = Schema.Struct({
   channels: Schema.Array(ChannelOutput),
 });

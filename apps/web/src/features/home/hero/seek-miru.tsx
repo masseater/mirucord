@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Mascot } from "#/shared/brand";
 import { SpeechBubble } from "#/shared/ui/speech-bubble";
 
+/** @hime5 web.features.home.hero.seek-miru.found */
 const FOUND = "みっけ！";
 
 export const SeekMiru = ({

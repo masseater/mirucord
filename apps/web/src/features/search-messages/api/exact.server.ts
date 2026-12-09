@@ -11,6 +11,7 @@ import {
 import type { MessageView } from "#/shared/guild-message/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.search-messages.api.exact-server.find-request */
 export type FindRequest = Readonly<{
   scope: GuildScope;
   query: string;
@@ -19,6 +20,7 @@ export type FindRequest = Readonly<{
   offset: number;
 }>;
 
+/** @hime5 web.features.search-messages.api.exact-server.found-messages */
 export type FoundMessages = Readonly<{ total: number; messages: readonly MessageView[] }>;
 
 const NOTHING_FOUND: FoundMessages = { total: 0, messages: [] };

@@ -1,11 +1,16 @@
 import { Effect } from "effect";
 
+/** @hime5 web.shared.crypto.sealed-bytes-server.iv-bytes */
 const IV_BYTES = 12;
+/** @hime5 web.shared.crypto.sealed-bytes-server.start */
 const START = 0;
+/** @hime5 web.shared.crypto.sealed-bytes-server.algorithm */
 const ALGORITHM = "AES-GCM";
 
+/** @hime5 web.shared.crypto.sealed-bytes-server.text-encoder */
 const textEncoder = new TextEncoder();
 
+/** @hime5 web.shared.crypto.sealed-bytes-server.seal-request */
 export type SealRequest = Readonly<{ bytes: Uint8Array; key: CryptoKey; context: string }>;
 
 const paramsOf = (iv: Uint8Array<ArrayBuffer>, context: string): AesGcmParams => ({

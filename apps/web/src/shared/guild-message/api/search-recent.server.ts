@@ -12,8 +12,10 @@ import type { Segment } from "#/shared/guild-message/api/search-ledger.server";
 import { FLUSH_DELAY_MS } from "#/shared/guild-message/lib/search-layout";
 import { searchInvalid } from "#/shared/guild-message/model/search-segment.schema";
 
+/** @hime5 web.shared.guild-message.api.search-recent-server.flush */
 export type Flush = "due" | "now";
 
+/** @hime5 web.shared.guild-message.api.search-recent-server.recent-check */
 export type RecentCheck = Readonly<{ db: DrizzleSqliteDODatabase; now: number; flush: Flush }>;
 
 const hasInvalid = (db: DrizzleSqliteDODatabase, segment: Segment): boolean => {
@@ -46,8 +48,10 @@ const dueAt = (recent: Option.Option<Segment>): number =>
     onSome: ({ builtAt }) => builtAt + FLUSH_DELAY_MS,
   });
 
+/** @hime5 web.shared.guild-message.api.search-recent-server.recent-plan */
 export type RecentPlan = Readonly<{ rebuild: boolean; waitUntil: Option.Option<number> }>;
 
+/** @hime5 web.shared.guild-message.api.search-recent-server.plan-check */
 export type PlanCheck = RecentCheck & Readonly<{ sealedChanged: boolean }>;
 
 const mayWait = ({ flush, sealedChanged }: PlanCheck): boolean => flush === "due" && !sealedChanged;

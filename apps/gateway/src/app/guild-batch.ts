@@ -1,8 +1,10 @@
 import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
 import { Array, Function, pipe, Record } from "effect";
 
+/** @hime5 gateway.app.guild-batch.changes-per-job */
 const CHANGES_PER_JOB = 100;
 
+/** @hime5 gateway.app.guild-batch.batched */
 export type Batched = Extract<GatewayJob, Readonly<{ changes: readonly unknown[] }>> &
   Readonly<{ guildId: string }>;
 
@@ -13,6 +15,7 @@ export type Batching<Job extends Batched> = Readonly<{
   rebuild: (guildId: string, changes: Array.NonEmptyReadonlyArray<ChangeOf<Job>>) => GatewayJob;
 }>;
 
+/** @hime5 gateway.app.guild-batch.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 const latestByDataFirst = <Item>(

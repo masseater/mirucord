@@ -1,7 +1,9 @@
 import { Array, Match, pipe } from "effect";
 
+/** @hime5 web.features.guide.model.guide-block.flow-edge */
 export type FlowEdge = Readonly<{ from: string; label: string; to: string }>;
 
+/** @hime5 web.features.guide.model.guide-block.guide-block */
 export type GuideBlock =
   | Readonly<{ type: "text"; text: string }>
   | Readonly<{ type: "list"; items: readonly string[] }>
@@ -10,6 +12,7 @@ export type GuideBlock =
   | Readonly<{ type: "table"; head: readonly string[]; rows: readonly (readonly string[])[] }>
   | Readonly<{ type: "flow"; edges: readonly FlowEdge[] }>;
 
+/** @hime5 web.features.guide.model.guide-block.guide-section */
 export type GuideSection = Readonly<{ heading: string; blocks: readonly GuideBlock[] }>;
 
 const rowsKey = (rows: readonly (readonly string[])[]): string =>
@@ -35,6 +38,7 @@ export const blockKey: (block: GuideBlock) => string = Match.type<GuideBlock>().
   }),
 );
 
+/** @hime5 web.features.guide.model.guide-block.guide-content */
 export type GuideContent = Readonly<{
   title: string;
   tip: string;

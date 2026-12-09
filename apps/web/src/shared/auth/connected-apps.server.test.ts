@@ -13,12 +13,18 @@ import {
 
 import { disconnectApp, listConnectedApps } from "./connected-apps.server.ts";
 
+/** @hime5 web.test.shared.auth.connected-apps-server.scopes */
 const SCOPES = ["openid"];
+/** @hime5 web.test.shared.auth.connected-apps-server.connected-at */
 const CONNECTED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
+/** @hime5 web.test.shared.auth.connected-apps-server.older-refresh-at */
 const OLDER_REFRESH_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-02T00:00:00Z"));
+/** @hime5 web.test.shared.auth.connected-apps-server.refreshed-at */
 const REFRESHED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-03T00:00:00Z"));
+/** @hime5 web.test.shared.auth.connected-apps-server.dates */
 const DATES = { connectedAt: CONNECTED_AT.getTime(), updatedAt: REFRESHED_AT.getTime() };
 
+/** @hime5 web.test.shared.auth.connected-apps-server.grant */
 type Grant = Readonly<{ userId: string; clientId: string }>;
 
 const seedUser = (id: string): Effect.Effect<void> =>
@@ -63,6 +69,7 @@ const seedGrant = ({ userId, clientId }: Grant): Effect.Effect<void> => {
   ).pipe(Effect.asVoid);
 };
 
+/** @hime5 web.test.shared.auth.connected-apps-server.token-count */
 const tokenCount = Effect.all(
   {
     refresh: Effect.promise(() => db.select().from(oauthRefreshToken)),

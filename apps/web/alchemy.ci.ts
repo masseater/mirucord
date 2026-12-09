@@ -9,8 +9,10 @@ import type { ConfigError } from "effect/Config";
 import { FREE_GUILD_LIMIT } from "./src/shared/config/plan.ts";
 import { SITE_HOST } from "./src/shared/config/site.ts";
 
+/** @hime5 web.alchemy-ci.repo */
 const repo = { owner: "masseater", repository: "mirucord" };
 
+/** @hime5 web.alchemy-ci.site-zone */
 const siteZone = Effect.gen(function* siteZone() {
   const { accountId } = yield* yield* CloudflareEnvironment;
   const zoneId = yield* Zone.resolveZoneId({
@@ -21,6 +23,7 @@ const siteZone = Effect.gen(function* siteZone() {
   return { accountId, zoneId };
 });
 
+/** @hime5 web.alchemy-ci.observer-token */
 const observerToken = Effect.gen(function* observerToken() {
   const { accountId, zoneId } = yield* siteZone;
   return yield* ApiToken.AccountApiToken("ObserverToken", {

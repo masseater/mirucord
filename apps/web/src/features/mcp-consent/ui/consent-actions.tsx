@@ -4,9 +4,13 @@ import type { ReactNode } from "react";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.mcp-consent.ui.consent-actions.scope */
 const SCOPE = "あなたが Discord で読めるチャンネルのメッセージを読みます";
+/** @hime5 web.features.mcp-consent.ui.consent-actions.allow */
 const ALLOW = "つなぐ";
+/** @hime5 web.features.mcp-consent.ui.consent-actions.deny */
 const DENY = "やめる";
+/** @hime5 web.features.mcp-consent.ui.consent-actions.failed */
 const FAILED = "つなげませんでした";
 
 export const ConsentActions = ({

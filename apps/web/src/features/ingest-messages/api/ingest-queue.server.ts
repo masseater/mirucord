@@ -10,6 +10,7 @@ import type { QueueJob } from "#/shared/guild-ingest";
 import { abandonWithdrawal, withdrawGuild } from "#/shared/guild-ingest/withdraw-guild.server";
 import type { GuildDataRemainsError } from "#/shared/guild-ingest/withdraw-guild.server";
 
+/** @hime5 web.features.ingest-messages.api.ingest-queue-server.queue-delivery */
 export type QueueDelivery = Readonly<{
   body: unknown;
   attempts: number;
@@ -19,8 +20,10 @@ export type QueueDelivery = Readonly<{
 
 const decodeJob = Schema.decodeUnknownEffect(QueueJobSchema);
 const encodeBody = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+/** @hime5 web.features.ingest-messages.api.ingest-queue-server.unencodable-body */
 const UNENCODABLE_BODY = "(body is not JSON)";
 
+/** @hime5 web.features.ingest-messages.api.ingest-queue-server.job-error */
 type JobError = Effect.Error<ReturnType<typeof ingestChannel>> | GuildDataRemainsError;
 
 const runJob = (job: QueueJob): Effect.Effect<void, JobError> => {

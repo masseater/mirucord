@@ -10,8 +10,10 @@ import type { ChannelIngest } from "#/shared/guild-ingest";
 import { loadScope } from "#/shared/guild-ingest/load-scope.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.shared.dashboard.forum-posts-server.no-messages */
 const NO_MESSAGES = 0;
 
+/** @hime5 web.shared.dashboard.forum-posts-server.forum-post */
 export type ForumPost = Readonly<{
   id: string;
   name: string;
@@ -19,8 +21,10 @@ export type ForumPost = Readonly<{
   messages: number;
 }>;
 
+/** @hime5 web.shared.dashboard.forum-posts-server.forum-posts-request */
 export type ForumPostsRequest = GuildMembership & Readonly<{ channelId: string }>;
 
+/** @hime5 web.shared.dashboard.forum-posts-server.forum-posts-result */
 export type ForumPostsResult =
   | Readonly<{ status: "forbidden" }>
   | Readonly<{ status: "ready"; posts: readonly ForumPost[] }>;

@@ -5,9 +5,11 @@ import { forumRowOf, guildIngestOf, ingestOf } from "./channel-ingest.ts";
 import type { ChannelIngest, IngestRow } from "./channel-ingest.ts";
 import type { ConsentScope } from "./consent-scope.ts";
 
+/** @hime5 web.test.shared.guild-ingest.channel-ingest.channel */
 const CHANNEL = "100";
 const GRANTED: ConsentScope = { status: "granted" };
 const AWAITING: ConsentScope = { status: "awaiting" };
+/** @hime5 web.test.shared.guild-ingest.channel-ingest.empty */
 const EMPTY = Option.getOrNull(Option.none<string>());
 
 const row = (botAccess: IngestRow["botAccess"], newest: string | null): IngestRow => ({
@@ -38,6 +40,7 @@ it("finishes a channel whose history holds no messages", () => {
   expect(ingestOf(GRANTED, { ...row("readable", EMPTY), backfill: "done" })).toBe("done");
 });
 
+/** @hime5 web.test.shared.guild-ingest.channel-ingest.forum */
 const FORUM = { botAccess: "readable" as const };
 const DONE_POST: IngestRow = { ...row("readable", CHANNEL), backfill: "done" };
 

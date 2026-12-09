@@ -13,12 +13,14 @@ import type { ConsentScope } from "#/shared/guild-ingest";
 import { refreshConsented } from "#/shared/guild-ingest/consent-scope.server";
 import { requestWithdrawal } from "#/shared/guild-ingest/withdraw-guild.server";
 
+/** @hime5 web.shared.dashboard.guild-consent-server.consent-request */
 export type ConsentRequest = Readonly<{
   guildId: string;
   userId: string;
   noticeChannelId: string;
 }>;
 
+/** @hime5 web.shared.dashboard.guild-consent-server.consent-result */
 export type ConsentResult =
   | Readonly<{ status: "saved" }>
   | Readonly<{ status: "forbidden" }>
@@ -28,6 +30,7 @@ export type ConsentResult =
   | Readonly<{ status: "noticeMissing" }>
   | Readonly<{ status: "noticeFailed" }>;
 
+/** @hime5 web.shared.dashboard.guild-consent-server.revoke-result */
 export type RevokeResult = Readonly<{ status: "withdrawing" }> | Readonly<{ status: "forbidden" }>;
 
 const NOTICE: OutgoingMessage = {
@@ -53,6 +56,7 @@ const isValidRequest = (request: ConsentRequest, channels: readonly SettingsChan
     Array.some((channel) => isNoticeCandidate(channel) && channel.id === request.noticeChannelId),
   );
 
+/** @hime5 web.shared.dashboard.guild-consent-server.notice-post */
 type NoticePost = "posted" | "noticeForbidden" | "noticeMissing" | "noticeFailed";
 
 const NOTICE_FAILURES: ReadonlyMap<number, NoticePost> = new Map([

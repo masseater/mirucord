@@ -8,8 +8,10 @@ import type { HttpClientError } from "effect/http";
 import { requestErrorOf } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
 
+/** @hime5 web.shared.discord.user-connections-server.public-connection */
 export type PublicConnection = Readonly<{ type: string; name: string; verified: boolean }>;
 
+/** @hime5 web.shared.discord.user-connections-server.connection */
 const Connection = Schema.Struct({
   type: Schema.String,
   name: Schema.NullOr(Schema.String),
@@ -31,6 +33,7 @@ const publicOf = ({ type, name, verified }: ConnectionRow): readonly PublicConne
     onSome: (shown) => [{ type, name: shown, verified }],
   });
 
+/** @hime5 web.shared.discord.user-connections-server.form */
 const FORM = "application/x-www-form-urlencoded";
 
 const withClient = <Value>(

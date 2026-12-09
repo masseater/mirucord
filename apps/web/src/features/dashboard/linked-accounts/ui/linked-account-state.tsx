@@ -6,7 +6,9 @@ import type { LinkedAccountsPage } from "#/features/dashboard/linked-accounts/ap
 import { LinkedAccountBody } from "#/features/dashboard/linked-accounts/ui/linked-account-body";
 import { FeedbackLine, fixable, progress } from "#/shared/dashboard";
 
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-state.loading */
 const LOADING = progress("読み込んでいます");
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-state.unavailable */
 const UNAVAILABLE = fixable("refresh")("連携アカウントを読み込めませんでした");
 
 const pageOf = (page: LinkedAccountsPage): ReactNode =>

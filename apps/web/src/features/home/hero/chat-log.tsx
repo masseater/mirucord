@@ -7,20 +7,31 @@ import type { Reply } from "#/shared/chat-scene";
 
 import starPhoto from "./star-photo.svg";
 
+/** @hime5 web.features.home.hero.chat-log.sky */
 const SKY = "今日の星空やばかったね";
+/** @hime5 web.features.home.hero.chat-log.sky-alt */
 const SKY_ALT = "キャンプ場で撮った星空の写真";
+/** @hime5 web.features.home.hero.chat-log.camp */
 const CAMP = "来年もぜったいキャンプ行こう";
+/** @hime5 web.features.home.hero.chat-log.mention */
 const MENTION = `@${MEMBERS.yui.name}`;
+/** @hime5 web.features.home.hero.chat-log.camp-time */
 const CAMP_TIME = "22:05";
+/** @hime5 web.features.home.hero.chat-log.river */
 const RIVER = "次は川の近くがいい";
+/** @hime5 web.features.home.hero.chat-log.vow */
 const VOW = "次こそカレー焦がさないって誓う";
+/** @hime5 web.features.home.hero.chat-log.burnt */
 const BURNT = "焦げたのもおいしかったよ笑";
 
+/** @hime5 web.features.home.hero.chat-log.sky-reactions */
 const SKY_REACTIONS = [
   { emoji: "⭐", count: 4, by: "me" },
   { emoji: "🥹", count: 2, by: "others" },
 ] as const;
+/** @hime5 web.features.home.hero.chat-log.camp-reactions */
 const CAMP_REACTIONS = [{ emoji: "🙌", count: 3, by: "others" }] as const;
+/** @hime5 web.features.home.hero.chat-log.burnt-reactions */
 const BURNT_REACTIONS = [
   { emoji: "😂", count: 3, by: "others" },
   { emoji: "🍛", count: 2, by: "me" },

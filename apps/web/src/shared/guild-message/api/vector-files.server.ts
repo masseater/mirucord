@@ -12,10 +12,13 @@ import type { Grouped } from "#/shared/guild-message/lib/clusters";
 import { blockOf, encodeBlock } from "#/shared/guild-message/lib/vector-block";
 import type { VectorEntry } from "#/shared/guild-message/lib/vector-block";
 
+/** @hime5 web.shared.guild-message.api.vector-files-server.empty */
 const EMPTY = 0;
 
+/** @hime5 web.shared.guild-message.api.vector-files-server.sealed-vector */
 type SealedVector = Readonly<{ ordinal: number; channelId: string; id: string; bytes: Uint8Array }>;
 
+/** @hime5 web.shared.guild-message.api.vector-files-server.named-block */
 type NamedBlock = Readonly<{ file: string; entries: readonly VectorEntry[] }>;
 
 const sealedVectors = (

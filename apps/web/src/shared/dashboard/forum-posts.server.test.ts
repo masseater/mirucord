@@ -11,22 +11,34 @@ import { putMessages, storedMessage } from "#/shared/lib/test-support/guild-mess
 
 import { forumPosts } from "./forum-posts.server.ts";
 
+/** @hime5 web.test.shared.dashboard.forum-posts-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.stranger */
 const STRANGER = "902";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.guild */
 const GUILD = "600";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.forum */
 const FORUM = "601";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.quiet-post */
 const QUIET_POST = "602";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.lively-post */
 const LIVELY_POST = "603";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.text */
 const TEXT = "604";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.text-thread */
 const TEXT_THREAD = "605";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.discord */
 const DISCORD = "https://discord.com/api/v10";
+/** @hime5 web.test.shared.dashboard.forum-posts-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.shared.dashboard.forum-posts-server.lively-messages */
 const LIVELY_MESSAGES = pipe(
   ["701", "702"],
   Array.map((id) => storedMessage({ id, channelId: LIVELY_POST })),
 );
 
+/** @hime5 web.test.shared.dashboard.forum-posts-server.network */
 const network = setupNetwork();
 
 const channelRow = (id: string, type: ChannelType): typeof channel.$inferInsert => ({
@@ -42,6 +54,7 @@ const postRow = (id: string, parentId: string): typeof channel.$inferInsert => (
   parentId,
 });
 
+/** @hime5 web.test.shared.dashboard.forum-posts-server.seed */
 const seed = createGuildKey.pipe(
   Effect.flatMap((wrappedKey) =>
     Effect.promise(() =>

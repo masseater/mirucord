@@ -1,8 +1,11 @@
 import { Array, Number, Option, Order, pipe, Record } from "effect";
 
+/** @hime5 web.shared.guild-message.lib.phrase-totals.long-ago */
 const LONG_AGO = 0;
+/** @hime5 web.shared.guild-message.lib.phrase-totals.top-channels */
 const TOP_CHANNELS = 2;
 
+/** @hime5 web.shared.guild-message.lib.phrase-totals.tally-row */
 export type TallyRow = Readonly<{
   phrase: string;
   common: string;
@@ -12,6 +15,7 @@ export type TallyRow = Readonly<{
   lastUsedAt: number | null;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.phrase-totals.phrase-total */
 export type PhraseTotal = Readonly<{
   phrase: string;
   common: string;

@@ -6,27 +6,35 @@ import type { DiscordChannel, DiscordGuild, OutgoingMessage } from "#/shared/dis
 import { TEXT_TYPES } from "#/shared/guild-ingest";
 import type { ChannelListing } from "#/shared/guild-ingest/channel-listing.server";
 
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.welcome */
 export type Welcome = Readonly<{
   botUserId: string;
   discordGuild: DiscordGuild;
   listing: ChannelListing;
 }>;
 
-type Addressee = "inviter" | "channel";
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.delivery */
+type Delivery = "inviter" | "channel" | "nowhere";
 
-type Delivery = Addressee | "nowhere";
+type Addressee = Exclude<Delivery, "nowhere">;
 
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.channel-attempts */
 const CHANNEL_ATTEMPTS = 3;
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.first-position */
 const FIRST_POSITION = 0;
 
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.greeting */
 const GREETING = {
   inviter: (name: string) =>
     `はじめまして、${MASCOT_NAME}だよ！「${name}」に招待してくれてありがとう。`,
   channel: () => `はじめまして、${MASCOT_NAME}だよ！招待してくれてありがとう。`,
 } as const;
 
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.waiting */
 const WAITING = `同意するまで、${MASCOT_NAME}はメッセージを読まないよ。`;
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.consent */
 const CONSENT = "取り込みに同意する";
+/** @hime5 web.features.ingest-messages.api.guild-welcome-server.how-to */
 const HOW_TO = "使い方";
 
 const welcomeMessage = (addressee: Addressee, discordGuild: DiscordGuild): OutgoingMessage => ({

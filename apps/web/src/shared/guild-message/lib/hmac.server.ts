@@ -1,9 +1,12 @@
 import { Effect } from "effect";
 import { Hex } from "effect/encoding";
 
+/** @hime5 web.shared.guild-message.lib.hmac-server.token-start */
 const TOKEN_START = 0;
+/** @hime5 web.shared.guild-message.lib.hmac-server.token-bytes */
 const TOKEN_BYTES = 8;
 
+/** @hime5 web.shared.guild-message.lib.hmac-server.text-encoder */
 const textEncoder = new TextEncoder();
 
 export const hmac = ({

@@ -15,17 +15,20 @@ import {
 import type { Channel, Place, PlaceId } from "#/shared/chat-scene";
 import { SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.client.sidebar-categories.activity */
 export type Activity =
   | Readonly<{ status: "read" }>
   | Readonly<{ status: "unread" }>
   | Readonly<{ status: "mention"; count: number }>;
 
+/** @hime5 web.features.home.client.sidebar-categories.sidebar-row */
 export type SidebarRow =
   | Readonly<{ type: "link"; channel: Channel }>
   | Readonly<{ type: "page"; page: (typeof GUIDE_CHANNELS)[number] }>
   | Readonly<{ type: "peek"; id: PlaceId; activity: Activity }>
   | Readonly<{ type: "idle"; place: Place; activity: Activity }>;
 
+/** @hime5 web.features.home.client.sidebar-categories.sidebar-category */
 export type SidebarCategory =
   | Readonly<{ state: "open"; name: string; rows: readonly SidebarRow[] }>
   | Readonly<{ state: "collapsed"; name: string }>;

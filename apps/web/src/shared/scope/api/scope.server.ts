@@ -7,10 +7,13 @@ import type { DiscordRequestError } from "#/shared/discord/index.server";
 import { visibleChannelIds } from "#/shared/permissions";
 import type { GuildChannel, GuildSnapshot } from "#/shared/permissions";
 import { loadConsentDetail } from "#/shared/scope/api/consent-detail.server";
+import { CONSENT } from "#/shared/scope/model/ingest-status";
 import type { ChannelProgress, Consent } from "#/shared/scope/model/ingest-status";
 
+/** @hime5 web.shared.scope.api.scope-server.stored-channel */
 export type StoredChannel = GuildChannel & ChannelProgress & Readonly<{ name: string }>;
 
+/** @hime5 web.shared.scope.api.scope-server.stored-guild */
 export type StoredGuild = Omit<GuildSnapshot, "channels"> &
   Readonly<{
     name: string;
@@ -20,6 +23,7 @@ export type StoredGuild = Omit<GuildSnapshot, "channels"> &
     channels: readonly StoredChannel[];
   }>;
 
+/** @hime5 web.shared.scope.api.scope-server.readable-guild */
 export type ReadableGuild = Readonly<{
   guildId: string;
   name: string;
@@ -27,6 +31,7 @@ export type ReadableGuild = Readonly<{
   consent: Consent;
 }>;
 
+/** @hime5 web.shared.scope.api.scope-server.guild-scope */
 export type GuildScope = Readonly<{
   guild: StoredGuild;
   visible: readonly string[];
@@ -63,9 +68,9 @@ const loadConsent = (guildId: string): Effect.Effect<Consent> =>
   loadConsentDetail(guildId).pipe(
     Effect.map(({ status }): Consent => {
       if (status === "granted") {
-        return "consented";
+        return CONSENT.consented;
       }
-      return "notConsented";
+      return CONSENT.notConsented;
     }),
   );
 

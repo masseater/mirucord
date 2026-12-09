@@ -7,10 +7,14 @@ import { Array, Effect, Function, Option, pipe, Schema } from "effect";
 import { decodeBody, withDiscord } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
 
+/** @hime5 web.shared.discord.discord-server.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
+/** @hime5 web.shared.discord.discord-server.page-size */
 export const PAGE_SIZE = 100;
+/** @hime5 web.shared.discord.discord-server.not-found */
 export const NOT_FOUND = 404;
+/** @hime5 web.shared.discord.discord-server.forbidden */
 export const FORBIDDEN = 403;
 
 const PermissionOverwrite = Schema.Struct({
@@ -26,6 +30,7 @@ const Role = Schema.Struct({
   permissions: Schema.String,
 }) satisfies Schema.Decoder<Pick<APIRole, "id" | "name" | "permissions">>;
 
+/** @hime5 web.shared.discord.discord-server.guild */
 const Guild = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -35,12 +40,16 @@ const Guild = Schema.Struct({
   roles: Schema.Array(Role),
 });
 
+/** @hime5 web.shared.discord.discord-server.partial-guild */
 const PartialGuild = Schema.Struct({ id: Schema.String });
 
+/** @hime5 web.shared.discord.discord-server.user */
 const User = Schema.Struct({ id: Schema.String });
 
+/** @hime5 web.shared.discord.discord-server.thread-metadata */
 const ThreadMetadata = Schema.Struct({ archive_timestamp: Schema.NullOr(Schema.String) });
 
+/** @hime5 web.shared.discord.discord-server.channel */
 const Channel = Schema.Struct({
   id: Schema.String,
   type: Schema.Enum(ChannelType),
@@ -51,8 +60,10 @@ const Channel = Schema.Struct({
   thread_metadata: Schema.optional(ThreadMetadata),
 });
 
+/** @hime5 web.shared.discord.discord-server.unknown-channel */
 const UnknownChannel = Schema.Struct({ id: Schema.String, type: Schema.Int });
 
+/** @hime5 web.shared.discord.discord-server.any-channel */
 const AnyChannel = Schema.Union([Channel, UnknownChannel]);
 
 const isKnownChannel = Schema.is(Channel);
@@ -61,13 +72,16 @@ const knownChannels = (
   channels: readonly (typeof AnyChannel.Type)[],
 ): readonly (typeof Channel.Type)[] => pipe(channels, Array.filter(isKnownChannel));
 
+/** @hime5 web.shared.discord.discord-server.thread-list */
 const ThreadList = Schema.Struct({ threads: Schema.Array(AnyChannel) });
 
+/** @hime5 web.shared.discord.discord-server.archived-thread-list */
 const ArchivedThreadList = Schema.Struct({
   threads: Schema.Array(AnyChannel),
   has_more: Schema.Boolean,
 });
 
+/** @hime5 web.shared.discord.discord-server.member */
 const Member = Schema.Struct({ roles: Schema.Array(Schema.String) });
 
 export type DiscordGuild = typeof Guild.Type;
@@ -169,8 +183,10 @@ export const listArchivedThreads = (
 ): Effect.Effect<readonly DiscordChannel[], DiscordRequestError> =>
   listArchivedThreadsBefore(channelId, Option.none());
 
+/** @hime5 web.shared.discord.discord-server.message-side */
 export type MessageSide = "after" | "before";
 
+/** @hime5 web.shared.discord.discord-server.message-page */
 export type MessagePage =
   | Readonly<{ direction: "latest" }>
   | Readonly<{ direction: MessageSide; cursor: string }>;

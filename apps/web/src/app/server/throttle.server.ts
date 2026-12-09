@@ -3,17 +3,25 @@ import { Array, Effect, Option, pipe, String as Str } from "effect";
 
 import { OBJECT_GENERATION, OBJECT_LOCATION } from "#/shared/config";
 
+/** @hime5 web.app.server.throttle-server.rate-limit-period */
 const RATE_LIMIT_PERIOD = 60;
 
+/** @hime5 web.app.server.throttle-server.mcp-rate-limit */
 const MCP_RATE_LIMIT = { limit: 600, period: RATE_LIMIT_PERIOD } as const;
+/** @hime5 web.app.server.throttle-server.auth-rate-limit */
 const AUTH_RATE_LIMIT = { limit: 3000, period: RATE_LIMIT_PERIOD } as const;
 
+/** @hime5 web.app.server.throttle-server.rate-limit */
 type RateLimit = typeof AUTH_RATE_LIMIT | typeof MCP_RATE_LIMIT;
 
+/** @hime5 web.app.server.throttle-server.too-many-requests */
 const TOO_MANY_REQUESTS = 429;
+/** @hime5 web.app.server.throttle-server.hex-radix */
 const HEX_RADIX = 16;
+/** @hime5 web.app.server.throttle-server.hex-width */
 const HEX_WIDTH = 2;
 
+/** @hime5 web.app.server.throttle-server.text-encoder */
 const textEncoder = new TextEncoder();
 
 const tooManyRequests = (): Response =>

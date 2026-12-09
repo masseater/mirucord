@@ -25,6 +25,7 @@ import {
 import type { LinkedDraft } from "#/features/dashboard/linked-accounts/model/linked-account-draft";
 import type { SignedOut } from "#/shared/dashboard/dashboard.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.model.use-linked-account-form.linked-account-form */
 export type LinkedAccountForm = Readonly<{
   selected: readonly string[];
   toggle: (choice: LinkedChoice) => void;
@@ -34,6 +35,7 @@ export type LinkedAccountForm = Readonly<{
   discarding: UseMutationResult<DoneResult, Error, void>;
 }>;
 
+/** @hime5 web.features.dashboard.linked-accounts.model.use-linked-account-form.linked-draft-atom */
 const linkedDraftAtom = Atom.make<LinkedDraft>(UNTOUCHED_LINKS).pipe(
   Atom.withLabel("linked-account-draft"),
 );

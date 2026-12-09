@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.problem.finale-title.lines */
 const LINES = [`${MASCOT_NAME}が`, "ぜんぶ", "見つけてきたよ！"] as const;
 
 export const FinaleTitle = (): ReactNode => (

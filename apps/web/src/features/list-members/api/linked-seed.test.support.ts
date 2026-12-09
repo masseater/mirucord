@@ -3,6 +3,7 @@ import { Array, Effect, pipe } from "effect";
 
 import { db, linkedAccount } from "#/shared/db/index.server";
 
+/** @hime5 web.test.features.list-members.api.linked-seed-support.seed-link */
 export type SeedLink = Readonly<{
   discordUserId: string;
   type: string;
@@ -11,9 +12,11 @@ export type SeedLink = Readonly<{
   publishedAt: number;
 }>;
 
+/** @hime5 web.test.features.list-members.api.linked-seed-support.insert-user */
 const INSERT_USER =
   "INSERT INTO user (id, name, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?)";
 
+/** @hime5 web.test.features.list-members.api.linked-seed-support.seeded-at */
 const SEEDED_AT = 1;
 
 const accountUserOf = (discordUserId: string): string => `user-${discordUserId}`;

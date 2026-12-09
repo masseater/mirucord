@@ -2,13 +2,20 @@ import { env } from "cloudflare:workers";
 import { Effect, Option, Schema } from "effect";
 import { CompactEncrypt, compactDecrypt } from "jose";
 
+/** @hime5 web.shared.crypto.keyring-server.key-bits */
 const KEY_BITS = 256;
+/** @hime5 web.shared.crypto.keyring-server.key-bytes */
 const KEY_BYTES = 32;
+/** @hime5 web.shared.crypto.keyring-server.wrap-info */
 const WRAP_INFO = "mirucord/guild-key-wrap";
+/** @hime5 web.shared.crypto.keyring-server.search-info */
 const SEARCH_INFO = "mirucord/message-search";
+/** @hime5 web.shared.crypto.keyring-server.common-phrase-info */
 const COMMON_PHRASE_INFO = "mirucord/common-phrase";
+/** @hime5 web.shared.crypto.keyring-server.guild-key-algorithms */
 const GUILD_KEY_ALGORITHMS = { alg: "A256KW", enc: "A256GCM" } as const;
 
+/** @hime5 web.shared.crypto.keyring-server.text-encoder */
 const textEncoder = new TextEncoder();
 
 const taggedError = Schema.TaggedError;
@@ -24,6 +31,7 @@ const previousMasterKey: Effect.Effect<Option.Option<SecretsStoreSecret>> = Effe
   Option.fromUndefinedOr(env.MASTER_KEY_PREVIOUS),
 );
 
+/** @hime5 web.shared.crypto.keyring-server.derived-keys */
 const DERIVED_KEYS = {
   wrap: {
     info: WRAP_INFO,

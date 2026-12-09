@@ -5,6 +5,7 @@ import type { Overwrite } from "#/shared/permissions";
 
 import { BACKFILLS, BOT_ACCESSES } from "./channel-state.ts";
 
+/** @hime5 web.shared.db.guild-table.guild */
 export const guild = sqliteTable("guild", {
   id: text().primaryKey(),
   name: text().notNull(),
@@ -14,6 +15,7 @@ export const guild = sqliteTable("guild", {
   joinedAt: integer({ mode: "timestamp_ms" }).notNull(),
 });
 
+/** @hime5 web.shared.db.guild-table.role */
 export const role = sqliteTable(
   "role",
   {
@@ -27,8 +29,10 @@ export const role = sqliteTable(
   (table) => [index("role_guild_id_idx").on(table.guildId)],
 );
 
+/** @hime5 web.shared.db.guild-table.first-position */
 const FIRST_POSITION = 0;
 
+/** @hime5 web.shared.db.guild-table.channel */
 export const channel = sqliteTable(
   "channel",
   {
@@ -56,6 +60,7 @@ export const channel = sqliteTable(
   (table) => [index("channel_guild_id_idx").on(table.guildId)],
 );
 
+/** @hime5 web.shared.db.guild-table.ingest-consent */
 export const ingestConsent = sqliteTable("ingest_consent", {
   guildId: text()
     .primaryKey()

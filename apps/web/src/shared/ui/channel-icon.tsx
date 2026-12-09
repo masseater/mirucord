@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 
 import type { ChannelKind } from "#/shared/discord";
 
+/** @hime5 web.shared.ui.channel-icon.hash */
 const HASH = "#";
 
+/** @hime5 web.shared.ui.channel-icon.size */
 const SIZE = {
   sm: { text: "text-sm", icon: "size-4" },
   md: { text: "text-xl", icon: "size-5" },

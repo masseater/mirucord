@@ -4,8 +4,11 @@ import { Mascot } from "#/shared/brand";
 import { DASHBOARD_PATH, SERVICE_NAME } from "#/shared/config";
 import { Header } from "#/shared/ui/header";
 
+/** @hime5 web.features.home.client.title-bar.brand */
 const BRAND = SERVICE_NAME;
+/** @hime5 web.features.home.client.title-bar.sign-in */
 const SIGN_IN = "ログイン";
+/** @hime5 web.features.home.client.title-bar.unofficial */
 const UNOFFICIAL = "Discord 非公式";
 
 export const TitleBar = (): ReactNode => (

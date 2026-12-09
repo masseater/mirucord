@@ -12,7 +12,9 @@ import type { NextSteps, ReadyDashboard } from "#/features/dashboard/overview";
 import { McpUrlPanel } from "#/shared/dashboard";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 
+/** @hime5 web.app.dashboard.dashboard-view.title */
 const TITLE = "管理画面";
+/** @hime5 web.app.dashboard.dashboard-view.url-title */
 const URL_TITLE = "ほかのアプリに登録する URL";
 
 const stepsOrUrl = (steps: NextSteps, inviteUrl: string): ReactNode => {

@@ -8,22 +8,38 @@ import { guildStore } from "#/shared/guild-message/index.server";
 import { storeGatewayReactions } from "./store-activity.server.ts";
 import { seedMemberGuild } from "./stored-members.test.support.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.reacting-guild */
 const REACTING_GUILD = "870";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.quiet-guild */
 const QUIET_GUILD = "880";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.notice-channel */
 const NOTICE_CHANNEL = "820";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.carol */
 const CAROL = "803";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.channel */
 const CHANNEL = "890";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.post */
 const POST = "891";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.poll */
 const POLL = "892";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.reacted-at */
 const REACTED_AT = 1000;
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.later */
 const LATER = 2000;
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.not-burst */
 const NOT_BURST = 0;
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.answer */
 const ANSWER = 1;
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.no-consent */
 const NO_CONSENT = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.all-emoji */
 const ALL_EMOJI = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.reaction-row */
 const ReactionRow = Schema.Struct({
   messageId: Schema.String,
   userId: Schema.String,
@@ -32,18 +48,22 @@ const ReactionRow = Schema.Struct({
   burst: Schema.Finite,
   reactedAt: Schema.Finite,
 });
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.vote-row */
 const VoteRow = Schema.Struct({
   messageId: Schema.String,
   userId: Schema.String,
   answerId: Schema.Finite,
 });
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.stored */
 const Stored = Schema.Struct({
   reactions: Schema.Array(ReactionRow),
   votes: Schema.Array(VoteRow),
 });
 const decodeStored = Schema.decodeUnknownEffect(Stored);
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.select-reactions */
 const SELECT_REACTIONS =
   "SELECT messageId, userId, messageAuthorId, emoji, burst, reactedAt FROM reaction ORDER BY userId, emoji";
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.select-votes */
 const SELECT_VOTES = "SELECT messageId, userId, answerId FROM poll_vote ORDER BY userId";
 
 const storedOf = (guildId: string): Effect.Effect<typeof Stored.Type> =>
@@ -54,7 +74,9 @@ const storedOf = (guildId: string): Effect.Effect<typeof Stored.Type> =>
     })),
   ).pipe(Effect.flatMap(decodeStored), Effect.orDie);
 
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.on-post */
 const ON_POST = { channelId: CHANNEL, messageId: POST };
+/** @hime5 web.test.features.ingest-messages.api.store-reactions-server.on-poll */
 const ON_POLL = { channelId: CHANNEL, messageId: POLL };
 
 beforeAll(() =>

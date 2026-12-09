@@ -2,6 +2,7 @@ import { Effect, Layer } from "effect";
 import { FetchHttpClient, HttpClient } from "effect/http";
 import { fromUint8Array } from "js-base64";
 
+/** @hime5 web.shared.http.fetch-base64-server.ok-status */
 const OK_STATUS = 200;
 
 export const fetchBase64 = (url: string): Effect.Effect<string, string> =>

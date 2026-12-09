@@ -20,12 +20,15 @@ export class MissingFile extends taggedError<MissingFile, { readonly brand: uniq
 export const required = (read: FileRead): Effect.Effect<ArrayBuffer, MissingFile> =>
   Effect.fromOption(read.bytes).pipe(Effect.mapError(() => MissingFile.make({ key: read.key })));
 
+/** @hime5 web.shared.guild-message.api.search-page-server.text-decoder */
 const textDecoder = new TextDecoder();
 
+/** @hime5 web.shared.guild-message.api.search-page-server.chunk-ref */
 type ChunkRef = Readonly<{ segment: string; chunk: number }>;
 
 const chunkId = ({ segment, chunk }: ChunkRef): string => `${segment}/${chunk}`;
 
+/** @hime5 web.shared.guild-message.api.search-page-server.loaded-chunk */
 type LoadedChunk = Readonly<{ id: string; entries: readonly SealedEntry[]; read: FileRead }>;
 
 const loadChunk = (
@@ -41,6 +44,7 @@ const loadChunk = (
     ),
   );
 
+/** @hime5 web.shared.guild-message.api.search-page-server.loaded-page */
 export type LoadedPage = Readonly<{ entries: readonly SealedEntry[]; reads: readonly FileRead[] }>;
 
 const entryAt = (

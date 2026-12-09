@@ -9,11 +9,16 @@ import type { GuildScope, StoredChannel } from "#/shared/scope/api/scope.server"
 import { READY, ingestStatus } from "#/shared/scope/model/ingest-status";
 import type { IngestStatus } from "#/shared/scope/model/ingest-status";
 
+/** @hime5 web.shared.scope.api.tool-scope-server.server-not-found */
 const SERVER_NOT_FOUND = "Server not found";
+/** @hime5 web.shared.scope.api.tool-scope-server.discord-unavailable */
 export const DISCORD_UNAVAILABLE = "Discord did not answer; try again later";
+/** @hime5 web.shared.scope.api.tool-scope-server.channel-not-found */
 const CHANNEL_NOT_FOUND = "Channel not found";
 
+/** @hime5 web.shared.scope.api.tool-scope-server.tool-request */
 type ToolRequest = Readonly<{ guildId: string; discordUserId: string }>;
+/** @hime5 web.shared.scope.api.tool-scope-server.within-scope */
 type WithinScope = (scope: GuildScope) => Effect.Effect<CallToolResult>;
 
 const scoped = (request: ToolRequest, withinScope: WithinScope): Effect.Effect<CallToolResult> =>

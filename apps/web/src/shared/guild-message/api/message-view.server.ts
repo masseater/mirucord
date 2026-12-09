@@ -5,13 +5,16 @@ import type { MessageBody } from "#/shared/crypto/index.server";
 import { guildStore } from "#/shared/guild-message/api/store-stub.server";
 import type { SealedMessage } from "#/shared/guild-message/api/store-types";
 
+/** @hime5 web.shared.guild-message.api.message-view-server.message-scope */
 export type MessageScope = Readonly<{
   guild: Readonly<{ guildId: string; wrappedKey: string; consent: string }>;
   visible: readonly string[];
 }>;
 
+/** @hime5 web.shared.guild-message.api.message-view-server.mention-view */
 export type MentionView = Readonly<{ id: string; name: string | null }>;
 
+/** @hime5 web.shared.guild-message.api.message-view-server.message-view */
 export type MessageView = Readonly<{
   id: string;
   channelId: string;
@@ -32,6 +35,7 @@ export type MessageView = Readonly<{
 const holdsMessage = (scope: MessageScope, { channelId }: SealedMessage): boolean =>
   scope.guild.consent === "consented" && scope.visible.includes(channelId);
 
+/** @hime5 web.shared.guild-message.api.message-view-server.user-mention */
 const USER_MENTION = /<@!?(?<id>\d+)>/gu;
 
 const mentionsOf = ({ content, mentions }: MessageBody): readonly MentionView[] => {
@@ -54,6 +58,7 @@ const mentionsOf = ({ content, mentions }: MessageBody): readonly MentionView[] 
   );
 };
 
+/** @hime5 web.shared.guild-message.api.message-view-server.opened */
 type Opened = Readonly<{ row: SealedMessage; body: MessageBody; authorId: string }>;
 
 const viewOf = (guildId: string, { row, body, authorId }: Opened): MessageView => ({

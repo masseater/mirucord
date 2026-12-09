@@ -6,6 +6,7 @@ export { linkedAccount } from "./linked-account.table.ts";
 export { message } from "./message.table.ts";
 export { wrappedKeyOf } from "./guild-key.server.ts";
 export { loadRoleField } from "./roles.server.ts";
+export { BACKFILL, BOT_ACCESS } from "./channel-state.ts";
 export type { Backfill } from "./channel-state.ts";
 export {
   account,

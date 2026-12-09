@@ -5,13 +5,21 @@ import { describe, expect } from "vite-plus/test";
 
 import { settleNeurons, spendNeurons } from "./budget.server.ts";
 
+/** @hime5 web.test.shared.ai.neuron-budget-server.backfill */
 const BACKFILL = 6000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.overflow */
 const OVERFLOW = 2000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.query */
 const QUERY = 2000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.one */
 const ONE = 1;
+/** @hime5 web.test.shared.ai.neuron-budget-server.whole-backfill */
 const WHOLE_BACKFILL = 7000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.overspent */
 const OVERSPENT = 9000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.refund */
 const REFUND = -2000;
+/** @hime5 web.test.shared.ai.neuron-budget-server.image */
 const IMAGE = 500;
 
 describe("neuron budget", () => {

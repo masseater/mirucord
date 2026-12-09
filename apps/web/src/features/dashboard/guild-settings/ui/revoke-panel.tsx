@@ -14,9 +14,13 @@ import {
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.revoke-panel.summary */
 const SUMMARY = "同意を取り消す";
+/** @hime5 web.features.dashboard.guild-settings.ui.revoke-panel.detail */
 const DETAIL = "元に戻せません";
+/** @hime5 web.features.dashboard.guild-settings.ui.revoke-panel.confirm */
 const CONFIRM = "同意を取り消してデータを削除する";
+/** @hime5 web.features.dashboard.guild-settings.ui.revoke-panel.results */
 const RESULTS = {
   withdrawing: Option.none(),
   forbidden: FORBIDDEN,

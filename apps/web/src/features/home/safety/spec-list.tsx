@@ -5,6 +5,7 @@ import { SpecField } from "#/features/home/safety/spec-field";
 import { Embed } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.safety.spec-list.specs */
 const SPECS = [
   {
     label: "Discord への操作",

@@ -5,6 +5,7 @@ import { ConnectedAppRow } from "#/features/dashboard/overview/ui/connected-app-
 import type { ConnectedApp } from "#/shared/auth/index.server";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.dashboard.overview.ui.connected-app-panel.title */
 const TITLE = "つないでいるアプリ";
 
 export const ConnectedAppPanel = ({

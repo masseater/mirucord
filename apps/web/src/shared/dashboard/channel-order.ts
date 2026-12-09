@@ -3,6 +3,7 @@ import { Array, Order } from "effect";
 
 import { VOICE_TYPES } from "#/shared/guild-ingest";
 
+/** @hime5 web.shared.dashboard.channel-order.positioned */
 export type Positioned = Readonly<{ id: string; type: ChannelType; position: number }>;
 
 const byVoice: Order.Order<Positioned> = Order.mapInput(Order.Boolean, ({ type }: Positioned) =>

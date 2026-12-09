@@ -7,6 +7,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+/** @hime5 web.shared.db.generated.auth-table.user */
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -24,6 +25,7 @@ export const user = sqliteTable("user", {
     .notNull(),
 });
 
+/** @hime5 web.shared.db.generated.auth-table.session */
 export const session = sqliteTable(
   "session",
   {
@@ -45,6 +47,7 @@ export const session = sqliteTable(
   (table) => [index("session_userId_idx").on(table.userId)],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.account */
 export const account = sqliteTable(
   "account",
   {
@@ -75,6 +78,7 @@ export const account = sqliteTable(
   (table) => [index("account_userId_idx").on(table.userId)],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.verification */
 export const verification = sqliteTable(
   "verification",
   {
@@ -93,6 +97,7 @@ export const verification = sqliteTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.jwks */
 export const jwks = sqliteTable("jwks", {
   id: text("id").primaryKey(),
   publicKey: text("public_key").notNull(),
@@ -103,6 +108,7 @@ export const jwks = sqliteTable("jwks", {
   crv: text("crv"),
 });
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-client */
 export const oauthClient = sqliteTable(
   "oauth_client",
   {
@@ -153,6 +159,7 @@ export const oauthClient = sqliteTable(
   (table) => [index("oauthClient_userId_idx").on(table.userId)],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-resource */
 export const oauthResource = sqliteTable("oauth_resource", {
   id: text("id").primaryKey(),
   identifier: text("identifier").notNull().unique(),
@@ -173,6 +180,7 @@ export const oauthResource = sqliteTable("oauth_resource", {
   metadata: text("metadata", { mode: "json" }),
 });
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-client-resource */
 export const oauthClientResource = sqliteTable(
   "oauth_client_resource",
   {
@@ -196,6 +204,7 @@ export const oauthClientResource = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-refresh-token */
 export const oauthRefreshToken = sqliteTable(
   "oauth_refresh_token",
   {
@@ -238,6 +247,7 @@ export const oauthRefreshToken = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-access-token */
 export const oauthAccessToken = sqliteTable(
   "oauth_access_token",
   {
@@ -276,6 +286,7 @@ export const oauthAccessToken = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-consent */
 export const oauthConsent = sqliteTable(
   "oauth_consent",
   {
@@ -299,11 +310,13 @@ export const oauthConsent = sqliteTable(
   ],
 );
 
+/** @hime5 web.shared.db.generated.auth-table.oauth-client-assertion */
 export const oauthClientAssertion = sqliteTable("oauth_client_assertion", {
   id: text("id").primaryKey(),
   expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 });
 
+/** @hime5 web.shared.db.generated.auth-table.auth-relations */
 export const authRelations = defineRelationsPart(
   {
     user,

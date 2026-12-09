@@ -10,19 +10,27 @@ import { vectorLedger } from "#/shared/guild-message/api/vector-ledger.server";
 import { searchableTexts } from "#/shared/guild-message/lib/search-tokens.server";
 import { guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.embed-batch */
 const EMBED_BATCH = 50;
+/** @hime5 web.shared.guild-message.api.vector-embed-server.batches-per-run */
 const BATCHES_PER_RUN = 4;
+/** @hime5 web.shared.guild-message.api.vector-embed-server.run-size */
 const RUN_SIZE = EMBED_BATCH * BATCHES_PER_RUN;
+/** @hime5 web.shared.guild-message.api.vector-embed-server.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.api.vector-embed-server.text-separator */
 const TEXT_SEPARATOR = "\n";
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.keys */
 export type Keys = Readonly<{ guildId: string; key: CryptoKey }>;
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.embed-outcome */
 export type EmbedOutcome =
   | Readonly<{ status: "done" }>
   | Readonly<{ status: "more" }>
   | Readonly<{ status: "waiting"; until: number }>;
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.pending-row */
 type PendingRow = Readonly<{
   id: string;
   channelId: string;
@@ -30,6 +38,7 @@ type PendingRow = Readonly<{
   version: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.embedding */
 type Embedding = Readonly<{ row: PendingRow; text: string }>;
 
 export const vectorContext = ({
@@ -85,8 +94,10 @@ const sealVector = (keys: Keys, row: PendingRow, vector: Uint8Array): Effect.Eff
     context: vectorContext({ guildId: keys.guildId, messageId: row.id }),
   });
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.batch */
 type Batch = Readonly<{ db: DrizzleSqliteDODatabase; keys: Keys }>;
 
+/** @hime5 web.shared.guild-message.api.vector-embed-server.embedded */
 type Embedded = Readonly<{ row: PendingRow; vector: Quantized }>;
 
 const storeVectors = Effect.fnUntraced(function* storeVectors(

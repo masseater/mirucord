@@ -31,11 +31,15 @@ import type {
 } from "#/shared/dashboard/index.server";
 import type { GuildIngest } from "#/shared/guild-ingest";
 
+/** @hime5 web.shared.dashboard.dashboard.guild-page-key */
 export type GuildPageKey = readonly ["dashboard", string];
 
+/** @hime5 web.shared.dashboard.dashboard.forum-posts-key */
 export type ForumPostsKey = readonly ["dashboard", string, "forum", string];
 
+/** @hime5 web.shared.dashboard.dashboard.busy-poll-seconds */
 const BUSY_POLL_SECONDS = 5;
+/** @hime5 web.shared.dashboard.dashboard.busy-poll */
 const BUSY_POLL = Duration.seconds(BUSY_POLL_SECONDS);
 const BUSY: ReadonlySet<GuildIngest> = new Set(["withdrawing", "waiting", "backfilling"]);
 
@@ -52,12 +56,16 @@ const pollWhileBusy = (dashboard: Option.Option<Dashboard>): number | false =>
     Option.match({ onNone: () => false, onSome: () => Duration.toMillis(BUSY_POLL) }),
   );
 
+/** @hime5 web.shared.dashboard.dashboard.guild-input */
 const GuildInput = Schema.Struct({ guildId: Schema.String });
 
+/** @hime5 web.shared.dashboard.dashboard.app-input */
 const AppInput = Schema.Struct({ clientId: Schema.String });
 
+/** @hime5 web.shared.dashboard.dashboard.channel-input */
 const ChannelInput = Schema.Struct({ guildId: Schema.String, channelId: Schema.String });
 
+/** @hime5 web.shared.dashboard.dashboard.consent-input-schema */
 const ConsentInputSchema = Schema.Struct({
   guildId: Schema.String,
   noticeChannelId: Schema.String,
@@ -85,6 +93,7 @@ const postPurge = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(ChannelInput))
   .handler(({ data }) => run(purgeFor(data)));
 
+/** @hime5 web.shared.dashboard.dashboard.dashboard-query */
 export const dashboardQuery = queryOptions({
   queryKey: ["dashboard"],
   queryFn: () => getDashboard(),
@@ -100,6 +109,7 @@ export const guildPageQuery = (
     queryFn: () => getGuildPage({ data: { guildId } }),
   });
 
+/** @hime5 web.shared.dashboard.dashboard.forum-posts-outcome */
 export type ForumPostsOutcome = ForumPostsResult | SignedOut;
 
 export const forumPostsQuery = ({

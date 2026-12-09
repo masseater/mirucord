@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Mascot } from "#/shared/brand";
 import { SERVICE_NAME } from "#/shared/config";
 
+/** @hime5 web.shared.ui.app-frame.brand-link.brand */
 const BRAND = SERVICE_NAME;
 
 export const BrandLink = (): ReactNode => (

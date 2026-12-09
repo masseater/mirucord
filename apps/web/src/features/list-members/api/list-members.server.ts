@@ -25,10 +25,11 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-import { ConsentOutput } from "#/shared/scope";
+import { CONSENT, ConsentOutput } from "#/shared/scope";
 import { withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.list-members.api.list-members-server.linked-account */
 const LinkedAccount = Schema.Struct({
   type: Schema.String,
   name: Schema.String,
@@ -36,6 +37,7 @@ const LinkedAccount = Schema.Struct({
   publishedAt: Schema.String,
 });
 
+/** @hime5 web.features.list-members.api.list-members-server.list-members-input */
 const ListMembersInput = Schema.Struct({
   serverId: Schema.String,
   userIds: Schema.optionalKey(
@@ -54,6 +56,7 @@ const ListMembersInput = Schema.Struct({
   offset: Offset,
 });
 
+/** @hime5 web.features.list-members.api.list-members-server.member */
 const Member = Schema.Struct({
   id: Schema.String,
   username: Schema.String,
@@ -69,12 +72,14 @@ const Member = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.list-members.api.list-members-server.list-members-output */
 const ListMembersOutput = Schema.Struct({
   ingest: ConsentOutput,
   total: Schema.Int,
   members: Schema.Array(Member),
 });
 
+/** @hime5 web.features.list-members.api.list-members-server.list-members-tool */
 const LIST_MEMBERS_TOOL = {
   name: "list_members",
   title: "List members",
@@ -85,6 +90,7 @@ const LIST_MEMBERS_TOOL = {
 
 type MemberView = (typeof ListMembersOutput.Type)["members"][number];
 
+/** @hime5 web.features.list-members.api.list-members-server.member-request */
 type MemberRequest = Readonly<{ scope: GuildScope; input: typeof ListMembersInput.Type }>;
 
 const isoOf = (at: number | null): string | null =>
@@ -209,9 +215,9 @@ const listMembers =
   (discordUserId: string) =>
   (input: typeof ListMembersInput.Type): Promise<CallToolResult> =>
     withScope({ guildId: input.serverId, discordUserId })((scope) => {
-      if (scope.guild.consent !== "consented") {
+      if (scope.guild.consent !== CONSENT.consented) {
         return structuredResult({
-          ingest: "notConsented",
+          ingest: CONSENT.notConsented,
           total: 0,
           members: [],
         } satisfies typeof ListMembersOutput.Type);

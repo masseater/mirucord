@@ -4,8 +4,10 @@ import { db, guild } from "#/shared/db/index.server";
 import { botInviteUrl } from "#/shared/discord/index.server";
 import { guildLimit } from "#/shared/guild-ingest/guild-membership.server";
 
+/** @hime5 web.features.home.steps.api.invite-server.no-guilds */
 const NO_GUILDS = 0;
 
+/** @hime5 web.features.home.steps.api.invite-server.invite */
 export type Invite =
   | Readonly<{ status: "open"; url: string; remaining: number }>
   | Readonly<{ status: "full"; limit: number }>;

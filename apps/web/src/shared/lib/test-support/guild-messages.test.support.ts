@@ -6,15 +6,24 @@ import { db, guild, ingestConsent } from "#/shared/db/index.server";
 import { guildStore, queryTokens, searchMessages } from "#/shared/guild-message/index.server";
 import type { IndexedMessage, StoredRow } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.owner */
 const OWNER = "901";
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.text-channel */
 export const TEXT_CHANNEL = ChannelType.GuildText;
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.seeded */
 const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.seeded-at */
 const SEEDED_AT = DateTime.toEpochMillis(SEEDED);
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.read-limit */
 const READ_LIMIT = 200;
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.search-limit */
 const SEARCH_LIMIT = 200;
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.unbounded */
 const UNBOUNDED = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.newest */
 const NEWEST = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.shared.lib.test-support.guild-messages-support.guild-channel */
 export type GuildChannel = Readonly<{ guildId: string; channelId: string }>;
 
 export const storedMessage = (

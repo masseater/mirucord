@@ -2,6 +2,7 @@ import { Effect, Function } from "effect";
 
 import { seal, unseal } from "./text-envelope.server.ts";
 
+/** @hime5 web.shared.crypto.typed-envelope-server.data-first-arity */
 const DATA_FIRST_ARITY = 3;
 
 export interface Sealer<Body, Address> {

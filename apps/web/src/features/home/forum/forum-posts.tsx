@@ -5,6 +5,7 @@ import { ForumPost } from "#/features/home/forum/forum-post";
 import { Mascot } from "#/shared/brand";
 import { MEMBERS } from "#/shared/chat-scene";
 
+/** @hime5 web.features.home.forum.forum-posts.posts */
 const POSTS = [
   {
     tags: [

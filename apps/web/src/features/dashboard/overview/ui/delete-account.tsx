@@ -9,9 +9,13 @@ import { FeedbackLine, fixable } from "#/shared/dashboard";
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.overview.ui.delete-account.summary */
 const SUMMARY = "アカウントを削除する";
+/** @hime5 web.features.dashboard.overview.ui.delete-account.detail */
 const DETAIL = "元に戻せません";
+/** @hime5 web.features.dashboard.overview.ui.delete-account.confirm */
 const CONFIRM = "アカウントを削除";
+/** @hime5 web.features.dashboard.overview.ui.delete-account.failed */
 const FAILED = fixable("signIn")("削除できませんでした");
 
 export const DeleteAccount = (): ReactNode => {

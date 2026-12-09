@@ -14,12 +14,14 @@ import { guildStore } from "#/shared/guild-message/index.server";
 import type { ConsentDetail } from "#/shared/scope/index";
 import { loadConsentDetail } from "#/shared/scope/index.server";
 
+/** @hime5 web.shared.dashboard.guild-settings-server.consented-channels */
 export type ConsentedChannels = Readonly<{
   categories: readonly SettingsCategory[];
   channels: readonly SettingsChannel[];
   consent: ConsentDetail;
 }>;
 
+/** @hime5 web.shared.dashboard.guild-settings-server.guild-settings */
 export type GuildSettings = Readonly<{
   id: string;
   name: string;

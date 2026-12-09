@@ -15,6 +15,7 @@ import { botReader } from "#/shared/guild-ingest/bot-readable.server";
 import type { BotView } from "#/shared/guild-ingest/bot-readable.server";
 import { STORED_TYPES, THREAD_PARENT_TYPES } from "#/shared/guild-ingest/channel-kind";
 
+/** @hime5 web.shared.guild-ingest.channel-listing-server.channel-listing */
 export type ChannelListing = Readonly<{
   stored: readonly DiscordChannel[];
   readable: readonly string[];
@@ -23,8 +24,10 @@ export type ChannelListing = Readonly<{
   unlisted: readonly string[];
 }>;
 
+/** @hime5 web.shared.guild-ingest.channel-listing-server.channel-sync */
 export type ChannelSync = ChannelListing & Readonly<{ discordGuild: DiscordGuild }>;
 
+/** @hime5 web.shared.guild-ingest.channel-listing-server.archived-listing */
 type ArchivedListing =
   | Readonly<{ status: "listed"; threads: readonly DiscordChannel[] }>
   | Readonly<{ status: "forbidden"; parentId: string }>;

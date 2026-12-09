@@ -1,7 +1,9 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+/** @hime5 web.shared.guild-message.model.voice-session-schema.precisions */
 export const PRECISIONS = ["exact", "noLaterThan"] as const;
 
+/** @hime5 web.shared.guild-message.model.voice-session-schema.voice-session */
 export const voiceSession = sqliteTable(
   "voice_session",
   {

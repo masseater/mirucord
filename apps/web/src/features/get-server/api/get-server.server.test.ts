@@ -17,11 +17,15 @@ import { registerGetServer } from "./get-server.server.ts";
 
 const callTool = userToolCaller([registerGetServer]);
 
+/** @hime5 web.test.features.get-server.api.get-server-server.stored-at */
 const StoredAt = Schema.NullOr(Schema.String);
+/** @hime5 web.test.features.get-server.api.get-server-server.oldest-channel */
 const OldestChannel = Schema.Struct({ id: Schema.String, oldestStoredAt: StoredAt });
+/** @hime5 web.test.features.get-server.api.get-server-server.oldest */
 const Oldest = Schema.Struct({ channels: Schema.Array(OldestChannel) });
 const decodeOldest = Schema.decodeUnknownEffect(Oldest);
 
+/** @hime5 web.test.features.get-server.api.get-server-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

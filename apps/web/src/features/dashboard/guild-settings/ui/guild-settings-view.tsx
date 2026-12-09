@@ -6,6 +6,7 @@ import { GrantedPanels } from "#/features/dashboard/guild-settings/ui/granted-pa
 import type { GuildSettings } from "#/shared/dashboard/index.server";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.guild-settings-view.tip */
 const TIP = {
   awaiting: "よければ同意してね",
   waiting: "思い出を集めてるよ",

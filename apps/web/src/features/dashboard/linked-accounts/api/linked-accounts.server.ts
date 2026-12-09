@@ -14,8 +14,10 @@ import type {
 import { withSignedInAccount } from "#/shared/dashboard/dashboard.server";
 import type { SignedOut } from "#/shared/dashboard/dashboard.server";
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-accounts-server.linked-accounts-page */
 export type LinkedAccountsPage = LinkedAccounts | SignedOut;
 
+/** @hime5 web.features.dashboard.linked-accounts.api.linked-accounts-server.done-result */
 export type DoneResult = SignedOut | Readonly<{ status: "done" }>;
 
 const DONE: DoneResult = { status: "done" };

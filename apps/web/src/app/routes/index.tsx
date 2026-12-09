@@ -3,11 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomePage, loadHomePage } from "#/app/home";
 import { MASCOT_NAME, SERVICE_NAME, SITE_ORIGIN } from "#/shared/config";
 
+import type { RouterContext } from "./__root.tsx";
+
+/** @hime5 web.app.routes.title */
 const TITLE = `${SERVICE_NAME} | Discord の思い出を${MASCOT_NAME}と見つけよう`;
+/** @hime5 web.app.routes.description */
 const DESCRIPTION = `Discord サーバーの昔の会話や名場面を${MASCOT_NAME}がさがしてきます。${MASCOT_NAME}を招待するだけで使えます。`;
 
+/** @hime5 web.app.routes.route */
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => loadHomePage(context.queryClient),
+  loader: ({ context }: { readonly context: RouterContext }) => loadHomePage(context.queryClient),
   head: () => ({
     meta: [
       { title: TITLE },

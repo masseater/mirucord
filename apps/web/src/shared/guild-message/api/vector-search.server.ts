@@ -16,12 +16,18 @@ import type { SealedEntry } from "#/shared/guild-message/lib/search-segment";
 import { decodeBlock } from "#/shared/guild-message/lib/vector-block";
 import type { VectorBlock } from "#/shared/guild-message/lib/vector-block";
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.probe-share */
 const PROBE_SHARE = 0.05;
+/** @hime5 web.shared.guild-message.api.vector-search-server.min-probes */
 const MIN_PROBES = 1;
+/** @hime5 web.shared.guild-message.api.vector-search-server.single-cluster */
 const SINGLE_CLUSTER = 1;
+/** @hime5 web.shared.guild-message.api.vector-search-server.first-cluster */
 const FIRST_CLUSTER = 0;
+/** @hime5 web.shared.guild-message.api.vector-search-server.one-file */
 const ONE_FILE = 1;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.similar-request */
 export type SimilarRequest = Readonly<{
   guildId: string;
   key: CryptoKey;
@@ -30,17 +36,22 @@ export type SimilarRequest = Readonly<{
   limit: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.similar-entry */
 export type SimilarEntry = SealedEntry & Readonly<{ score: number }>;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.similar-result */
 export type SimilarResult = Readonly<{
   entries: readonly SimilarEntry[];
   stats: Readonly<{ segments: number; files: number; vectors: number }>;
 }>;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.scored-hit */
 type ScoredHit = Readonly<{ segment: string; ordinal: number; score: number }>;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.vector-segment */
 type VectorSegment = Readonly<{ entry: SegmentEntry; vectors: SegmentVectors }>;
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.scanned */
 type Scanned = Readonly<{ hits: readonly ScoredHit[]; files: number; vectors: number }>;
 
 const byScore = Order.flip(Order.mapInput(Number.Order, ({ score }: ScoredHit) => score));
@@ -62,6 +73,7 @@ const readBlock = (
     ),
   );
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.scan */
 type Scan = Readonly<{
   request: SimilarRequest;
   segment: string;
@@ -87,6 +99,7 @@ const scoreBlock = ({ request, segment, keep }: Scan, block: VectorBlock): reado
     })),
   );
 
+/** @hime5 web.shared.guild-message.api.vector-search-server.probe */
 type Probe = Readonly<{ segment: VectorSegment; cluster: number }>;
 
 const scanProbe = (

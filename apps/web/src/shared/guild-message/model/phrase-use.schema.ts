@@ -1,5 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+/** @hime5 web.shared.guild-message.model.phrase-use-schema.phrase-use */
 export const phraseUse = sqliteTable(
   "phrase_use",
   {

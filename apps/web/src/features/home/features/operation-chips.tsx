@@ -2,6 +2,7 @@ import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.features.home.features.operation-chips.operations */
 const OPERATIONS = [
   { label: "検索", allowed: true },
   { label: "閲覧", allowed: true },

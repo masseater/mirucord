@@ -9,23 +9,40 @@ import { nearestRows } from "./nearest.ts";
 import { blockOf, decodeBlock, encodeBlock, entriesOf } from "./vector-block.ts";
 import type { VectorEntry } from "./vector-block.ts";
 
+/** @hime5 web.test.shared.guild-message.lib.vector-index.row-count */
 const ROW_COUNT = 3;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.group-count */
 const GROUP_COUNT = 4;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.first */
 const FIRST = 0;
 const countUp = (length: number): readonly number[] => Array.makeBy(length, (index) => index);
+/** @hime5 web.test.shared.guild-message.lib.vector-index.rows */
 const ROWS = countUp(ROW_COUNT);
+/** @hime5 web.test.shared.guild-message.lib.vector-index.groups */
 const GROUPS = countUp(GROUP_COUNT);
+/** @hime5 web.test.shared.guild-message.lib.vector-index.noise-step */
 const NOISE_STEP = 7;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.noise-mod */
 const NOISE_MOD = 13;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.noise-scale */
 const NOISE_SCALE = 1000;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.one */
 const ONE = 1;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.second */
 const SECOND = 1;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.query-noise */
 const QUERY_NOISE = 9;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.ms */
 const MS = 1000;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.members-per-group */
 const MEMBERS_PER_GROUP = 1100;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.member-spread */
 const MEMBER_SPREAD = 90;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.axes-per-group */
 const AXES_PER_GROUP = 2;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.large-index-timeout */
 const LARGE_INDEX_TIMEOUT = 60_000;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.nothing */
 const NOTHING = 0;
 
 const axis = (index: number, noise: number): readonly number[] =>
@@ -118,6 +135,7 @@ const largeIndex: readonly VectorEntry[] = pipe(
   ),
 );
 
+/** @hime5 web.test.shared.guild-message.lib.vector-index.cluster */
 type Cluster = readonly VectorEntry[];
 
 const groupsIn = (cluster: Cluster): number =>

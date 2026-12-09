@@ -9,8 +9,10 @@ import type { ChannelKind } from "#/shared/discord";
 import { forumRowOf, ingestOf, kindOf, LISTED_TYPES } from "#/shared/guild-ingest";
 import type { ChannelIngest, IngestRow, ConsentScope } from "#/shared/guild-ingest";
 
+/** @hime5 web.shared.dashboard.settings-channels-server.uncategorized */
 const UNCATEGORIZED = "";
 
+/** @hime5 web.shared.dashboard.settings-channels-server.settings-channel */
 export type SettingsChannel =
   | Readonly<{
       kind: Exclude<ChannelKind, "forum">;
@@ -30,8 +32,10 @@ export type SettingsChannel =
       posts: number;
     }>;
 
+/** @hime5 web.shared.dashboard.settings-channels-server.settings-category */
 export type SettingsCategory = Readonly<{ id: string; name: string }>;
 
+/** @hime5 web.shared.dashboard.settings-channels-server.stored-row */
 type StoredRow = IngestRow &
   Readonly<{
     id: string;
@@ -42,6 +46,7 @@ type StoredRow = IngestRow &
     botPost: (typeof channel.$inferSelect)["botPost"];
   }>;
 
+/** @hime5 web.shared.dashboard.settings-channels-server.settings-channels */
 export type SettingsChannels = Readonly<{
   categories: readonly SettingsCategory[];
   channels: readonly SettingsChannel[];

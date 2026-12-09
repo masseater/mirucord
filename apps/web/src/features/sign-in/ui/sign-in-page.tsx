@@ -8,6 +8,7 @@ import { AppFrame } from "#/shared/ui/app-frame";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.sign-in.ui.sign-in-page.title */
 const TITLE = `${SERVICE_NAME} にログイン`;
 
 const callbackUrlOf = (search: string): string | undefined =>

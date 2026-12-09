@@ -16,6 +16,7 @@ export const invalidOf = ({
 }: Readonly<{ head: SearchHead; segment: string }>): ReadonlySet<number> =>
   new Set(Option.getOrElse(Record.get(head.invalid, segment), () => []));
 
+/** @hime5 web.shared.guild-message.api.search-shard-set-server.shard-set */
 export type ShardSet = Readonly<{
   count: number;
   shardAt: (shard: number) => Option.Option<ArrayBuffer>;

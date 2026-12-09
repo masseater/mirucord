@@ -12,6 +12,7 @@ import { refreshPendingIngest } from "#/shared/guild-ingest/consent-scope.server
 
 type ChannelRow = typeof channel.$inferInsert;
 
+/** @hime5 web.features.ingest-messages.api.sync-channels-server.first-position */
 const FIRST_POSITION = 0;
 const READABLE: BotAccess = { status: "readable" };
 
@@ -57,6 +58,7 @@ const loadAccess = (guildId: string): Effect.Effect<ReadonlyMap<string, BotAcces
     ),
   );
 
+/** @hime5 web.features.ingest-messages.api.sync-channels-server.upsert-batch */
 const UPSERT_BATCH = 50;
 
 const upsertChannels = (sync: ChannelSync): Effect.Effect<void> =>

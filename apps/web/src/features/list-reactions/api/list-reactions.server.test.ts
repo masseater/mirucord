@@ -21,31 +21,49 @@ import { registerListReactions } from "./list-reactions.server.ts";
 
 const callTool = userToolCaller([registerListReactions]);
 
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.carol */
 const CAROL = "803";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.post */
 const POST = "811";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.poll */
 const POLL = "812";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.gone */
 const GONE = "813";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.secret */
 const SECRET = "814";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.answer */
 const ANSWER = 1;
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.not-burst */
 const NOT_BURST = 0;
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.not-found */
 const NOT_FOUND = 404;
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.morning */
 const MORNING = DateTime.makeUnsafe("2026-11-01T09:00:00Z");
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.noon */
 const NOON = DateTime.makeUnsafe("2026-11-01T12:00:00Z");
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.no-live */
 const NO_LIVE = Option.getOrNull(Option.none());
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.no-emoji-id */
 const NO_EMOJI_ID = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.insert-reaction */
 const INSERT_REACTION =
   "INSERT INTO reaction (messageId, channelId, userId, messageAuthorId, emoji, burst, reactedAt) VALUES (?, ?, ?, ?, ?, ?, ?)";
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.insert-vote */
 const INSERT_VOTE =
   "INSERT INTO poll_vote (messageId, channelId, userId, answerId, votedAt) VALUES (?, ?, ?, ?, ?)";
 
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.seeded-reactions */
 const SEEDED_REACTIONS: readonly (readonly (string | number)[])[] = [
   [POST, A_OPEN, ALICE, BOB, "👍", NOT_BURST, DateTime.toEpochMillis(MORNING)],
   [POST, A_OPEN, CAROL, BOB, "miku:555", NOT_BURST, DateTime.toEpochMillis(NOON)],
   [SECRET, A_STAFF, ALICE, BOB, "👍", NOT_BURST, DateTime.toEpochMillis(NOON)],
 ];
 
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.page */
 const Page = Schema.Struct({
   ingest: Schema.String,
   nextCursor: Schema.optionalKey(Schema.String),
@@ -82,6 +100,7 @@ const seedReactions = (): Promise<void> =>
 
 const api = (path: string): string => `${RouteBases.api}${decodeURIComponent(path)}`;
 
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.discord-poll */
 const discordPoll = [
   http.get(api(Routes.channelMessage(A_OPEN, POLL)), () =>
     HttpResponse.json({
@@ -103,6 +122,7 @@ const discordPoll = [
   ),
 ];
 
+/** @hime5 web.test.features.list-reactions.api.list-reactions-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

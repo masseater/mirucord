@@ -11,17 +11,27 @@ import { channel, db, guild } from "#/shared/db/index.server";
 
 import { catchUpGuild, resyncGuilds } from "./resync.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.resync-server.bot */
 const BOT = "900";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.kept */
 const KEPT = "700";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.joined */
 const JOINED = "710";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.departed */
 const DEPARTED = "720";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.discord */
 const DISCORD = "https://discord.com/api/v10";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.direct-channel */
 const DIRECT_CHANNEL = "990";
+/** @hime5 web.test.features.ingest-messages.api.resync-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.features.ingest-messages.api.resync-server.network */
 const network = setupNetwork();
 
+/** @hime5 web.test.features.ingest-messages.api.resync-server.welcomed */
 const welcomed: string[] = [];
 
 const storedGuilds = (): Promise<readonly Readonly<{ id: string; name: string }>[]> =>

@@ -37,6 +37,7 @@ const queuedBy = (
     );
   });
 
+/** @hime5 web.test.features.ingest-messages.api.consent-scope-server.network */
 const network = setupNetwork();
 
 const discordPathsDuring = <Failure>(

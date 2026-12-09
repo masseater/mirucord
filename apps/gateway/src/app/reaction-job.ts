@@ -6,12 +6,14 @@ import { Array, Match, Option, Schema } from "effect";
 
 import { mergeByGuild } from "./guild-batch.ts";
 
+/** @hime5 gateway.app.reaction-job.target */
 const Target = {
   guild_id: Schema.optionalKey(Schema.String),
   channel_id: Schema.String,
   message_id: Schema.String,
 };
 
+/** @hime5 gateway.app.reaction-job.reaction-event */
 const ReactionEvent = Schema.Struct({
   ...Target,
   user_id: Schema.String,
@@ -20,6 +22,7 @@ const ReactionEvent = Schema.Struct({
   burst: Schema.optional(Schema.Boolean),
 });
 
+/** @hime5 gateway.app.reaction-job.clear-event */
 const ClearEvent = Schema.Struct({ ...Target, emoji: Schema.optional(Emoji) });
 
 const VoteEvent = Schema.Struct({
@@ -32,6 +35,7 @@ const decodeReaction = Schema.decodeOption(ReactionEvent);
 const decodeClear = Schema.decodeOption(ClearEvent);
 const decodeVote = Schema.decodeOption(VoteEvent);
 
+/** @hime5 gateway.app.reaction-job.targeted */
 type Targeted = Readonly<{
   guild_id?: string | undefined;
   channel_id: string;

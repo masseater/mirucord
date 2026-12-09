@@ -2,6 +2,7 @@ import { CDNRoutes, ImageFormat, RouteBases } from "discord-api-types/v10";
 import { Array, Option } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.shared.dashboard.ui.guild-icon.icon-size */
 const ICON_SIZE = 96;
 
 const iconUrl = (guildId: string, icon: string): string =>

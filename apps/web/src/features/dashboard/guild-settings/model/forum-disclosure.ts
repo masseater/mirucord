@@ -2,10 +2,12 @@ import { useAtom } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { useCallback } from "react";
 
+/** @hime5 web.features.dashboard.guild-settings.model.forum-disclosure.forum-disclosure */
 export type ForumDisclosure = Readonly<{ status: "closed" }> | Readonly<{ status: "open" }>;
 
 const CLOSED: ForumDisclosure = { status: "closed" };
 const OPEN: ForumDisclosure = { status: "open" };
+/** @hime5 web.features.dashboard.guild-settings.model.forum-disclosure.toggled */
 const TOGGLED = { closed: OPEN, open: CLOSED } as const;
 
 const forumDisclosureAtom = Atom.family((channelId: string) =>

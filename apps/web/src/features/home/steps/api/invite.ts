@@ -8,6 +8,7 @@ import type { Invite } from "#/features/home/steps/api/invite.server";
 
 const getInvite = createServerFn({ method: "GET" }).handler(() => run(invite));
 
+/** @hime5 web.features.home.steps.api.invite.invite-query */
 export const inviteQuery = queryOptions({
   queryKey: ["invite"],
   queryFn: () => getInvite(),

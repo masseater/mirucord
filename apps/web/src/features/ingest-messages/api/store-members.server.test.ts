@@ -8,16 +8,26 @@ import { departGatewayMembers, storeGatewayMembers, syncMembers } from "./store-
 import { seedMemberGuild, storedMembers } from "./stored-members.test.support.ts";
 import type { StoredRow } from "./stored-members.test.support.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.guild */
 const GUILD = "800";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.quiet-guild */
 const QUIET_GUILD = "810";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.notice-channel */
 const NOTICE_CHANNEL = "820";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.joined */
 const JOINED = "2026-09-01T00:00:00.000Z";
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.joined-at */
 const JOINED_AT = DateTime.toEpochMillis(DateTime.makeUnsafe(JOINED));
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.still-here */
 const STILL_HERE = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.no-consent */
 const NO_CONSENT = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.listed */
 const LISTED = [
   {
     user: { id: ALICE, username: "alice", global_name: "アリス" },
@@ -28,6 +38,7 @@ const LISTED = [
   { user: { id: BOB, username: "bob" }, roles: [], joined_at: JOINED },
 ];
 
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

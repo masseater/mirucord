@@ -7,6 +7,7 @@ import { runTraced } from "#/shared/observability/index.server";
 import { CONSENTS } from "#/shared/scope";
 import { DISCORD_UNAVAILABLE, readableGuilds } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.list-servers.api.list-servers-server.server */
 const Server = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -15,8 +16,10 @@ const Server = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.list-servers.api.list-servers-server.list-servers-output */
 const ListServersOutput = Schema.Struct({ servers: Schema.Array(Server) });
 
+/** @hime5 web.features.list-servers.api.list-servers-server.list-servers-tool */
 const LIST_SERVERS_TOOL = {
   name: "list_servers",
   title: "List servers",

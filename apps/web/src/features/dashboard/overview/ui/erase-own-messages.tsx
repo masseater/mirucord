@@ -15,10 +15,15 @@ import {
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.overview.ui.erase-own-messages.summary */
 const SUMMARY = "自分の投稿を削除する";
+/** @hime5 web.features.dashboard.overview.ui.erase-own-messages.irreversible */
 const IRREVERSIBLE = "元に戻せません";
+/** @hime5 web.features.dashboard.overview.ui.erase-own-messages.discord-kept */
 const DISCORD_KEPT = "Discord の投稿は残ります";
+/** @hime5 web.features.dashboard.overview.ui.erase-own-messages.confirm */
 const CONFIRM = "自分の投稿を削除";
+/** @hime5 web.features.dashboard.overview.ui.erase-own-messages.results */
 const RESULTS = {
   erased: success("削除しました"),
   notFound: failure("このサーバーは見つかりません"),

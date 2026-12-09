@@ -4,8 +4,11 @@ import { Mascot } from "#/shared/brand";
 import { ActionLinks } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.hero.channel-welcome.lead */
 const LEAD = "みんなの思い出を";
+/** @hime5 web.features.home.hero.channel-welcome.focus */
 const FOCUS = `${MASCOT_NAME}と見つけよう`;
+/** @hime5 web.features.home.hero.channel-welcome.how */
 const HOW = { href: "#how", label: "しくみを見る" };
 
 export const ChannelWelcome = (): ReactNode => (

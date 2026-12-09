@@ -1,5 +1,6 @@
 import { ChannelType } from "discord-api-types/v10";
 
+/** @hime5 web.shared.discord.channel-kind.channel-kind */
 export type ChannelKind = "text" | "announcement" | "voice" | "stage" | "forum";
 
 export const CATEGORY_TYPES: ReadonlySet<ChannelType> = new Set([ChannelType.GuildCategory]);

@@ -3,9 +3,12 @@ import { Array, Function, Option, pipe } from "effect";
 import type { GuildSettings } from "#/shared/dashboard/index.server";
 import { isNoticeCandidate } from "#/shared/guild-ingest";
 
+/** @hime5 web.features.dashboard.guild-settings.model.consent-draft.data-first-arity */
 const DATA_FIRST_ARITY = 2;
+/** @hime5 web.features.dashboard.guild-settings.model.consent-draft.no-channel */
 export const NO_CHANNEL = "";
 
+/** @hime5 web.features.dashboard.guild-settings.model.consent-draft.consent-draft */
 export type ConsentDraft =
   | Readonly<{ status: "untouched" }>
   | Readonly<{ status: "edited"; noticeChannelId: string }>;

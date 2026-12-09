@@ -4,7 +4,9 @@ import { WHY_CHANNEL, MEMBERS, BOT, memberAuthor } from "#/shared/chat-scene";
 import type { Scene } from "#/shared/chat-scene";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.problem.problem-scene.guide */
 const GUIDE = "あの話どこだっけ…？";
+/** @hime5 web.features.home.problem.problem-scene.asker */
 const ASKER = memberAuthor(MEMBERS.yui);
 
 export const PROBLEM_SCENE: Scene = {

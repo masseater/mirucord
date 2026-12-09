@@ -5,8 +5,10 @@ import { Array, Option, pipe } from "effect";
 import type { AuthorPage, SealedMessage } from "#/shared/guild-message/api/store-types";
 import { guildMessage, SEALED_COLUMNS } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.author-queries-server.author-page */
 const AUTHOR_PAGE = 200;
 
+/** @hime5 web.shared.guild-message.api.author-queries-server.cursor */
 type Cursor = Readonly<{ olderThan: Option.Option<number>; found: readonly SealedMessage[] }>;
 
 const authoredAt = (

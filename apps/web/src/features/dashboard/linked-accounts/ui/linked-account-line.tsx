@@ -4,6 +4,7 @@ import { Pill } from "#/shared/dashboard";
 import type { PublicConnection } from "#/shared/discord/index.server";
 import { IconLine } from "#/shared/ui/icon-line";
 
+/** @hime5 web.features.dashboard.linked-accounts.ui.linked-account-line.verified */
 const VERIFIED = "確認済み";
 
 export const LinkedAccountLine = ({

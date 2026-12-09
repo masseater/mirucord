@@ -9,8 +9,10 @@ import { Base64 } from "effect/encoding";
 
 import { PAGE_HEADERS, pagePolicy } from "#/shared/config";
 
+/** @hime5 web.app.start.nonce-bytes */
 const NONCE_BYTES = 16;
 
+/** @hime5 web.app.start.page-headers */
 const pageHeaders = createMiddleware().server(({ next }) =>
   run(
     Effect.gen(function* secure() {
@@ -26,6 +28,7 @@ const pageHeaders = createMiddleware().server(({ next }) =>
   ),
 );
 
+/** @hime5 web.app.start.start-instance */
 export const startInstance = createStart(() => ({
   requestMiddleware: [requestSpan, pageHeaders],
   functionMiddleware: [serverFnSpan],

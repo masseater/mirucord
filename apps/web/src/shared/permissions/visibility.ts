@@ -6,6 +6,7 @@ import { THREAD_TYPES } from "#/shared/discord";
 import { canReadHistory, canSendMessages } from "./permissions.ts";
 import type { Overwrite, ReaderContext } from "./permissions.ts";
 
+/** @hime5 web.shared.permissions.visibility.guild-channel */
 export type GuildChannel = Readonly<{
   id: string;
   parentId: Option.Option<string>;
@@ -13,6 +14,7 @@ export type GuildChannel = Readonly<{
   permissionOverwrites: readonly Overwrite[];
 }>;
 
+/** @hime5 web.shared.permissions.visibility.guild-snapshot */
 export type GuildSnapshot = Readonly<{
   guildId: string;
   ownerId: string;
@@ -20,8 +22,10 @@ export type GuildSnapshot = Readonly<{
   channels: readonly GuildChannel[];
 }>;
 
+/** @hime5 web.shared.permissions.visibility.member */
 export type Member = Readonly<{ userId: string; roleIds: readonly string[] }>;
 
+/** @hime5 web.shared.permissions.visibility.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 const ANY_THREAD_TYPES: ReadonlySet<ChannelType> = new Set([
@@ -31,6 +35,7 @@ const ANY_THREAD_TYPES: ReadonlySet<ChannelType> = new Set([
 
 const isThread = ({ type }: GuildChannel): boolean => ANY_THREAD_TYPES.has(type);
 
+/** @hime5 web.shared.permissions.visibility.channel-check */
 type ChannelCheck = (reader: ReaderContext, overwrites: readonly Overwrite[]) => boolean;
 
 const allowedChannels = (

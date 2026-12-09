@@ -4,6 +4,7 @@ import { Array, Effect } from "effect";
 import { db, guild } from "#/shared/db/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.shared.dashboard.erase-own-messages-server.erase-result */
 export type EraseResult = Readonly<{ status: "erased" }> | Readonly<{ status: "notFound" }>;
 
 export const eraseOwnMessages = ({

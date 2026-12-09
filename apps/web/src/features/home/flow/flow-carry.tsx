@@ -2,8 +2,10 @@ import { cn } from "@r_masseater/masseater-utils/ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.features.home.flow.flow-carry.point */
 export type Point = Readonly<{ left: string; top: string }>;
 
+/** @hime5 web.features.home.flow.flow-carry.chips */
 const CHIPS = [
   { key: "a", leg: "first", tone: "fill-sky-deep" },
   { key: "b", leg: "first", tone: "fill-pink-deep" },

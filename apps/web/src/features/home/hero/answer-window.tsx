@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AnswerBody } from "#/features/home/hero/answer-body";
 import { WindowBar } from "#/features/home/hero/window-bar";
 
+/** @hime5 web.features.home.hero.answer-window.label */
 const LABEL = "AI の画面";
 
 export const AnswerWindow = (): ReactNode => (

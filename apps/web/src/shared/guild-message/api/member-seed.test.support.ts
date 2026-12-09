@@ -7,6 +7,7 @@ import { db, role } from "#/shared/db/index.server";
 import { guildKeys } from "#/shared/guild-message/api/scenario.test.support";
 import { guildStore } from "#/shared/guild-message/api/store-stub.server";
 
+/** @hime5 web.test.shared.guild-message.api.member-seed-support.seed-member */
 export type SeedMember = Readonly<{
   userId: string;
   username: string;
@@ -16,6 +17,7 @@ export type SeedMember = Readonly<{
   leftAt: number | null;
 }>;
 
+/** @hime5 web.test.shared.guild-message.api.member-seed-support.member-seed */
 export type MemberSeed = Readonly<{
   guildId: string;
   members: readonly SeedMember[];
@@ -23,9 +25,12 @@ export type MemberSeed = Readonly<{
   updatedAt: number;
 }>;
 
+/** @hime5 web.test.shared.guild-message.api.member-seed-support.no-global-name */
 const NO_GLOBAL_NAME = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.shared.guild-message.api.member-seed-support.not-bot */
 const NOT_BOT = 0;
 const encodeRoles = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
+/** @hime5 web.test.shared.guild-message.api.member-seed-support.insert-member */
 const INSERT_MEMBER =
   "INSERT INTO member (userId, sealed, roles, bot, joinedAt, leftAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)";
 

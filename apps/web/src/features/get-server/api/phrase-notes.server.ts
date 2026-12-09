@@ -9,12 +9,17 @@ import { openBytes, sealBytes } from "#/shared/crypto/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 import type { PhraseNote } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.features.get-server.api.phrase-notes-server.concurrency */
 const CONCURRENCY = 16;
+/** @hime5 web.features.get-server.api.phrase-notes-server.no-note */
 const NO_NOTE = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.features.get-server.api.phrase-notes-server.text-encoder */
 const textEncoder = new TextEncoder();
+/** @hime5 web.features.get-server.api.phrase-notes-server.text-decoder */
 const textDecoder = new TextDecoder();
 
+/** @hime5 web.features.get-server.api.phrase-notes-server.notes-request */
 export type NotesRequest = Readonly<{
   guildId: string;
   key: CryptoKey;

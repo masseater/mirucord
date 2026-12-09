@@ -27,9 +27,12 @@ import { buildServer } from "./mcp-tools.server.ts";
 
 const callTool = toolCaller(() => buildServer(USER));
 
+/** @hime5 web.test.app.server.mcp-tools-server.refused */
 const REFUSED = { text: "Channel not found", isError: true, structured: Option.none() };
 
+/** @hime5 web.test.app.server.mcp-tools-server.pending-channel */
 const PendingChannel = Schema.Struct({ channelId: Schema.String });
+/** @hime5 web.test.app.server.mcp-tools-server.search-ingest */
 const SearchIngest = Schema.Struct({ notFullyIngested: Schema.Array(PendingChannel) });
 const decodeSearchIngest = Schema.decodeUnknownEffect(SearchIngest);
 const decodeJsonText = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -48,7 +51,9 @@ const notFullyIngestedOf = (
     Effect.orDie,
   );
 
+/** @hime5 web.test.app.server.mcp-tools-server.found-ids */
 const FoundIds = Schema.Array(Schema.Struct({ id: Schema.String }));
+/** @hime5 web.test.app.server.mcp-tools-server.found */
 const Found = Schema.Struct({ total: Schema.Finite, messages: FoundIds });
 const decodeFound = Schema.decodeUnknownEffect(Found);
 
@@ -67,6 +72,7 @@ const foundOf = (
     Effect.orDie,
   );
 
+/** @hime5 web.test.app.server.mcp-tools-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

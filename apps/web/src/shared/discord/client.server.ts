@@ -15,16 +15,22 @@ export class DiscordRequestError extends taggedError<
   cause: Schema.Unknown,
 }) {}
 
+/** @hime5 web.shared.discord.client-server.discord-failure */
 export type DiscordFailure = Readonly<{ response?: Readonly<{ status: number }> | undefined }>;
 
+/** @hime5 web.shared.discord.client-server.bot-config */
 const BotConfig = DiscordConfig.layer({ token: Redacted.make(env.DISCORD_BOT_TOKEN) });
 
+/** @hime5 web.shared.discord.client-server.discord-live */
 const DiscordLive = DiscordRESTMemoryLive.pipe(Layer.provide([BotConfig, FetchHttpClient.layer]));
 
+/** @hime5 web.shared.discord.client-server.discord-memo */
 const discordMemo = Layer.makeMemoMapUnsafe();
 
+/** @hime5 web.shared.discord.client-server.discord-scope */
 const discordScope = Scope.makeUnsafe();
 
+/** @hime5 web.shared.discord.client-server.discord-rest */
 const discordRest = Layer.buildWithMemoMap(DiscordLive, discordMemo, discordScope).pipe(
   Effect.map((context) => Context.get(context, DiscordREST)),
 );

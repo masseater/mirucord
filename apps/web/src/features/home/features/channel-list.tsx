@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ChannelRow } from "#/features/home/features/channel-row";
 
+/** @hime5 web.features.home.features.channel-list.channels */
 const CHANNELS = [
   { name: "# ざつだん", mark: "◎", visible: true },
   { name: "# げーむ部", mark: "◎", visible: true },

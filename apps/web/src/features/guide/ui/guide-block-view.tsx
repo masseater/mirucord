@@ -6,6 +6,7 @@ import { GuideFlow } from "#/features/guide/ui/guide-flow";
 import { GuideTable } from "#/features/guide/ui/guide-table";
 import { InlineText } from "#/features/guide/ui/inline-text";
 
+/** @hime5 web.features.guide.ui.guide-block-view.item */
 const ITEM = "text-dc-muted leading-loose";
 
 const Items = ({ items }: Readonly<{ items: readonly string[] }>): ReactNode =>

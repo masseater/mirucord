@@ -4,6 +4,7 @@ import { Array, Option } from "effect";
 import type { ForumPostsOutcome } from "#/shared/dashboard";
 import type { ForumPost } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.forum-posts-view.forum-posts-view */
 export type ForumPostsView =
   | Readonly<{ status: "loading" }>
   | Readonly<{ status: "failed" }>

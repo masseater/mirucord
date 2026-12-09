@@ -5,6 +5,7 @@ import { ChannelWelcome } from "#/features/home/hero/channel-welcome";
 import { ChatLog } from "#/features/home/hero/chat-log";
 import { ChannelSection, TOP_CHANNEL } from "#/shared/chat-scene";
 
+/** @hime5 web.features.home.hero.hero.date */
 const DATE = "2024年8月12日";
 
 export const Hero = (): ReactNode => (

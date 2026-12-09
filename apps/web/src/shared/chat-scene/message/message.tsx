@@ -6,8 +6,10 @@ import { AuthorAvatar } from "#/shared/chat-scene/message/author-avatar";
 import { AuthorName } from "#/shared/chat-scene/message/author-name";
 import { MessageBody } from "#/shared/chat-scene/message/message-body";
 
+/** @hime5 web.shared.chat-scene.message.message.reply */
 export type Reply = Readonly<{ author: Author; text: string }>;
 
+/** @hime5 web.shared.chat-scene.message.message.mention */
 const MENTION = "@";
 
 export const Message = ({

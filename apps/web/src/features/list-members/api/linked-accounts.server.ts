@@ -7,14 +7,17 @@ import { SERVICE_NAME } from "#/shared/config";
 import { db, linkedAccount } from "#/shared/db/index.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 import { Ids, structuredResult, toolRegistration } from "#/shared/mcp";
+import { CONSENT } from "#/shared/scope";
 import { withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.list-members.api.linked-accounts-server.list-linked-accounts-input */
 const ListLinkedAccountsInput = Schema.Struct({
   serverId: Schema.String,
   userIds: Ids.annotate({ description: "From a message's authorId or list_members" }),
 });
 
+/** @hime5 web.features.list-members.api.linked-accounts-server.list-linked-accounts-tool */
 const LIST_LINKED_ACCOUNTS_TOOL = {
   name: "list_linked_accounts",
   title: "List linked accounts",
@@ -33,6 +36,7 @@ export type Output = typeof ListLinkedAccountsOutput.Type;
 
 type LinkedRow = typeof linkedAccount.$inferSelect;
 
+/** @hime5 web.features.list-members.api.linked-accounts-server.row-chunk */
 const ROW_CHUNK = 90;
 
 const NOT_CONSENTED: Output = { ingest: "notConsented", people: [] };
@@ -103,7 +107,7 @@ const listLinkedAccounts =
   (discordUserId: string) =>
   (input: typeof ListLinkedAccountsInput.Type): Promise<CallToolResult> =>
     withScope({ guildId: input.serverId, discordUserId })((scope) => {
-      if (scope.guild.consent !== "consented") {
+      if (scope.guild.consent !== CONSENT.consented) {
         return structuredResult(NOT_CONSENTED);
       }
       return linkedPeopleOf(scope, input).pipe(Effect.flatMap(structuredResult));

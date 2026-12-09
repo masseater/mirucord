@@ -1,17 +1,28 @@
 import { Array, Boolean, Function, Option, pipe } from "effect";
 
+import { BOT_ACCESS } from "#/shared/db";
 import type { ChannelKind } from "#/shared/discord";
 import type { BotAccess } from "#/shared/guild-ingest/bot-access";
 import type { ConsentScope } from "#/shared/guild-ingest/consent-scope";
+import { INGEST_STATUS } from "#/shared/scope";
 
+/** @hime5 web.shared.guild-ingest.channel-ingest.data-first-arity */
 const DATA_FIRST_ARITY = 2;
-const BACKFILL_INGEST = { pending: "backfilling", done: "done" } as const;
-const EMPTY_INGEST = { pending: "waiting", done: "done" } as const;
+const BACKFILL_INGEST = {
+  pending: INGEST_STATUS.backfilling,
+  done: INGEST_STATUS.done,
+} as const;
+const EMPTY_INGEST = {
+  pending: INGEST_STATUS.waiting,
+  done: INGEST_STATUS.done,
+} as const;
+/** @hime5 web.shared.guild-ingest.channel-ingest.hidden-ingest */
 const HIDDEN_INGEST = {
   granted: { stored: "paused", empty: "cleared" },
   awaiting: { stored: "unreadable", empty: "unreadable" },
 } as const;
 
+/** @hime5 web.shared.guild-ingest.channel-ingest.channel-ingest */
 export type ChannelIngest =
   | "unreadable"
   | "awaiting"
@@ -21,6 +32,7 @@ export type ChannelIngest =
   | "backfilling"
   | "done";
 
+/** @hime5 web.shared.guild-ingest.channel-ingest.ingest-row */
 export type IngestRow = Readonly<{
   newest: string | null;
   backfill: keyof typeof BACKFILL_INGEST;
@@ -32,7 +44,7 @@ const ingestOfDataFirst = (scope: ConsentScope, row: IngestRow): ChannelIngest =
     onTrue: () => "stored" as const,
     onFalse: () => "empty" as const,
   });
-  if (row.botAccess === "hidden") {
+  if (row.botAccess === BOT_ACCESS.hidden) {
     return HIDDEN_INGEST[scope.status][holding];
   }
   if (scope.status === "awaiting") {
@@ -86,8 +98,10 @@ export const isNoticeCandidate = ({
   botPost: "allowed" | "denied";
 }>): boolean => NOTICE_KINDS.has(kind) && ingest !== "unreadable" && botPost === "allowed";
 
+/** @hime5 web.shared.guild-ingest.channel-ingest.guild-ingest */
 export type GuildIngest = "awaiting" | "withdrawing" | "waiting" | "backfilling" | "done";
 
+/** @hime5 web.shared.guild-ingest.channel-ingest.guild-consent */
 export type GuildConsent = "awaiting" | "granted" | "withdrawing";
 
 export const INGESTING = ["waiting", "backfilling"] as const satisfies readonly GuildIngest[];

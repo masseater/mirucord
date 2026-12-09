@@ -15,12 +15,14 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-import { ConsentOutput, SpanFilter, spanLookupOf } from "#/shared/scope";
+import { CONSENT, ConsentOutput, SpanFilter, spanLookupOf } from "#/shared/scope";
 import { DISCORD_UNAVAILABLE, withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.message-ref */
 const MessageRef = Schema.Struct({ channelId: Schema.String, messageId: Schema.String });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.list-reactions-input */
 const ListReactionsInput = Schema.Struct({
   ...SpanFilter,
   message: Schema.optionalKey(
@@ -34,6 +36,7 @@ const ListReactionsInput = Schema.Struct({
   ),
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.reaction */
 const Reaction = Schema.Struct({
   messageId: Schema.String,
   channelId: Schema.String,
@@ -44,6 +47,7 @@ const Reaction = Schema.Struct({
   reactedAt: Schema.String,
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.vote */
 const Vote = Schema.Struct({
   messageId: Schema.String,
   channelId: Schema.String,
@@ -52,24 +56,28 @@ const Vote = Schema.Struct({
   votedAt: Schema.String,
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.live-reaction */
 const LiveReaction = Schema.Struct({
   emoji: Schema.String,
   burst: Schema.Boolean,
   userIds: Schema.Array(Schema.String),
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.live-answer */
 const LiveAnswer = Schema.Struct({
   answerId: Schema.Int,
   text: Schema.NullOr(Schema.String),
   userIds: Schema.Array(Schema.String),
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.live-message */
 const LiveMessage = Schema.Struct({
   authorId: Schema.String,
   reactions: Schema.Array(LiveReaction),
   votes: Schema.Array(LiveAnswer),
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.list-reactions-output */
 const ListReactionsOutput = Schema.Struct({
   ingest: ConsentOutput,
   nextCursor: Schema.optionalKey(
@@ -87,6 +95,7 @@ const ListReactionsOutput = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.list-reactions-tool */
 const LIST_REACTIONS_TOOL = {
   name: "list_reactions",
   title: "List reactions",
@@ -95,12 +104,14 @@ const LIST_REACTIONS_TOOL = {
   inputSchema: ListReactionsInput.pipe(Schema.toStandardSchemaV1, Schema.toStandardJSONSchemaV1),
 };
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.channel-not-found */
 const CHANNEL_NOT_FOUND = "Channel not found";
 
 type Output = typeof ListReactionsOutput.Type;
 
 type Input = typeof ListReactionsInput.Type;
 
+/** @hime5 web.features.list-reactions.api.list-reactions-server.reaction-request */
 type ReactionRequest = Readonly<{ scope: GuildScope; input: Input }>;
 
 const NOT_CONSENTED: Output = {
@@ -246,7 +257,7 @@ const listReactions =
       if (isHidden({ scope, input })) {
         return Effect.succeed(errorResult(CHANNEL_NOT_FOUND));
       }
-      if (scope.guild.consent !== "consented") {
+      if (scope.guild.consent !== CONSENT.consented) {
         return structuredResult(NOT_CONSENTED);
       }
       return reactionsOf({ scope, input });

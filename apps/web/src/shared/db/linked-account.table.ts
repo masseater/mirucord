@@ -2,6 +2,7 @@ import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlit
 
 import { user } from "./generated/auth.table.ts";
 
+/** @hime5 web.shared.db.linked-account-table.linked-account */
 export const linkedAccount = sqliteTable(
   "linked_account",
   {

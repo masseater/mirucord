@@ -13,6 +13,7 @@ import type {
 } from "#/shared/guild-message/api/voice-types";
 import { voiceSession } from "#/shared/guild-message/model/voice-session.schema";
 
+/** @hime5 web.shared.guild-message.api.voice-ledger-server.voice-ledger */
 export type VoiceLedger = Readonly<{
   change: (changes: readonly VoiceChangeWrite[], erased: readonly string[]) => void;
   snapshot: (snapshot: VoiceSnapshotWrite, erased: readonly string[]) => void;
@@ -20,8 +21,10 @@ export type VoiceLedger = Readonly<{
   forget: (userId: string) => void;
 }>;
 
+/** @hime5 web.shared.guild-message.api.voice-ledger-server.open-session */
 type OpenSession = Readonly<{ id: number; userId: string; channelId: string }>;
 
+/** @hime5 web.shared.guild-message.api.voice-ledger-server.open-columns */
 const OPEN_COLUMNS = {
   id: voiceSession.id,
   userId: voiceSession.userId,
@@ -33,6 +36,7 @@ const openOf = (db: DrizzleSqliteDODatabase, userId: string): Option.Option<Open
   return Option.fromUndefinedOr(db.select(OPEN_COLUMNS).from(voiceSession).where(stillIn).get());
 };
 
+/** @hime5 web.shared.guild-message.api.voice-ledger-server.seat */
 type Seat = Readonly<{ userId: string; channelId: string }>;
 
 const seatKeyOf = ({ userId, channelId }: Seat): string => `${userId}/${channelId}`;

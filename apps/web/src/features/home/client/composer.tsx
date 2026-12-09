@@ -4,8 +4,11 @@ import type { ReactNode } from "react";
 import { ComposerHint } from "#/features/home/client/composer-hint";
 import { TYPING_DOTS } from "#/shared/chat-scene";
 
+/** @hime5 web.features.home.client.composer.plus */
 const PLUS = "+";
+/** @hime5 web.features.home.client.composer.typer */
 const TYPER = "ゆい";
+/** @hime5 web.features.home.client.composer.typing */
 const TYPING = "が入力中…";
 
 export const Composer = (): ReactNode => (

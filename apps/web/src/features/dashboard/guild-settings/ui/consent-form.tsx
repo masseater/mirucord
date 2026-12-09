@@ -13,6 +13,7 @@ import type { GuildSettings } from "#/shared/dashboard/index.server";
 import { Panel } from "#/shared/ui/panel";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.consent-form.submit */
 const SUBMIT = "取り込みに同意する";
 
 export const ConsentForm = ({ settings }: Readonly<{ settings: GuildSettings }>): ReactNode => {

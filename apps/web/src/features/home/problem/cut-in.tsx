@@ -5,7 +5,9 @@ import { MASCOT_NAME } from "#/shared/config";
 
 import cutinMiru from "./cutin-miru.svg";
 
+/** @hime5 web.features.home.problem.cut-in.lead */
 const LEAD = `${MASCOT_NAME}が`;
+/** @hime5 web.features.home.problem.cut-in.title */
 const TITLE = ["ぜんぶ集めて", "くるよ！"] as const;
 
 export const CutIn = (): ReactNode => (

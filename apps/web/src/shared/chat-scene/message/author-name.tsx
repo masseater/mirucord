@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 import type { Author } from "#/shared/chat-scene/message/author";
 import { MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.shared.chat-scene.message.author-name.name */
 const NAME = MASCOT_NAME;
+/** @hime5 web.shared.chat-scene.message.author-name.bot-tone */
 const BOT_TONE = "text-lavender-deep";
 
 export const AuthorName = ({

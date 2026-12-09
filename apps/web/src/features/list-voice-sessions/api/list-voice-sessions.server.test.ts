@@ -19,28 +19,39 @@ import { registerListVoiceSessions } from "./list-voice-sessions.server.ts";
 
 const callTool = userToolCaller([registerListVoiceSessions]);
 
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.morning */
 const MORNING = DateTime.makeUnsafe("2026-11-01T09:00:00Z");
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.noon */
 const NOON = DateTime.makeUnsafe("2026-11-01T12:00:00Z");
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.evening */
 const EVENING = DateTime.makeUnsafe("2026-11-01T18:00:00Z");
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.still-there */
 const STILL_THERE = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.insert-session */
 const INSERT_SESSION =
   "INSERT INTO voice_session (userId, channelId, joinedAt, joinPrecision, leftAt, leavePrecision) VALUES (?, ?, ?, ?, ?, ?)";
 
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.seeded-sessions */
 const SEEDED_SESSIONS: readonly (readonly (string | number | null)[])[] = [
   [ALICE, A_OPEN, DateTime.toEpochMillis(MORNING), "exact", DateTime.toEpochMillis(NOON), "exact"],
   [BOB, A_OPEN, DateTime.toEpochMillis(NOON), "noLaterThan", STILL_THERE, STILL_THERE],
   [ALICE, A_STAFF, DateTime.toEpochMillis(EVENING), "exact", STILL_THERE, STILL_THERE],
 ];
 
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.moment */
 const Moment = Schema.Struct({ at: Schema.String, precision: Schema.String });
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.session */
 const Session = Schema.Struct({
   userId: Schema.String,
   channelId: Schema.String,
   joined: Moment,
   left: Schema.NullOr(Moment),
 });
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.sessions */
 const Sessions = Schema.Struct({
   ingest: Schema.String,
   total: Schema.Int,
@@ -63,6 +74,7 @@ const seedSessions = (): Promise<void> =>
     }
   });
 
+/** @hime5 web.test.features.list-voice-sessions.api.list-voice-sessions-server.network */
 const network = setupNetwork();
 
 beforeAll(() => {

@@ -8,7 +8,9 @@ import { disconnectConnectedApp, useReturnToDashboard } from "#/shared/dashboard
 import { IconLine } from "#/shared/ui/icon-line";
 import { PopButton } from "#/shared/ui/pop-button";
 
+/** @hime5 web.features.dashboard.overview.ui.connected-app-row.disconnect */
 const DISCONNECT = "接続を解除";
+/** @hime5 web.features.dashboard.overview.ui.connected-app-row.failed */
 const FAILED = "解除できませんでした";
 
 export const ConnectedAppRow = ({ app }: Readonly<{ app: ConnectedApp }>): ReactNode => {

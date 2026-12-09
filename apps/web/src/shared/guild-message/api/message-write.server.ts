@@ -10,8 +10,10 @@ import type {
 } from "#/shared/guild-message/api/store-types";
 import { guildMessage } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.message-write-server.versioned */
 type Versioned = StoredRow & Readonly<{ tokens: readonly number[]; version: number }>;
 
+/** @hime5 web.shared.guild-message.api.message-write-server.writing */
 export type Writing = Readonly<{
   db: DrizzleSqliteDODatabase;
   items: readonly IndexedMessage[];

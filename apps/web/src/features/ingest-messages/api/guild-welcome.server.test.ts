@@ -15,20 +15,32 @@ import { db, guild } from "#/shared/db/index.server";
 
 import { syncJoinedGuild } from "./sync-guilds.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.bot */
 const BOT = "900";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.inviter */
 const INVITER = "903";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.dm-channel */
 const DM_CHANNEL = "950";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.system-channel */
 const SYSTEM_CHANNEL = "811";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.other-channel */
 const OTHER_CHANNEL = "812";
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.discord */
 const DISCORD = RouteBases.api;
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.forbidden */
 const FORBIDDEN = 403;
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.cannot-dm */
 const CANNOT_DM = 50_007;
 
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.network */
 const network = setupNetwork();
 
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.sent */
 type Sent = Readonly<{ channelId: string; content: string }>;
 
+/** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.scenario */
 type Scenario = Readonly<{
   guildId: string;
   auditLog: "readable" | "forbidden";

@@ -6,6 +6,7 @@ import type { SealedHits } from "#/shared/guild-message/lib/search-query";
 import { rangeAt } from "#/shared/guild-message/lib/search-shard";
 import type { PostingView } from "#/shared/guild-message/lib/search-shard";
 
+/** @hime5 web.shared.guild-message.api.search-archive-hits-server.live-piece */
 type LivePiece = Readonly<{
   name: string;
   offset: number;
@@ -60,6 +61,7 @@ const groupByPiece = (
   );
 };
 
+/** @hime5 web.shared.guild-message.api.search-archive-hits-server.archive-scan */
 export type ArchiveScan = Readonly<{
   head: SearchHead;
   archive: ArchiveEntry;

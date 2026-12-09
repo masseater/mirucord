@@ -8,22 +8,38 @@ import { guildStore } from "#/shared/guild-message/index.server";
 import { storeGatewayVoice, storeVoiceSnapshot } from "./store-activity.server.ts";
 import { seedMemberGuild } from "./stored-members.test.support.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.moving-guild */
 const MOVING_GUILD = "830";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.snapshot-guild */
 const SNAPSHOT_GUILD = "840";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.quiet-guild */
 const QUIET_GUILD = "850";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.notice-channel */
 const NOTICE_CHANNEL = "820";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.carol */
 const CAROL = "803";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.lounge */
 const LOUNGE = "860";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.games */
 const GAMES = "861";
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.joined-at */
 const JOINED_AT = 1000;
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.moved-at */
 const MOVED_AT = 2000;
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.left-at */
 const LEFT_AT = 3000;
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.snapshot-at */
 const SNAPSHOT_AT = 5000;
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.left */
 const LEFT = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.no-consent */
 const NO_CONSENT = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.session-row */
 const SessionRow = Schema.Struct({
   userId: Schema.String,
   channelId: Schema.String,
@@ -33,6 +49,7 @@ const SessionRow = Schema.Struct({
   leavePrecision: Schema.NullOr(Schema.String),
 });
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(SessionRow));
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.select-sessions */
 const SELECT_SESSIONS =
   "SELECT userId, channelId, joinedAt, joinPrecision, leftAt, leavePrecision FROM voice_session ORDER BY id";
 

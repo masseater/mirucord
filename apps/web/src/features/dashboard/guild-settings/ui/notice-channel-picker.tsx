@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { NoticeChannelOption } from "#/features/dashboard/guild-settings/ui/notice-channel-option";
 import type { SettingsChannel } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.notice-channel-picker.legend */
 const LEGEND = "お知らせを投稿するチャンネル";
 
 export const NoticeChannelPicker = ({

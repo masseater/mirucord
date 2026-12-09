@@ -16,16 +16,22 @@ import {
 
 import { receiveGatewayEvent } from "./gateway-event.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.gateway-event */
 type GatewayEvent = Readonly<{ body: string; headers: Readonly<Record<string, string>> }>;
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.processed */
 const PROCESSED = 200;
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.nothing-stored */
 const NOTHING_STORED = 0;
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.bad-request */
 const BAD_REQUEST = 400;
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.unauthorized */
 const UNAUTHORIZED = 401;
 const STALE_BY: Duration.Input = "10 minutes";
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(GatewayJobSchema));
 
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.job */
 const JOB = { kind: "forget", guildId: "700", channelId: "710", messageIds: ["711"] } as const;
 
 const signedRequest = (

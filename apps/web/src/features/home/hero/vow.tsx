@@ -4,6 +4,7 @@ import { MEMORY_ID } from "#/features/home/hero/memory";
 import { SeekMiru } from "#/features/home/hero/seek-miru";
 import { MEMBERS, memberAuthor, Message } from "#/shared/chat-scene";
 
+/** @hime5 web.features.home.hero.vow.edited */
 const EDITED = "(編集済)";
 
 export const Vow = ({ text }: Readonly<{ text: string }>): ReactNode => (

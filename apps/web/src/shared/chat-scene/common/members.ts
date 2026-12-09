@@ -1,3 +1,4 @@
+/** @hime5 web.shared.chat-scene.common.members.members */
 export const MEMBERS = {
   yui: { initial: "ゆ", avatar: "bg-pink-deep", name: "ゆい", tone: "text-pink-deep" },
   kenta: { initial: "け", avatar: "bg-mint", name: "kenta", tone: "text-mint" },

@@ -5,10 +5,15 @@ import { SealedEntrySchema } from "#/shared/guild-message/lib/search-segment";
 import type { SealedEntry } from "#/shared/guild-message/lib/search-segment";
 import type { PostingView } from "#/shared/guild-message/lib/search-shard";
 
+/** @hime5 web.shared.guild-message.lib.search-query.first */
 const FIRST = 0;
+/** @hime5 web.shared.guild-message.lib.search-query.next */
 const NEXT = 1;
+/** @hime5 web.shared.guild-message.lib.search-query.half */
 const HALF = 2;
+/** @hime5 web.shared.guild-message.lib.search-query.little-endian */
 const LITTLE_ENDIAN = true;
+/** @hime5 web.shared.guild-message.lib.search-query.before-everything */
 const BEFORE_EVERYTHING = -1;
 
 const decodeChunkJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(SealedEntrySchema)));
@@ -16,6 +21,7 @@ const decodeChunkJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(S
 export const readChunk = (text: string): Effect.Effect<readonly SealedEntry[]> =>
   decodeChunkJson(text).pipe(Effect.orDie);
 
+/** @hime5 web.shared.guild-message.lib.search-query.recent-file */
 export type RecentFile = Readonly<{ createdAt: Float64Array; index: ArrayBuffer }>;
 
 export const decodeRecent = (buffer: Readonly<ArrayBuffer>): RecentFile => {
@@ -27,11 +33,13 @@ export const decodeRecent = (buffer: Readonly<ArrayBuffer>): RecentFile => {
   };
 };
 
+/** @hime5 web.shared.guild-message.lib.search-query.filter */
 export type Filter = Readonly<{
   allowed: Option.Option<ReadonlySet<number>>;
   skipped: (ordinal: number) => boolean;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.search-query.bound */
 type Bound = Readonly<{ sorted: Uint32Array; value: number; from: number }>;
 
 const lowerBound = ({ sorted, value, from }: Bound): number => {
@@ -79,6 +87,7 @@ const allowedIn = (view: PostingView, filter: Filter): readonly number[] => {
   return kept;
 };
 
+/** @hime5 web.shared.guild-message.lib.search-query.matching */
 export type Matching = Readonly<{ views: readonly PostingView[]; filter: Filter }>;
 
 export const matchPostings = ({ views, filter }: Matching): readonly number[] => {
@@ -99,16 +108,20 @@ export const matchPostings = ({ views, filter }: Matching): readonly number[] =>
   });
 };
 
+/** @hime5 web.shared.guild-message.lib.search-query.hit */
 export type Hit = Readonly<{ segment: string; ordinal: number }>;
 
+/** @hime5 web.shared.guild-message.lib.search-query.sealed-hits */
 export type SealedHits = Readonly<{ segment: string; from: number; ordinals: readonly number[] }>;
 
+/** @hime5 web.shared.guild-message.lib.search-query.recent-hits */
 export type RecentHits = Readonly<{
   segment: string;
   ordinals: readonly number[];
   createdAt: Float64Array;
 }>;
 
+/** @hime5 web.shared.guild-message.lib.search-query.ordering */
 export type Ordering = Readonly<{
   recent: Option.Option<RecentHits>;
   sealed: readonly SealedHits[];
@@ -123,6 +136,7 @@ const recentStamp = (recent: RecentHits, position: number): number =>
 
 const NO_RECENT: RecentHits = { segment: "", ordinals: [], createdAt: new Float64Array() };
 
+/** @hime5 web.shared.guild-message.lib.search-query.recent-feeder */
 type RecentFeeder = (from: number, room: number) => readonly Hit[];
 
 const recentFeeder = (recent: Option.Option<RecentHits>): RecentFeeder => {

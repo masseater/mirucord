@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 
 import { MEMORY_ID } from "#/features/home/hero/memory";
 
+/** @hime5 web.features.home.hero.answer-links.source */
 const SOURCE = "#ざつだん 22:14";
+/** @hime5 web.features.home.hero.answer-links.citation */
 const CITATION = "思い出を 4 件みつけたよ";
 
 export const AnswerLinks = (): ReactNode => (

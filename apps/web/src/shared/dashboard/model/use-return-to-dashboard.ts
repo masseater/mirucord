@@ -7,6 +7,7 @@ import { useCallback } from "react";
 import { DASHBOARD_PATH } from "#/shared/config";
 import { dashboardQuery } from "#/shared/dashboard/dashboard";
 
+/** @hime5 web.shared.dashboard.model.use-return-to-dashboard.departure */
 export type Departure = "stay" | "leave";
 
 export const useReturnToDashboard = (): ((departure: Departure) => Promise<void>) => {

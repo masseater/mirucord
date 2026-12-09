@@ -1,5 +1,6 @@
 import type { ChannelKind } from "#/shared/discord";
 
+/** @hime5 web.shared.chat-scene.common.channels.channel */
 export type Channel = Readonly<{ id: string; name: string; kind: ChannelKind; topic: string }>;
 
 export const TOP_CHANNEL: Channel = {

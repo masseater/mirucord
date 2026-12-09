@@ -23,9 +23,12 @@ import { decodeRecent, orderedHits } from "#/shared/guild-message/lib/search-que
 import type { RecentHits, SealedHits } from "#/shared/guild-message/lib/search-query";
 import type { SealedEntry } from "#/shared/guild-message/lib/search-segment";
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.none */
 const NONE = 0;
+/** @hime5 web.shared.guild-message.api.search-messages-server.one-shard */
 const ONE_SHARD = 1;
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.search-request */
 export type SearchRequest = Readonly<{
   guildId: string;
   tokens: readonly number[];
@@ -34,6 +37,7 @@ export type SearchRequest = Readonly<{
   limit: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.search-stats */
 export type SearchStats = Readonly<{
   segments: number;
   filesRead: number;
@@ -44,12 +48,14 @@ export type SearchStats = Readonly<{
   bodyMs: number;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.search-result */
 export type SearchResult = Readonly<{
   total: number;
   entries: readonly SealedEntry[];
   stats: SearchStats;
 }>;
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.scope */
 type Scope = Readonly<{
   request: SearchRequest;
   head: SearchHead;
@@ -174,6 +180,7 @@ const tallyOf = (
   ),
 });
 
+/** @hime5 web.shared.guild-message.api.search-messages-server.gathered */
 type Gathered = Readonly<{
   recent: Option.Option<RecentHits>;
   sealed: readonly SealedHits[];

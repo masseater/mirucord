@@ -18,16 +18,26 @@ import { registerListMembers } from "./list-members.server.ts";
 
 const callTool = userToolCaller([registerListMembers]);
 
+/** @hime5 web.test.features.list-members.api.list-members-server.alice */
 const ALICE = "801";
+/** @hime5 web.test.features.list-members.api.list-members-server.bob */
 const BOB = "802";
+/** @hime5 web.test.features.list-members.api.list-members-server.carol */
 const CAROL = "803";
+/** @hime5 web.test.features.list-members.api.list-members-server.role-name */
 const ROLE_NAME = "メンバー";
+/** @hime5 web.test.features.list-members.api.list-members-server.joined */
 const JOINED = DateTime.makeUnsafe("2026-09-01T00:00:00Z");
+/** @hime5 web.test.features.list-members.api.list-members-server.later */
 const LATER = DateTime.makeUnsafe("2026-09-10T00:00:00Z");
+/** @hime5 web.test.features.list-members.api.list-members-server.left */
 const LEFT = DateTime.makeUnsafe("2026-10-20T00:00:00Z");
+/** @hime5 web.test.features.list-members.api.list-members-server.still-here */
 const STILL_HERE = Option.getOrNull(Option.none<number>());
+/** @hime5 web.test.features.list-members.api.list-members-server.no-nick */
 const NO_NICK = Option.getOrNull(Option.none<string>());
 
+/** @hime5 web.test.features.list-members.api.list-members-server.member */
 const Member = Schema.Struct({
   id: Schema.String,
   nick: Schema.NullOr(Schema.String),
@@ -35,6 +45,7 @@ const Member = Schema.Struct({
   leftAt: Schema.NullOr(Schema.String),
   linkedAccounts: Schema.Array(Schema.Struct({ type: Schema.String, name: Schema.String })),
 });
+/** @hime5 web.test.features.list-members.api.list-members-server.members */
 const Members = Schema.Struct({
   ingest: Schema.String,
   total: Schema.Int,
@@ -49,6 +60,7 @@ const listMembers = (args: Readonly<Record<string, unknown>>): Effect.Effect<typ
     Effect.orDie,
   );
 
+/** @hime5 web.test.features.list-members.api.list-members-server.seeded */
 const seeded = seedMembers({
   guildId: GUILD_A,
   members: [
@@ -81,8 +93,10 @@ const seeded = seedMembers({
   updatedAt: DateTime.toEpochMillis(LATER),
 });
 
+/** @hime5 web.test.features.list-members.api.list-members-server.network */
 const network = setupNetwork();
 
+/** @hime5 web.test.features.list-members.api.list-members-server.linked */
 const LINKED = [
   {
     discordUserId: ALICE,
@@ -93,6 +107,7 @@ const LINKED = [
   },
 ];
 
+/** @hime5 web.test.features.list-members.api.list-members-server.seed-all */
 const seedAll = seeded.pipe(Effect.andThen(seedLinkedAccounts(LINKED)));
 
 beforeAll(() => {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { SettingsChannel } from "#/shared/dashboard/index.server";
 import { ChannelIcon } from "#/shared/ui/channel-icon";
 
+/** @hime5 web.shared.dashboard.ui.channel-label.kind-label */
 const KIND_LABEL = {
   text: "",
   announcement: "アナウンス",

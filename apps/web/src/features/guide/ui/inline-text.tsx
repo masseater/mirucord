@@ -1,7 +1,9 @@
 import { Array, Match, pipe, String as Str } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 web.features.guide.ui.inline-text.code-pattern */
 const CODE_PATTERN = /(?<code>`[^`]+`)/u;
+/** @hime5 web.features.guide.ui.inline-text.code-mark */
 const CODE_MARK = "`";
 
 const segment = (part: string): ReactNode =>

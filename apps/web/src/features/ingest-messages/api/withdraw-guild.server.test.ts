@@ -16,14 +16,22 @@ import {
 
 import { ingestDeliveries } from "./ingest-queue.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.stored */
 const STORED = 150;
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.first-attempt */
 const FIRST_ATTEMPT = 1;
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.last-attempt */
 const LAST_ATTEMPT = 6;
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.handled */
 const handled = { acked: 0, retried: 0 };
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.once */
 const ONCE = 1;
+/** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.never */
 const NEVER = 0;
 
 const seedGuild = (guildId: string): Effect.Effect<void> =>

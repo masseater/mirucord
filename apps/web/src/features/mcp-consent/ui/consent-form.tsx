@@ -11,6 +11,7 @@ import { AppFrame } from "#/shared/ui/app-frame";
 import { MascotTip } from "#/shared/ui/mascot-tip";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.mcp-consent.ui.consent-form.tip */
 const TIP = `${MASCOT_NAME}とつなぐよ`;
 
 const answerConsent = (accept: boolean): Promise<unknown> =>

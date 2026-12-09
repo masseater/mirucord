@@ -10,6 +10,7 @@ import type {
 } from "#/shared/discord/index.server";
 import { loadScope } from "#/shared/guild-ingest/load-scope.server";
 
+/** @hime5 web.features.ingest-messages.api.message-page-server.ingest-error */
 export type IngestError = DiscordRequestError;
 
 const SnowflakeOrder: Order.Order<string> = Order.mapInput(Order.BigInt, BigInt);

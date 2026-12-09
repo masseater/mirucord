@@ -2,11 +2,13 @@ import { Schema } from "effect";
 
 import { MessageAttachment, MessageEmbed, MessagePoll } from "#/shared/discord";
 
+/** @hime5 web.shared.guild-message.model.message-output-schema.mention */
 const Mention = Schema.Struct({
   id: Schema.String,
   name: Schema.NullOr(Schema.String).annotate({ description: "null when only the ID is known" }),
 });
 
+/** @hime5 web.shared.guild-message.model.message-output-schema.message-output */
 export const MessageOutput = Schema.Struct({
   id: Schema.String,
   channelId: Schema.String,

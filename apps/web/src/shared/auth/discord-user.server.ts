@@ -5,8 +5,10 @@ import { account, db } from "#/shared/db/index.server";
 
 import { getAuth } from "./auth.server.ts";
 
+/** @hime5 web.shared.auth.discord-user-server.discord-provider */
 const DISCORD_PROVIDER = "discord";
 
+/** @hime5 web.shared.auth.discord-user-server.signed-in-user */
 export type SignedInUser = Readonly<{ userId: string; name: string; discordUserId: string }>;
 
 export const discordUserIdOf = (userId: string): Effect.Effect<Option.Option<string>> =>

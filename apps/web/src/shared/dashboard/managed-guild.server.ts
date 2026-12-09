@@ -9,6 +9,7 @@ import { guildIngestOf, SCOPE_OF_CONSENT } from "#/shared/guild-ingest";
 import type { GuildConsent, GuildIngest } from "#/shared/guild-ingest";
 import { isGuildManager } from "#/shared/permissions";
 
+/** @hime5 web.shared.dashboard.managed-guild-server.managed-guild */
 export type ManagedGuild = Readonly<{
   id: string;
   name: string;
@@ -16,6 +17,7 @@ export type ManagedGuild = Readonly<{
   ingest: GuildIngest;
 }>;
 
+/** @hime5 web.shared.dashboard.managed-guild-server.guild-membership */
 export type GuildMembership = Readonly<{ guildId: string; userId: string }>;
 
 export const managedGuild = ({

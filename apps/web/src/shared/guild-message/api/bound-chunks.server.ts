@@ -6,6 +6,7 @@ import { Array, Function, Option, pipe, Record } from "effect";
 
 import { BOUND_LIMIT } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.bound-chunks-server.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 const inChunksDataFirst = <Item, Row>(
@@ -40,7 +41,9 @@ export const inChunksOf = <Row>({
 }>): Option.Option<readonly Row[]> =>
   Option.map(Option.fromNullOr(values), (listed) => inChunks(listed, query));
 
+/** @hime5 web.shared.guild-message.api.bound-chunks-server.no-columns */
 const NO_COLUMNS = 0;
+/** @hime5 web.shared.guild-message.api.bound-chunks-server.min-rows */
 const MIN_ROWS = 1;
 
 export const rowChunks = <Row extends Readonly<Record<string, unknown>>>(
@@ -53,6 +56,7 @@ export const rowChunks = <Row extends Readonly<Record<string, unknown>>>(
   return Array.chunksOf(rows, Math.max(MIN_ROWS, Math.floor(BOUND_LIMIT / columns)));
 };
 
+/** @hime5 web.shared.guild-message.api.bound-chunks-server.deletion */
 export type Deletion = Readonly<{
   db: DrizzleSqliteDODatabase;
   table: SQLiteTable;

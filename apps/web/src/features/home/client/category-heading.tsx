@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import type { SidebarCategory } from "#/features/home/client/sidebar-categories";
 
+/** @hime5 web.features.home.client.category-heading.collapsed-label */
 const COLLAPSED_LABEL = "(たたまれています)";
 
 const CHEVRON: Readonly<Record<SidebarCategory["state"], string>> = {

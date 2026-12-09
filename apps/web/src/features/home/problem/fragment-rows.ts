@@ -1,5 +1,6 @@
 import { MEMBERS, PLACES } from "#/shared/chat-scene";
 
+/** @hime5 web.features.home.problem.fragment-rows.fragments */
 export const FRAGMENTS = [
   {
     place: PLACES.announce,

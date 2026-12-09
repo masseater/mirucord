@@ -34,13 +34,17 @@ import type {
   PhraseState,
 } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.features.ingest-messages.api.store-messages-server.stored-types */
 const STORED_TYPES: ReadonlySet<number> = new Set([
   Discord.MessageType.DEFAULT,
   Discord.MessageType.REPLY,
 ]);
+/** @hime5 web.features.ingest-messages.api.store-messages-server.described-images-per-message */
 const DESCRIBED_IMAGES_PER_MESSAGE = 4;
+/** @hime5 web.features.ingest-messages.api.store-messages-server.with-rich-body */
 const WITH_RICH_BODY = `${DESCRIBE_MODEL}+rich`;
 
+/** @hime5 web.features.ingest-messages.api.store-messages-server.store-target */
 export type StoreTarget = Readonly<{
   key: CryptoKey;
   searchKey: CryptoKey;
@@ -102,11 +106,13 @@ const authorOf = (incoming: DiscordMessage): MessageAuthor => ({
 
 type StoredAttachment = MessageBody["attachments"][number];
 
+/** @hime5 web.features.ingest-messages.api.store-messages-server.described-attachment */
 type DescribedAttachment = Readonly<{
   status: "described" | "undescribed" | "failed";
   attachment: StoredAttachment;
 }>;
 
+/** @hime5 web.features.ingest-messages.api.store-messages-server.described-message */
 type DescribedMessage = Readonly<{
   incoming: DiscordMessage;
   attachments: readonly StoredAttachment[];

@@ -11,8 +11,10 @@ import type {
 import { guildMember } from "#/shared/guild-message/model/guild-member.schema";
 import { BOUND_LIMIT } from "#/shared/guild-message/model/guild-message.schema";
 
+/** @hime5 web.shared.guild-message.api.member-ledger-server.still-here */
 const STILL_HERE = Option.getOrNull(Option.none<number>());
 
+/** @hime5 web.shared.guild-message.api.member-ledger-server.member-ledger */
 export type MemberLedger = Readonly<{
   write: (request: MemberWrite, erased: readonly string[]) => void;
   depart: (userIds: readonly string[], now: number) => void;

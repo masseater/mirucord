@@ -8,8 +8,10 @@ import { structuredResult, toolRegistration } from "#/shared/mcp";
 import { readableChannels, withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.get-server.api.get-server-server.get-server-input */
 const GetServerInput = Schema.Struct({ serverId: Schema.String });
 
+/** @hime5 web.features.get-server.api.get-server-server.get-server-tool */
 const GET_SERVER_TOOL = {
   name: "get_server",
   title: "Get server",

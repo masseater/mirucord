@@ -4,8 +4,10 @@ import { Array, pipe } from "effect";
 import { rowChunks } from "#/shared/guild-message/api/bound-chunks.server";
 import { erasedAuthor } from "#/shared/guild-message/model/erased-author.schema";
 
+/** @hime5 web.shared.guild-message.api.erased-authors-server.erased-author */
 export type ErasedAuthor = Readonly<{ id: string }>;
 
+/** @hime5 web.shared.guild-message.api.erased-authors-server.erased-authors */
 export type ErasedAuthors = Readonly<{
   list: () => readonly ErasedAuthor[];
   ids: () => readonly string[];

@@ -7,8 +7,10 @@ import { channel, db } from "#/shared/db/index.server";
 import type { DiscordRequestError } from "#/shared/discord/index.server";
 import { purgeChannel } from "#/shared/guild-ingest/purge-channel.server";
 
+/** @hime5 web.shared.dashboard.purge-paused-server.purge-request */
 export type PurgeRequest = GuildMembership & Readonly<{ channelId: string }>;
 
+/** @hime5 web.shared.dashboard.purge-paused-server.purge-result */
 export type PurgeResult =
   | Readonly<{ status: "purged" }>
   | Readonly<{ status: "forbidden" }>

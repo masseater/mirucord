@@ -42,8 +42,10 @@ const record = (db: DrizzleSqliteDODatabase, written: readonly ExtractedPhrases[
   }
 };
 
+/** @hime5 web.shared.guild-message.api.phrase-use-ledger-server.phrase-use */
 export type PhraseUse = Readonly<{ messageId: string; channelId: string; authorId: string }>;
 
+/** @hime5 web.shared.guild-message.api.phrase-use-ledger-server.recent-uses */
 export type RecentUses = Readonly<{
   phrase: string;
   channelIds: readonly string[];
@@ -71,6 +73,7 @@ const recent = (
   );
 };
 
+/** @hime5 web.shared.guild-message.api.phrase-use-ledger-server.phrase-use-ledger */
 export type PhraseUseLedger = Readonly<{
   recent: (request: RecentUses) => readonly PhraseUse[];
   record: (written: readonly ExtractedPhrases[]) => void;

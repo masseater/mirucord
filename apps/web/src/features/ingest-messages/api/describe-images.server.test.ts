@@ -16,26 +16,45 @@ import {
 
 import { ingestChannel } from "./ingest-channel.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.default-message */
 const DEFAULT_MESSAGE = 0;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.owner */
 const OWNER = "901";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.guild */
 const GUILD = "800";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-channel */
 const PHOTO_CHANNEL = "830";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo */
 const PHOTO = "831";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.broken-channel */
 const BROKEN_CHANNEL = "850";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.broken */
 const BROKEN = "851";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.forbidden */
 const FORBIDDEN = 403;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.description */
 const DESCRIPTION = "ラーメンの写真";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-url */
 const PHOTO_URL = "https://cdn.discordapp.com/attachments/830/1/ramen.jpg";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-size */
 const PHOTO_SIZE = 2_000_000;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.large-size */
 const LARGE_SIZE = 5_000_000;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.large-channel */
 const LARGE_CHANNEL = "840";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.large */
 const LARGE = "841";
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.seeded-at */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.none */
 const NONE = 0;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-byte-length */
 const PHOTO_BYTES = 100_000;
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.byte-values */
 const BYTE_VALUES = 256;
 
 const photoRequests: URL[] = [];
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.model-images */
 const modelImages: string[] = [];
 
 const photoMessage = (id: string, size: number): unknown => ({
@@ -55,6 +74,7 @@ const photoMessage = (id: string, size: number): unknown => ({
   ],
 });
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.network */
 const network = setupNetwork();
 
 const forbidden = (): Response => HttpResponse.text("forbidden", { status: FORBIDDEN });
@@ -71,8 +91,10 @@ const answerWith = (id: string, image: () => Response, size = PHOTO_SIZE): void 
   );
 };
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-bytes */
 const photoBytes = Uint8Array.from({ length: PHOTO_BYTES }, (_value, index) => index % BYTE_VALUES);
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.expected-photo */
 const expectedPhoto = `data:image/jpeg;base64,${btoa(
   pipe(
     [...photoBytes],
@@ -84,6 +106,7 @@ const expectedPhoto = `data:image/jpeg;base64,${btoa(
 const photo = (): Response =>
   HttpResponse.arrayBuffer(photoBytes.buffer, { headers: { "content-type": "image/jpeg" } });
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.seed-guild */
 const seedGuild = Effect.gen(function* seed() {
   const wrappedKey = yield* createGuildKey;
   const channelRows = pipe(
@@ -112,6 +135,7 @@ const seedGuild = Effect.gen(function* seed() {
   );
 });
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.guild-keys */
 const guildKeys = Effect.promise(() =>
   db.select({ wrappedKey: guild.wrappedKey }).from(guild),
 ).pipe(
@@ -127,6 +151,7 @@ const photoFoundBy = (query: string): Effect.Effect<readonly string[]> =>
     ),
   );
 
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.photo-attachments */
 const photoAttachments = Effect.gen(function* opened() {
   const { key } = yield* guildKeys;
   const [sealed = ""] = yield* sealedIn({ guildId: GUILD, channelId: PHOTO_CHANNEL });

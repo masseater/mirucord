@@ -25,6 +25,7 @@ import {
   verification,
 } from "#/shared/db/index.server";
 
+/** @hime5 web.shared.auth.auth-server.auth-options */
 export type AuthOptions = BetterAuthOptions & {
   plugins: [
     ReturnType<typeof jwt>,
@@ -37,6 +38,7 @@ type AuthBindings = Readonly<
   Pick<typeof env, "BETTER_AUTH_SECRET" | "DISCORD_CLIENT_ID" | "DISCORD_CLIENT_SECRET">
 >;
 
+/** @hime5 web.shared.auth.auth-server.auth-schema */
 const AUTH_SCHEMA = {
   account,
   authRelations,

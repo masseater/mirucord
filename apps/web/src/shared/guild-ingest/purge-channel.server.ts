@@ -9,6 +9,7 @@ import { forgetChannelMessages } from "#/shared/guild-ingest/message-rows.server
 import type { ChannelRef } from "#/shared/guild-ingest/message-rows.server";
 import { guildStore } from "#/shared/guild-message/index.server";
 
+/** @hime5 web.shared.guild-ingest.purge-channel-server.cleared */
 const CLEARED = Option.getOrNull(Option.none<string>());
 
 export const purgeChannel = (ref: ChannelRef): Effect.Effect<void> =>

@@ -5,10 +5,15 @@ import type { APIConnection, RESTGetAPICurrentUserConnectionsResult } from "disc
 import { DateTime, Effect } from "effect";
 import { http, HttpResponse } from "msw";
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.owner */
 export const OWNER = { userId: "linked-user", discordUserId: "701" };
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.access-token */
 export const ACCESS_TOKEN = "connections-token";
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.expires-at */
 const EXPIRES_AT = DateTime.toEpochMillis(DateTime.makeUnsafe("2099-01-01T00:00:00Z"));
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.seeded-at */
 const SEEDED_AT = DateTime.toEpochMillis(DateTime.makeUnsafe("2026-11-01T00:00:00Z"));
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.discord-api */
 const DISCORD_API = "https://discord.com/api/v10";
 
 const connectionOf = (
@@ -33,10 +38,13 @@ const CONNECTIONS: RESTGetAPICurrentUserConnectionsResult = [
   connectionOf(ConnectionService.YouTube, "alice-tube", ConnectionVisibility.Everyone),
 ];
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.insert-user */
 const INSERT_USER =
   "INSERT INTO user (id, name, email, created_at, updated_at) VALUES (?, ?, ?, ?, ?)";
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.insert-account */
 const INSERT_ACCOUNT =
   "INSERT INTO account (id, account_id, provider_id, user_id, access_token, access_token_expires_at, scope, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.select-token */
 const SELECT_TOKEN = "SELECT access_token AS accessToken, scope FROM account WHERE user_id = ?";
 
 export const seedConnectionsAccount: Effect.Effect<void> = Effect.promise(() =>
@@ -62,12 +70,15 @@ export const seedConnectionsAccount: Effect.Effect<void> = Effect.promise(() =>
   ]),
 ).pipe(Effect.asVoid);
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.stored-token */
 export const storedToken = Effect.promise(() =>
   env.DB.prepare(SELECT_TOKEN).bind(OWNER.userId).all(),
 ).pipe(Effect.map(({ results }) => results));
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.revoked */
 export const revoked: FormDataEntryValue[] = [];
 
+/** @hime5 web.test.features.dashboard.linked-accounts.api.connections-account-support.discord-connections */
 export const discordConnections = [
   http.get(`${DISCORD_API}/users/@me/connections`, () => HttpResponse.json(CONNECTIONS)),
   http.post(`${DISCORD_API}/oauth2/token/revoke`, ({ request }) =>

@@ -11,12 +11,14 @@ import {
   structuredResult,
   toolRegistration,
 } from "#/shared/mcp";
-import { ConsentOutput, SpanFilter } from "#/shared/scope";
+import { CONSENT, ConsentOutput, SpanFilter } from "#/shared/scope";
 import { spanScopeOf, withScope } from "#/shared/scope/index.server";
 import type { GuildScope } from "#/shared/scope/index.server";
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.list-voice-sessions-input */
 const ListVoiceSessionsInput = Schema.Struct(SpanFilter);
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.voice-moment */
 const VoiceMoment = Schema.Struct({
   at: Schema.String,
   precision: Schema.Literals(PRECISIONS).annotate({
@@ -24,6 +26,7 @@ const VoiceMoment = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.voice-session */
 const VoiceSession = Schema.Struct({
   userId: Schema.String,
   channelId: Schema.String,
@@ -32,6 +35,7 @@ const VoiceSession = Schema.Struct({
   left: Schema.NullOr(VoiceMoment).annotate({ description: "null while still there" }),
 });
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.list-voice-sessions-output */
 const ListVoiceSessionsOutput = Schema.Struct({
   ingest: ConsentOutput,
   total: Schema.Int,
@@ -46,6 +50,7 @@ const ListVoiceSessionsOutput = Schema.Struct({
   }),
 });
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.list-voice-sessions-tool */
 const LIST_VOICE_SESSIONS_TOOL = {
   name: "list_voice_sessions",
   title: "List voice sessions",
@@ -62,6 +67,7 @@ const LIST_VOICE_SESSIONS_TOOL = {
 
 type SessionView = (typeof ListVoiceSessionsOutput.Type)["sessions"][number];
 
+/** @hime5 web.features.list-voice-sessions.api.list-voice-sessions-server.voice-request */
 type VoiceRequest = Readonly<{ scope: GuildScope; input: typeof ListVoiceSessionsInput.Type }>;
 
 const momentOf = ({ at, precision }: StoredVoiceSession["joined"]): SessionView["joined"] => ({
@@ -104,9 +110,9 @@ const listVoiceSessions =
       if (hasBadCursor(input.cursor)) {
         return Effect.succeed(errorResult(BAD_CURSOR));
       }
-      if (scope.guild.consent !== "consented") {
+      if (scope.guild.consent !== CONSENT.consented) {
         return structuredResult({
-          ingest: "notConsented",
+          ingest: CONSENT.notConsented,
           total: 0,
           sessions: [],
         } satisfies typeof ListVoiceSessionsOutput.Type);

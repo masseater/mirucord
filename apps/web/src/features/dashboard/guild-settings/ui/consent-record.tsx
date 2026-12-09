@@ -4,8 +4,11 @@ import { dateFormat } from "#/shared/dashboard";
 import type { ConsentDetail } from "#/shared/scope";
 import { Panel } from "#/shared/ui/panel";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.consent-record.granted */
 const GRANTED = "同意済み";
+/** @hime5 web.features.dashboard.guild-settings.ui.consent-record.granted-at */
 const GRANTED_AT = "同意した日時";
+/** @hime5 web.features.dashboard.guild-settings.ui.consent-record.withdrawing */
 const WITHDRAWING = "削除中";
 
 export const ConsentRecord = ({

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ChannelLabel } from "#/shared/dashboard";
 import type { SettingsChannel } from "#/shared/dashboard/index.server";
 
+/** @hime5 web.features.dashboard.guild-settings.ui.notice-channel-option.group */
 const GROUP = "notice-channel";
 
 export const NoticeChannelOption = ({

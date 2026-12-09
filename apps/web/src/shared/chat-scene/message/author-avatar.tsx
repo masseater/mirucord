@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Mascot } from "#/shared/brand";
 import type { Author } from "#/shared/chat-scene/message/author";
 
+/** @hime5 web.shared.chat-scene.message.author-avatar.avatar-size */
 const AVATAR_SIZE = {
   md: "size-10 text-sm",
   xs: "size-4 text-[0.5rem]",

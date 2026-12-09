@@ -9,6 +9,7 @@ import { receiveGatewayEvent } from "#/features/ingest-messages/index.server";
 import { getAuth } from "#/shared/auth/index.server";
 import { runTraced } from "#/shared/observability/index.server";
 
+/** @hime5 web.app.server.api-server.api */
 export const api = new Elysia({ adapter: CloudflareAdapter, aot: false })
   .get("/api/health", () => ({
     status: "ok",

@@ -6,8 +6,10 @@ import { FaqPair } from "#/features/home/faq/faq-pair";
 import { MEMBERS, SETUP_PROMPT, memberAuthor } from "#/shared/chat-scene";
 import { FREE_GUILD_LIMIT, MASCOT_NAME } from "#/shared/config";
 
+/** @hime5 web.features.home.faq.faq-thread.new */
 const NEW = "新着";
 
+/** @hime5 web.features.home.faq.faq-thread.questions */
 const QUESTIONS = [
   {
     time: "今日 21:06",

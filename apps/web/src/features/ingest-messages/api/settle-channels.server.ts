@@ -8,12 +8,14 @@ import type { ChannelSync } from "#/shared/guild-ingest/channel-listing.server";
 import { deleteAlong, inIdChunks } from "#/shared/guild-ingest/id-chunks.server";
 import { forgetChannelMessages } from "#/shared/guild-ingest/message-rows.server";
 
+/** @hime5 web.features.ingest-messages.api.settle-channels-server.stored-row */
 type StoredRow = Readonly<{
   id: string;
   parentId: string | null;
   botAccess: IngestRow["botAccess"];
 }>;
 
+/** @hime5 web.features.ingest-messages.api.settle-channels-server.settlement */
 type Settlement = Readonly<{ departed: readonly string[]; orphaned: readonly string[] }>;
 
 const isUnder = (parents: readonly string[], parentId: string | null): boolean =>

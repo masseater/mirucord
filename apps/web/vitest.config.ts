@@ -20,7 +20,7 @@ export default defineConfig({
       Effect.runPromise(
         readMigrations.pipe(
           Effect.map((migrations) => ({
-            main: "./src/app/server/index.ts",
+            main: "./src/server/index.ts",
             miniflare: {
               compatibilityDate: "2026-09-01",
               compatibilityFlags: ["nodejs_compat"],
@@ -48,7 +48,7 @@ export default defineConfig({
     ),
   ],
   test: {
-    setupFiles: ["./src/app/vitest.setup.ts"],
+    setupFiles: ["./src/vitest.setup.ts"],
     fsModuleCache: false,
     deps: { optimizer: { ssr: { enabled: true, include: ["discord-api-types/v10"] } } },
   },

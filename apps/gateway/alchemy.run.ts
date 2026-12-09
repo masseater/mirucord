@@ -4,8 +4,8 @@ import { PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
 import { Stack } from "alchemy";
 import { Config, Effect, Layer } from "effect";
 
-import { appIntents, appIntentsProvider } from "./src/app/app-intents.ts";
-import { BOT_TOKEN_ENV, BOT_TOKEN_SECRET, Gateway, GatewayApp } from "./src/app/gateway-service.ts";
+import { appIntents, appIntentsProvider } from "./src/app-intents.ts";
+import { BOT_TOKEN_ENV, BOT_TOKEN_SECRET, Gateway, GatewayApp } from "./src/gateway-service.ts";
 
 /** @hime5 gateway.alchemy-run.cloudflare */
 const cloudflare = cloudflareProviders();

@@ -15,11 +15,8 @@ export default defineConfig({
           name: "tanstack-start",
           enablers: ["@tanstack/react-start"],
           entryPointRole: "runtime",
-          entryPoints: [
-            "src/app/{router,start,client,server}.{ts,tsx}",
-            "src/app/routes/**/*.{ts,tsx}",
-          ],
-          alwaysUsed: ["src/app/routeTree.gen.ts"],
+          entryPoints: ["src/{router,start,client,server}.{ts,tsx}", "src/routes/**/*.{ts,tsx}"],
+          alwaysUsed: ["src/routeTree.gen.ts"],
         },
         {
           name: "alchemy-entries",

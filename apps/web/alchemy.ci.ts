@@ -6,8 +6,7 @@ import type { CompiledStack } from "alchemy";
 import { Config, Effect, Layer } from "effect";
 import type { ConfigError } from "effect/Config";
 
-import { FREE_GUILD_LIMIT } from "./src/shared/config/plan.ts";
-import { SITE_HOST } from "./src/shared/config/site.ts";
+import { FREE_GUILD_LIMIT, SITE_HOST } from "./src/config/index.ts";
 
 /** @hime5 web.alchemy-ci.repo */
 const repo = { owner: "masseater", repository: "mirucord" };

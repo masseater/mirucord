@@ -17,16 +17,16 @@ import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "
 import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
 
-import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/app/server/index.ts";
-import { setWorkerIssues } from "./src/shared/cloudflare/index.ts";
+import { setWorkerIssues } from "./src/cloudflare/index.ts";
 import {
   ASSET_HEADERS,
   FREE_GUILD_LIMIT,
   RESYNC_CRON,
   SITE_HOST,
   WORKER_PLACEMENT,
-} from "./src/shared/config/index.ts";
-import { INGEST_MAX_RETRIES } from "./src/shared/guild-ingest/index.ts";
+} from "./src/config/index.ts";
+import { INGEST_MAX_RETRIES } from "./src/guild-ingest/index.ts";
+import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
 
 /** @hime5 web.alchemy-run.production-stage */
 const PRODUCTION_STAGE = "prod";
@@ -152,7 +152,7 @@ const web = Effect.gen(function* web() {
   const site = yield* Website.Vite("Web", {
     name: yield* mirucordName("web"),
     domain: SITE_HOST,
-    main: "src/app/server/index.ts",
+    main: "src/server/index.ts",
     compatibility: { date: "2026-08-25", flags: ["global_fetch_strictly_public"] },
     logpush: true,
     limits: { cpuMs: 10_000 },

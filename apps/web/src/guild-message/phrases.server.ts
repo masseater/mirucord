@@ -116,8 +116,10 @@ const normalize = (text: string): string =>
 const isShort = (text: string): boolean => Array.fromIterable(text).length <= LONGEST_PHRASE;
 
 const isPlainText = (text: string): boolean =>
-  Array.every(NON_PLAIN_MARKERS, (marker) => !String.includes(marker)(text)) &&
-  Array.isReadonlyArrayEmpty(emojiPhrases(text));
+  pipe(
+    NON_PLAIN_MARKERS,
+    Array.every((marker) => !String.includes(marker)(text)),
+  ) && Array.isReadonlyArrayEmpty(emojiPhrases(text));
 
 const isWordlike = ({ kind, label }: Phrase): boolean => kind !== "text" || WORDLIKE.test(label);
 

@@ -52,10 +52,15 @@ const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
 const isDigits = (text: string): boolean =>
   String.isNonEmpty(text) && Array.every(String.split("")(text), isAsciiDigit);
 
+const stripNickPrefix = (segment: string): string => {
+  if (String.startsWith(NICK_PREFIX)(segment)) {
+    return String.slice(NICK_PREFIX.length)(segment);
+  }
+  return segment;
+};
+
 const mentionIdIn = (segment: string): Option.Option<string> => {
-  const body = String.startsWith(NICK_PREFIX)(segment)
-    ? String.slice(NICK_PREFIX.length)(segment)
-    : segment;
+  const body = stripNickPrefix(segment);
   return pipe(
     body,
     String.indexOf(MENTION_CLOSE),

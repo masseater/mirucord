@@ -81,7 +81,7 @@ export class Gateway extends Service<Gateway>()(
     name: `${PREFIX}gateway`,
     main: import.meta.url,
     handler: "Gateway",
-    image: "node:26.12.1-slim",
+    image: "node:26.15.0-slim",
     region: "nrt",
     services: [],
   },

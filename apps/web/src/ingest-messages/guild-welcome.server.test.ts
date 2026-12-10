@@ -153,7 +153,7 @@ it.effect("a joined server sends the next steps to whoever invited the bot", () 
         Array.map(({ content }) => content),
         Array.join(""),
       ),
-    ).toMatch(/"url":"https:\/\/mirucord\.masseater\.dev\/dashboard\/730"/u);
+    ).toContain('"url":"https://mirucord.masseater.dev/dashboard/730"');
 
     yield* Effect.promise(() => forget("730"));
   }),

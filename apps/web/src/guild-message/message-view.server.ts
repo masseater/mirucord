@@ -36,8 +36,33 @@ export type MessageView = Readonly<{
 const holdsMessage = (scope: MessageScope, { channelId }: SealedMessage): boolean =>
   scope.guild.consent === "consented" && scope.visible.includes(channelId);
 
-/** @hime5 web.shared.guild-message.api.message-view-server.user-mention */
-const USER_MENTION = /<@!?(?<id>\d+)>/gu;
+/** @hime5 web.shared.guild-message.api.message-view-server.mention-open */
+const MENTION_OPEN = "<@";
+/** @hime5 web.shared.guild-message.api.message-view-server.mention-close */
+const MENTION_CLOSE = ">";
+/** @hime5 web.shared.guild-message.api.message-view-server.nick-prefix */
+const NICK_PREFIX = "!";
+/** @hime5 web.shared.guild-message.api.message-view-server.skip-head */
+const SKIP_HEAD = 1;
+/** @hime5 web.shared.guild-message.api.message-view-server.start */
+const START = 0;
+
+const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
+
+const isDigits = (text: string): boolean =>
+  String.isNonEmpty(text) && Array.every(String.split("")(text), isAsciiDigit);
+
+const mentionIdIn = (segment: string): Option.Option<string> => {
+  const body = String.startsWith(NICK_PREFIX)(segment)
+    ? String.slice(NICK_PREFIX.length)(segment)
+    : segment;
+  return pipe(
+    body,
+    String.indexOf(MENTION_CLOSE),
+    Option.map((end) => String.slice(START, end)(body)),
+    Option.filter(isDigits),
+  );
+};
 
 const mentionsOf = ({ content, mentions }: MessageBody): readonly MentionView[] => {
   const names = new Map(
@@ -47,10 +72,11 @@ const mentionsOf = ({ content, mentions }: MessageBody): readonly MentionView[] 
     ),
   );
   const written = pipe(
-    Array.fromIterable(String.matchAll(USER_MENTION)(content)),
-    Array.flatMap(({ groups }) =>
-      pipe(Option.fromUndefinedOr(groups), Option.flatMap(Record.get("id")), Option.toArray),
-    ),
+    content,
+    String.split(MENTION_OPEN),
+    Array.drop(SKIP_HEAD),
+    Array.map(mentionIdIn),
+    Array.getSomes,
   );
   const ids = Array.dedupe([...written, ...names.keys()]);
   return pipe(

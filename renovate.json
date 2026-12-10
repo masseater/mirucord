@@ -4,6 +4,15 @@
     "github>masseater/ecosystems//libs/msch/renovate",
     "github>masseater/ecosystems//libs/vite-plus-adopt/renovate"
   ],
+  "customManagers": [
+    {
+      "description": "Alchemy の Service に渡すコンテナイメージは TypeScript の文字列で書くので、Renovate の dockerfile manager は見つけられない。node のイメージが 26.12.1 のまま残り、Node のセキュリティリリースに追従できなかった。",
+      "customType": "regex",
+      "managerFilePatterns": ["/^apps/[^/]+/src/.+\\.ts$/"],
+      "matchStrings": ["\\bimage: \"(?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)\""],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": "Renovate 自身では自動マージしない。PR はほかの PR と同じく merge queue（credentials.masseater.dev）が入れる。queue は main の verify が赤い間は bot の PR を止め、入れた PR を赤を起こす通知に載せる。Renovate が GitHub の自動マージで入れると、この 2 つを素通りして、赤い main に次の更新が重なる。",

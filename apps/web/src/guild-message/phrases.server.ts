@@ -8,14 +8,26 @@ import { hmac, tokenOf } from "./hmac.server.ts";
 const LONGEST_PHRASE = 15;
 /** @hime5 web.shared.guild-message.lib.phrases-server.phrase-window-days */
 export const PHRASE_WINDOW_DAYS = 30;
-/** @hime5 web.shared.guild-message.lib.phrases-server.custom-emoji */
-const CUSTOM_EMOJI = /<a?:(?<name>\w+):(?<id>\d+)>/gu;
-/** @hime5 web.shared.guild-message.lib.phrases-server.not-plain-text */
-const NOT_PLAIN_TEXT = /<a?:\w+:\d+>|<[@#]|https?:\/\//u;
 /** @hime5 web.shared.guild-message.lib.phrases-server.whitespace */
 const WHITESPACE = /\s+/gu;
 /** @hime5 web.shared.guild-message.lib.phrases-server.wordlike */
 const WORDLIKE = /[\p{L}\p{Extended_Pictographic}]/u;
+/** @hime5 web.shared.guild-message.lib.phrases-server.emoji-open */
+const EMOJI_OPEN = "<";
+/** @hime5 web.shared.guild-message.lib.phrases-server.emoji-close */
+const EMOJI_CLOSE = ">";
+/** @hime5 web.shared.guild-message.lib.phrases-server.animated-prefix */
+const ANIMATED_PREFIX = "a:";
+/** @hime5 web.shared.guild-message.lib.phrases-server.static-prefix */
+const STATIC_PREFIX = ":";
+/** @hime5 web.shared.guild-message.lib.phrases-server.skip-head */
+const SKIP_HEAD = 1;
+/** @hime5 web.shared.guild-message.lib.phrases-server.start */
+const START = 0;
+/** @hime5 web.shared.guild-message.lib.phrases-server.emoji-parts */
+const EMOJI_PARTS = 2;
+/** @hime5 web.shared.guild-message.lib.phrases-server.non-plain-markers */
+const NON_PLAIN_MARKERS: readonly string[] = ["<@", "<#", "http://", "https://"];
 
 /** @hime5 web.shared.guild-message.lib.phrases-server.phrase-kind */
 export type PhraseKind = "text" | "emoji" | "sticker";
@@ -38,6 +50,60 @@ export type HashRequest = Readonly<{
 /** @hime5 web.shared.guild-message.lib.phrases-server.label-request */
 export type LabelRequest = Readonly<{ searchKey: CryptoKey; source: PhraseSource; phrase: string }>;
 
+const isAsciiDigit = (char: string): boolean => char >= "0" && char <= "9";
+
+const isAsciiWord = (char: string): boolean =>
+  (char >= "a" && char <= "z") ||
+  (char >= "A" && char <= "Z") ||
+  isAsciiDigit(char) ||
+  char === "_";
+
+const isDigits = (text: string): boolean =>
+  String.isNonEmpty(text) && Array.every(String.split("")(text), isAsciiDigit);
+
+const isWord = (text: string): boolean =>
+  String.isNonEmpty(text) && Array.every(String.split("")(text), isAsciiWord);
+
+const stripEmojiPrefix = (body: string): Option.Option<string> => {
+  if (String.startsWith(ANIMATED_PREFIX)(body)) {
+    return Option.some(String.slice(ANIMATED_PREFIX.length)(body));
+  }
+  if (String.startsWith(STATIC_PREFIX)(body)) {
+    return Option.some(String.slice(STATIC_PREFIX.length)(body));
+  }
+  return Option.none();
+};
+
+const emojiIn = (segment: string): Option.Option<Phrase> =>
+  pipe(
+    segment,
+    String.indexOf(EMOJI_CLOSE),
+    Option.map((end) => String.slice(START, end)(segment)),
+    Option.flatMap(stripEmojiPrefix),
+    Option.map(String.split(STATIC_PREFIX)),
+    Option.filter((parts) => parts.length === EMOJI_PARTS),
+    Option.flatMap(([name, id]) =>
+      Option.all({
+        name: Option.filter(Option.fromUndefinedOr(name), isWord),
+        id: Option.filter(Option.fromUndefinedOr(id), isDigits),
+      }),
+    ),
+    Option.map(({ name, id }): Phrase => ({
+      kind: "emoji",
+      key: `emoji:${id}`,
+      label: `:${name}:`,
+    })),
+  );
+
+const emojiPhrases = (content: string): readonly Phrase[] =>
+  pipe(
+    content,
+    String.split(EMOJI_OPEN),
+    Array.drop(SKIP_HEAD),
+    Array.map(emojiIn),
+    Array.getSomes,
+  );
+
 const normalize = (text: string): string =>
   pipe(
     text,
@@ -49,7 +115,11 @@ const normalize = (text: string): string =>
 
 const isShort = (text: string): boolean => Array.fromIterable(text).length <= LONGEST_PHRASE;
 
-const isPlainText = (text: string): boolean => !NOT_PLAIN_TEXT.test(text);
+const isPlainText = (text: string): boolean =>
+  pipe(
+    NON_PLAIN_MARKERS,
+    Array.every((marker) => !String.includes(marker)(text)),
+  ) && Array.isReadonlyArrayEmpty(emojiPhrases(text));
 
 const isWordlike = ({ kind, label }: Phrase): boolean => kind !== "text" || WORDLIKE.test(label);
 
@@ -60,23 +130,6 @@ const textPhrase = (content: string): Option.Option<Phrase> =>
     Option.filter(isPlainText),
     Option.map((text): Phrase => ({ kind: "text", key: `text:${text}`, label: text })),
     Option.filter(isWordlike),
-  );
-
-const emojiPhrases = (content: string): readonly Phrase[] =>
-  pipe(
-    content,
-    String.matchAll(CUSTOM_EMOJI),
-    Array.fromIterable,
-    Array.flatMap(({ groups }) =>
-      pipe(
-        Option.toArray(Option.fromUndefinedOr(groups)),
-        Array.map(({ name, id }): Phrase => ({
-          kind: "emoji",
-          key: `emoji:${id}`,
-          label: `:${name}:`,
-        })),
-      ),
-    ),
   );
 
 const stickerPhrases = (stickers: readonly string[]): readonly Phrase[] =>

@@ -31,8 +31,12 @@ const OTHER_SPEAKER = "他";
 const NUMBER_FROM = 1;
 /** @hime5 web.features.get-server.api.phrase-annotate-server.emoji-prefix */
 const EMOJI_PREFIX = "emoji:";
-/** @hime5 web.features.get-server.api.phrase-annotate-server.json-object */
-const JSON_OBJECT = /\{[\s\S]*\}/u;
+/** @hime5 web.features.get-server.api.phrase-annotate-server.open-brace */
+const OPEN_BRACE = "{";
+/** @hime5 web.features.get-server.api.phrase-annotate-server.close-brace */
+const CLOSE_BRACE = "}";
+/** @hime5 web.features.get-server.api.phrase-annotate-server.brace-offset */
+const BRACE_OFFSET = 1;
 
 /** @hime5 web.features.get-server.api.phrase-annotate-server.note-subject */
 export type NoteSubject = Readonly<{ phrase: string; label: Phrase; uses: number; people: number }>;
@@ -181,11 +185,17 @@ const contentOf = (prompt: string, image: Option.Option<Image>): readonly Conten
   ),
 ];
 
-const answerOf = (output: GemmaOutput): Option.Option<Answered> =>
-  gemmaText(output).pipe(
-    Option.flatMap((content) => Option.fromNullishOr(JSON_OBJECT.exec(content))),
-    Option.flatMap(([json]) => decodeAnswer(json)),
+const extractJsonObject = (content: string): Option.Option<string> =>
+  Option.all({
+    start: String.indexOf(OPEN_BRACE)(content),
+    end: String.lastIndexOf(CLOSE_BRACE)(content),
+  }).pipe(
+    Option.filter(({ start, end }) => end >= start),
+    Option.map(({ start, end }) => String.slice(start, end + BRACE_OFFSET)(content)),
   );
+
+const answerOf = (output: GemmaOutput): Option.Option<Answered> =>
+  gemmaText(output).pipe(Option.flatMap(extractJsonObject), Option.flatMap(decodeAnswer));
 
 const askModel = (input: NoteInput, image: Option.Option<Image>): Effect.Effect<GemmaOutput> =>
   runWorkersAi({

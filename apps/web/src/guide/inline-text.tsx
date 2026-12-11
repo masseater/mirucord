@@ -9,7 +9,7 @@ const STEP = 1;
 const START = 0;
 
 /** @hime5 web.features.guide.ui.inline-text.part */
-type Part = Readonly<{ kind: "text" | "code"; value: string }>;
+type Part = Readonly<{ kind: "plain" | "inline-code"; value: string }>;
 
 const indexOfCode = (text: string, from: number): Option.Option<number> =>
   pipe(
@@ -24,11 +24,11 @@ const partsForSpan = (
   [open, close]: readonly [number, number],
 ): readonly Part[] => {
   if (close === open + STEP) {
-    return [{ kind: "text", value: Str.slice(cursor, close + STEP)(text) }];
+    return [{ kind: "plain", value: Str.slice(cursor, close + STEP)(text) }];
   }
   return [
-    { kind: "text", value: Str.slice(cursor, open)(text) },
-    { kind: "code", value: Str.slice(open + STEP, close)(text) },
+    { kind: "plain", value: Str.slice(cursor, open)(text) },
+    { kind: "inline-code", value: Str.slice(open + STEP, close)(text) },
   ];
 };
 
@@ -41,11 +41,11 @@ const nextChunk = (
   }
   const open = indexOfCode(text, cursor);
   if (Option.isNone(open)) {
-    return Option.some([[{ kind: "text", value: Str.slice(cursor)(text) }], text.length]);
+    return Option.some([[{ kind: "plain", value: Str.slice(cursor)(text) }], text.length]);
   }
   const close = indexOfCode(text, open.value + STEP);
   if (Option.isNone(close)) {
-    return Option.some([[{ kind: "text", value: Str.slice(cursor)(text) }], text.length]);
+    return Option.some([[{ kind: "plain", value: Str.slice(cursor)(text) }], text.length]);
   }
   return Option.some([partsForSpan(text, cursor, [open.value, close.value]), close.value + STEP]);
 };
@@ -55,7 +55,7 @@ const tokenize = (text: string): readonly Part[] =>
 
 const segment = ({ kind, value }: Part): ReactNode =>
   Match.value(kind).pipe(
-    Match.when("code", () => (
+    Match.when("inline-code", () => (
       <code
         key={`code:${value}`}
         className="bg-dc-rail text-dc-bright rounded-sm px-1.5 py-0.5 font-mono text-sm wrap-anywhere"

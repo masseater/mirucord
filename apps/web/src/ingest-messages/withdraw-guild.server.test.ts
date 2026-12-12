@@ -5,7 +5,7 @@ import { Array, DateTime, Effect, Exit, pipe } from "effect";
 import { beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { atomic, channel, query, guild, ingestConsent, withDatabase } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { requestWithdrawal, withdrawGuild } from "#/guild-ingest/index.server";
 import {
@@ -13,6 +13,7 @@ import {
   storedCount,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestDeliveries } from "./ingest-queue.server.ts";

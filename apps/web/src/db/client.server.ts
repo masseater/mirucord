@@ -12,7 +12,6 @@ import { authRelations } from "./generated/auth.table.ts";
 /** @hime5 web.shared.db.client-server.auth-database */
 export const authDatabase = drizzle(env.DB, { relations: authRelations });
 
-/** @hime5 web.shared.db.client-server.drizzle-database */
 export type DrizzleDatabase = EffectSQLiteD1Database<typeof authRelations>;
 
 /** @hime5 web.shared.db.client-server.batched */
@@ -83,15 +82,6 @@ const connectedOf = (binding: D1Database): Layer.Layer<Database> =>
 export const databaseLayer: Layer.Layer<Database> = Layer.unwrap(
   Effect.sync(() => connectedOf(env.DB)),
 );
-
-export const withDatabase = <Success, Failure, Requirement>(
-  effect: Effect.Effect<Success, Failure, Requirement>,
-): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
-  databaseLayer.pipe(
-    Layer.build,
-    Effect.flatMap((context) => Effect.provideContext(effect, context)),
-    Effect.scoped,
-  );
 
 export const query = Effect.fn("db.query")(function* query<Row>(
   run: (db: DrizzleDatabase) => Effect.Effect<Row, EffectDrizzleQueryError>,

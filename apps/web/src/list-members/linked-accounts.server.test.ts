@@ -3,7 +3,6 @@ import { setupNetwork } from "@msw/cloudflare";
 import { DateTime, Effect, Option, Schema } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { withDatabase } from "#/db/index.server";
 import {
   discordMembers,
   GUILD_A,
@@ -12,6 +11,7 @@ import {
   userToolCaller,
 } from "#/guild-message/index.test.support";
 import type { SeedMember } from "#/guild-message/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { ListLinkedAccountsOutput } from "./linked-accounts-output.ts";
 import { registerListLinkedAccounts } from "./linked-accounts.server.ts";

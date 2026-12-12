@@ -10,9 +10,9 @@ import {
   oauthConsent,
   oauthRefreshToken,
   user,
-  withDatabase,
 } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { disconnectApp, listConnectedApps } from "./connected-apps.server.ts";
 

@@ -5,7 +5,6 @@ import { Array, DateTime, Effect, Option, pipe, String as Str } from "effect";
 import { afterAll, beforeAll, beforeEach, expect } from "vite-plus/test";
 
 import { sealMessage } from "#/crypto/index.server";
-import { withDatabase } from "#/db/index.server";
 import { guildStore, indexTokens, phraseHashes } from "#/guild-message/index.server";
 import type { IndexedMessage, PhraseState } from "#/guild-message/index.server";
 import {
@@ -16,6 +15,7 @@ import {
   guildKeys,
   seedScenario,
 } from "#/guild-message/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { listPhrases, mockPhraseModel, prompts } from "./phrase-model.test.support.ts";
 

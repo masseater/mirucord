@@ -6,12 +6,13 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { atomic, channel, guild, ingestConsent, withDatabase } from "#/db/index.server";
+import { atomic, channel, guild, ingestConsent } from "#/db/index.server";
 import {
   putMessages,
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { forgetMessages, refreshMessages, storeGatewayMessages } from "./gateway-jobs.server.ts";

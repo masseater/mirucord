@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { query, linkedAccount, withDatabase } from "#/db/index.server";
+import { query, linkedAccount } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import {
   ACCESS_TOKEN,

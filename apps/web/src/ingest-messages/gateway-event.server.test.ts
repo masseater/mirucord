@@ -6,12 +6,13 @@ import { DateTime, Effect, Schema } from "effect";
 import type { Duration } from "effect";
 import { beforeEach, expect, vi } from "vite-plus/test";
 
-import { query, guild, withDatabase } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
 import {
   consentedGuild,
   putMessages,
   storedCount,
   storedMessage,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { receiveGatewayEvent } from "./gateway-event.server.ts";

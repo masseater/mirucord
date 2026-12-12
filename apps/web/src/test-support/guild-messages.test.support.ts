@@ -102,6 +102,21 @@ export const candidateIds = ({
     ),
   );
 
+export const namedGuild = (guildId: string): Effect.Effect<void, never, Database> =>
+  createGuildKey.pipe(
+    Effect.flatMap((wrappedKey) =>
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: `guild ${guildId}`,
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+      ]),
+    ),
+  );
+
 export const consentedGuild = ({
   guildId,
   channelId,

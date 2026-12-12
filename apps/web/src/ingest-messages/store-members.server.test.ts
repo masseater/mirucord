@@ -4,7 +4,7 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { withDatabase } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { departGatewayMembers, storeGatewayMembers, syncMembers } from "./store-members.server.ts";
 import { seedMemberGuild, storedMembers } from "./stored-members.test.support.ts";

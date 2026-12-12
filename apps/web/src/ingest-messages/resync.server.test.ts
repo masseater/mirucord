@@ -2,13 +2,13 @@ import { it } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { Array, DateTime, Effect, pipe } from "effect";
+import { Array, Effect, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
-import { createGuildKey } from "#/crypto/index.server";
-import { channel, query, guild, withDatabase } from "#/db/index.server";
+import { channel, query, guild } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
+import { namedGuild, withDatabase } from "#/test-support/index.test.support";
 
 import { catchUpGuild, resyncGuilds } from "./resync.server.ts";
 
@@ -26,8 +26,6 @@ const DEPARTED = "720";
 const DISCORD = "https://discord.com/api/v10";
 /** @hime5 web.test.features.ingest-messages.api.resync-server.direct-channel */
 const DIRECT_CHANNEL = "990";
-/** @hime5 web.test.features.ingest-messages.api.resync-server.seeded-at */
-const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 /** @hime5 web.test.features.ingest-messages.api.resync-server.network */
 const network = setupNetwork();
@@ -41,22 +39,10 @@ const storedGuilds = (): Effect.Effect<
   Database
 > => query((db) => db.select({ id: guild.id, name: guild.name }).from(guild).orderBy(guild.id));
 
-const seedGuild = (id: string): Effect.Effect<void, never, Database> =>
-  createGuildKey.pipe(
-    Effect.flatMap((wrappedKey) =>
-      query((db) =>
-        db
-          .insert(guild)
-          .values({ id, name: `guild ${id}`, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-      ),
-    ),
-    Effect.asVoid,
-  );
-
 beforeAll(() => {
   network.enable();
   return Effect.runPromise(
-    Effect.forEach([KEPT, DEPARTED], seedGuild, { concurrency: 1, discard: true }).pipe(
+    Effect.forEach([KEPT, DEPARTED], namedGuild, { concurrency: 1, discard: true }).pipe(
       withDatabase,
     ),
   );

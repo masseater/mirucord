@@ -3,10 +3,11 @@ import { DateTime, Effect, Option } from "effect";
 import { expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { query, guild, withDatabase } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { eraseOwnMessages } from "./erase-own-messages.server.ts";
 

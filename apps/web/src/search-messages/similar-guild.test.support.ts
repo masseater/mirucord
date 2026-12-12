@@ -4,11 +4,11 @@ import { Array, DateTime, Effect, Option, pipe, Schema, String as Str } from "ef
 
 import { DIMENSIONS } from "#/ai";
 import { sealMessage } from "#/crypto/index.server";
-import { withDatabase } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore, indexTokens } from "#/guild-message/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
 import { GUILD_A, guildKeys } from "#/guild-message/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 /** @hime5 web.test.features.search-messages.api.similar-guild-support.ramen-axis */
 const RAMEN_AXIS = 0;

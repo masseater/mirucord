@@ -5,7 +5,6 @@ import { Array, Effect, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
-import { withDatabase } from "#/db/index.server";
 import { refreshIngest, refreshPendingIngest } from "#/guild-ingest/index.server";
 import {
   AWAITING,
@@ -15,6 +14,7 @@ import {
   JOBS_OUTSIDE_SCOPE,
   READABLE,
   seedScenario,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestChannel } from "./ingest-channel.server.ts";

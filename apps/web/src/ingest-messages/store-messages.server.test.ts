@@ -7,13 +7,14 @@ import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
 import type { MessageBody } from "#/crypto/index.server";
-import { atomic, channel, query, guild, ingestConsent, withDatabase } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
 import {
   putMessages,
   sealedIn,
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestChannel } from "./ingest-channel.server.ts";

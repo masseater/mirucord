@@ -1,4 +1,3 @@
-import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import {
   ChannelType,
   OverwriteType,
@@ -11,8 +10,9 @@ import { Array, DateTime, Effect, Option, pipe, Record } from "effect";
 import { http, HttpResponse } from "msw";
 
 import { createGuildKey, openGuildKeys, sealMessage } from "#/crypto/index.server";
-import { channel, query, guild, ingestConsent, role, withDatabase } from "#/db/index.server";
+import { channel, query, guild, ingestConsent, role } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
+import { runTraced } from "#/observability/index.server";
 
 import { indexTokens } from "./search-tokens.server.ts";
 import { guildStore } from "./store-stub.server.ts";
@@ -311,4 +311,4 @@ export const guildKeys = (
   );
 
 export const seedScenario = (): Promise<void> =>
-  run(Effect.forEach(GUILDS, seedGuild, { concurrency: 1, discard: true }).pipe(withDatabase));
+  runTraced(Effect.forEach(GUILDS, seedGuild, { concurrency: 1, discard: true }));

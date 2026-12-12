@@ -6,7 +6,7 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
-import { channel, query, withDatabase } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import {
   consentedGuild,
@@ -14,6 +14,7 @@ import {
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestChannel } from "./ingest-channel.server.ts";

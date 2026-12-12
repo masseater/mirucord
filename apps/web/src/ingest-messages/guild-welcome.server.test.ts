@@ -11,8 +11,9 @@ import { http, HttpResponse } from "msw";
 import type { PathParams } from "msw";
 import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
-import { query, guild, withDatabase } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { syncJoinedGuild } from "./sync-guilds.server.ts";
 

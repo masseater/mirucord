@@ -3,7 +3,6 @@ import { setupNetwork } from "@msw/cloudflare";
 import { Array, Effect, Option, pipe, Schema } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { withDatabase } from "#/db/index.server";
 import {
   A_OPEN,
   A_OPEN_MESSAGE,
@@ -21,6 +20,7 @@ import {
 } from "#/guild-message/index.test.support";
 import type { ToolOutcome } from "#/mcp/index.test.support";
 import { resolveScope } from "#/scope/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { registerReadMessages } from "./read-messages.server.ts";
 import { readMessages } from "./stored-messages.server.ts";

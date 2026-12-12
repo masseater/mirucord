@@ -20,12 +20,10 @@ const CHANNEL_NOT_FOUND = "Channel not found";
 
 /** @hime5 web.shared.scope.api.tool-scope-server.tool-request */
 type ToolRequest = Readonly<{ guildId: string; discordUserId: string }>;
-/** @hime5 web.shared.scope.api.tool-scope-server.within-scope */
-type WithinScope = (scope: GuildScope) => Effect.Effect<CallToolResult, never, Database>;
 
 const scoped = (
   request: ToolRequest,
-  withinScope: WithinScope,
+  withinScope: (scope: GuildScope) => Effect.Effect<CallToolResult, never, Database>,
 ): Effect.Effect<CallToolResult, never, Database> =>
   resolveScope(request).pipe(
     Effect.flatMap(
@@ -39,7 +37,9 @@ const scoped = (
 
 export const withScope =
   (request: Readonly<{ guildId: string; discordUserId: string }>) =>
-  (withinScope: WithinScope): Promise<CallToolResult> =>
+  (
+    withinScope: (scope: GuildScope) => Effect.Effect<CallToolResult, never, Database>,
+  ): Promise<CallToolResult> =>
     runTraced(scoped(request, withinScope));
 
 export const readableChannels = (scope: GuildScope): readonly StoredChannel[] =>

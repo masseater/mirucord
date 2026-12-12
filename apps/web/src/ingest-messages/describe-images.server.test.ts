@@ -6,13 +6,14 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
-import { atomic, channel, query, guild, ingestConsent, withDatabase } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import {
   candidateIds,
   describedWithOf,
   sealedIn,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestChannel } from "./ingest-channel.server.ts";

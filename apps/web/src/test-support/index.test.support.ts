@@ -12,9 +12,11 @@ export {
   candidateIds,
   consentedGuild,
   describedWithOf,
+  namedGuild,
   putMessages,
   sealedIn,
   storedCount,
   storedIdsIn,
   storedMessage,
 } from "./guild-messages.test.support.ts";
+export { withDatabase } from "./database.test.support.ts";

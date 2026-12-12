@@ -3,8 +3,8 @@ import { runInDurableObject } from "cloudflare:test";
 import { Effect, Option, Schema } from "effect";
 import { beforeAll, expect } from "vite-plus/test";
 
-import { withDatabase } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { storeGatewayVoice, storeVoiceSnapshot } from "./store-activity.server.ts";
 import { seedMemberGuild } from "./stored-members.test.support.ts";

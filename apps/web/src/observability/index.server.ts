@@ -1,15 +1,84 @@
-import { runner } from "@r_masseater/masseater-utils/workers-tracing/effect";
-import type { Run } from "@r_masseater/masseater-utils/workers-tracing/effect";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import {
+  CurrentTailSampleBuffer,
+  TRACE_VERIFY_HEADER,
+  runner,
+  withTailSampling,
+} from "@r_masseater/workers-otel/workers-tracing/effect";
+import type { Run, TailSampleBuffer } from "@r_masseater/workers-otel/workers-tracing/effect";
+import { PREFIX } from "@repo/shared-util-app-name/app-name";
 import { DurableObject } from "cloudflare:workers";
-import { Layer } from "effect";
+import { Effect, Layer, Option, References, Tracer, pipe } from "effect";
+import type { Logger } from "effect";
 
 import { databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 
-export const runTraced = runner(databaseLayer);
+/** @hime5 web.shared.observability.index-server.worker-service */
+const WORKER_SERVICE = `${PREFIX}web`;
 
-export const tracedWith = <Services>(services: Layer.Layer<Services>): Run<Database | Services> =>
-  runner(Layer.mergeAll(databaseLayer, services));
+/** @hime5 web.shared.observability.index-server.active-tail-sample */
+interface ActiveTailSample {
+  readonly tracer: Tracer.Tracer;
+  readonly buffer: Option.Option<TailSampleBuffer>;
+  readonly loggers: ReadonlySet<Logger.Logger<unknown, unknown>>;
+}
+
+/** @hime5 web.shared.observability.index-server.active-sampling */
+const activeSampling = new AsyncLocalStorage<ActiveTailSample>();
+
+const attachActiveSampling = <Success, Failure, Requirements>(
+  effect: Effect.Effect<Success, Failure, Requirements>,
+): Effect.Effect<Success, Failure, Requirements> =>
+  Option.match(Option.fromUndefinedOr(activeSampling.getStore()), {
+    onNone: () => effect,
+    onSome: ({ tracer, buffer, loggers }) =>
+      effect.pipe(
+        Effect.provideService(Tracer.Tracer, tracer),
+        Effect.provideService(CurrentTailSampleBuffer, buffer),
+        Effect.provideService(References.CurrentLoggers, loggers),
+      ),
+  });
+
+/** @hime5 web.shared.observability.index-server.base-run */
+const baseRun = runner(databaseLayer);
+
+export const runTraced: Run<Database> = (effect) => pipe(effect, attachActiveSampling, baseRun);
+
+export const tracedWith = <Services>(services: Layer.Layer<Services>): Run<Database | Services> => {
+  const runWith = runner(Layer.mergeAll(databaseLayer, services));
+  return (effect) => pipe(effect, attachActiveSampling, runWith);
+};
+
+const runInSamplingStore = (
+  context: ActiveTailSample,
+  respond: Effect.Effect<Response, never, Database>,
+): Effect.Effect<Response> =>
+  Effect.promise(() => activeSampling.run(context, () => baseRun(respond)));
+
+export const runSampledRequest = (
+  request: Request,
+  respond: Effect.Effect<Response, never, Database>,
+): Promise<Response> => {
+  const { pathname } = new URL(request.url);
+  const verifyMarker = request.headers.get(TRACE_VERIFY_HEADER);
+  const sampled = Effect.gen(function* sampledRequest() {
+    const tracer = yield* Effect.tracer;
+    const buffer = yield* CurrentTailSampleBuffer;
+    const loggers = yield* References.CurrentLoggers;
+    return yield* runInSamplingStore({ tracer, buffer, loggers }, respond);
+  });
+  const tailSampled = sampled.pipe(
+    withTailSampling({
+      service: WORKER_SERVICE,
+      method: request.method,
+      route: pathname,
+      verifyMarker,
+    }),
+  );
+  return baseRun(tailSampled);
+};
 
 export abstract class TracedDurableObject extends DurableObject {
   protected readonly traced = runTraced;

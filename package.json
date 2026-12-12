@@ -10,7 +10,6 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:stack",
-    "@r_masseater/masseater-utils": "catalog:",
     "@r_masseater/msch": "catalog:",
     "@tanstack/intent": "catalog:",
     "@types/node": "catalog:",

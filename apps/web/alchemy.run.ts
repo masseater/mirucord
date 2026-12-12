@@ -11,7 +11,7 @@ import {
   state,
 } from "@alchemy.run/cloudflare";
 import type { InferEnv } from "@alchemy.run/cloudflare";
-import { withWorkersTracing } from "@r_masseater/masseater-utils/workers-tracing/alchemy";
+import { withWorkersTracing } from "@r_masseater/workers-otel/workers-tracing/alchemy";
 import { APP_NAME, PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
 import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
 import { succeed as succeedProvider } from "alchemy/Provider";
@@ -174,10 +174,6 @@ const web = Effect.gen(function* web() {
       REQUEST_COUNTER: Workers.DurableObject<RequestCounter>("RequestCounter"),
       NEURON_BUDGET: Workers.DurableObject<NeuronBudget>("NeuronBudget"),
     },
-    observability: {
-      enabled: true,
-      traces: { enabled: true, persist: true, destinations: ["masseater-dev-traces"] },
-    },
     viteEnvironments: { entry: "ssr", children: ["rsc"] },
     ...release,
   });
@@ -190,7 +186,9 @@ const web = Effect.gen(function* web() {
 });
 
 /** @hime5 web.alchemy-run.traced-providers */
-const tracedProviders = withWorkersTracing({ destinations: ["masseater-dev-traces"] })(providers());
+const tracedProviders = withWorkersTracing({
+  traceSampleRate: 0.1,
+})(providers());
 
 /** @hime5 web.alchemy-run.stack-providers */
 const stackProviders = workerIssuesProvider.pipe(Layer.provideMerge(tracedProviders));

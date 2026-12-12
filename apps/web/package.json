@@ -21,6 +21,7 @@
     "@openfeature/core": "catalog:",
     "@openfeature/server-sdk": "catalog:stack",
     "@r_masseater/masseater-utils": "catalog:",
+    "@r_masseater/workers-otel": "catalog:",
     "@r_masseater/workers-tracing": "catalog:stack",
     "@repo/ingest-util-gateway-contract": "workspace:*",
     "@repo/shared-util-app-name": "workspace:*",

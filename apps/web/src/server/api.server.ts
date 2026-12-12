@@ -1,4 +1,4 @@
-import { Elysia } from "@r_masseater/masseater-utils/workers-tracing/elysia";
+import { Elysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { GATEWAY_PATH } from "@repo/ingest-util-gateway-contract";
 import { env } from "cloudflare:workers";
 import { Record } from "effect";

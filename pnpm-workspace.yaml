@@ -11,7 +11,8 @@ catalogPrune: true
 
 catalog:
   "@r_masseater/masseater-utils": 0.20.1
-  "@r_masseater/msch": 0.170.1
+  "@r_masseater/msch": 0.170.2
+  "@r_masseater/workers-otel": 0.9.0
   "@cloudflare/workers-types": 5.20261129.1
   "@effect/platform-node": 4.2.1
   "@types/node": 26.6.11
@@ -59,7 +60,7 @@ catalog:
   "@fontsource/zen-maru-gothic": 5.3.2
 catalogs:
   stack:
-    "@r_masseater/workers-tracing": 0.13.0
+    "@r_masseater/workers-tracing": 0.14.0
     "@effect/atom-react": 4.2.1
     "@effect/sql-d1": 4.2.1
     "@effect/sql-sqlite-do": 4.2.1
@@ -93,6 +94,8 @@ permissions:
   "@r_masseater/masseater-utils":
     skills: true
   "@r_masseater/msch":
+    skills: true
+  "@r_masseater/workers-otel":
     skills: true
   "@r_masseater/workers-tracing":
     skills: true

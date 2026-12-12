@@ -1,44 +1,55 @@
 import { and, inArray } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
-import { Array, Function, Option, pipe, Record } from "effect";
+import { Array, Effect, Function, Option, pipe, Record } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { BOUND_LIMIT } from "./guild-message.schema.ts";
 
 /** @hime5 web.shared.guild-message.api.bound-chunks-server.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
-const inChunksDataFirst = <Item, Row>(
+export type ChunkQuery<Item, Row, Requirement> = (
+  chunk: readonly Item[],
+) => Effect.Effect<readonly Row[], never, Requirement>;
+
+const inChunksDataFirst = <Item, Row, Requirement>(
   values: readonly Item[],
-  query: (chunk: readonly Item[]) => readonly Row[],
-): readonly Row[] => pipe(Array.chunksOf(values, BOUND_LIMIT), Array.flatMap(query));
+  query: ChunkQuery<Item, Row, Requirement>,
+): Effect.Effect<readonly Row[], never, Requirement> =>
+  Effect.forEach(Array.chunksOf(values, BOUND_LIMIT), query, { concurrency: 1 }).pipe(
+    Effect.map(Array.flatten),
+  );
 
 export const inChunks: {
-  <Item, Row>(
-    query: (chunk: readonly Item[]) => readonly Row[],
-  ): (values: readonly Item[]) => readonly Row[];
-  <Item, Row>(
+  <Item, Row, Requirement>(
+    query: ChunkQuery<Item, Row, Requirement>,
+  ): (values: readonly Item[]) => Effect.Effect<readonly Row[], never, Requirement>;
+  <Item, Row, Requirement>(
     values: readonly Item[],
-    query: (chunk: readonly Item[]) => readonly Row[],
-  ): readonly Row[];
+    query: ChunkQuery<Item, Row, Requirement>,
+  ): Effect.Effect<readonly Row[], never, Requirement>;
 } = Function.dual(DATA_FIRST_ARITY, inChunksDataFirst);
 
-export const firstFound = <Row>({
+export type FoundRows<Row, Requirement> = Effect.Effect<readonly Row[], never, Requirement>;
+
+export const firstFound = <Row, Requirement>({
   options,
   fallback,
 }: Readonly<{
-  options: readonly Option.Option<readonly Row[]>[];
-  fallback: () => readonly Row[];
-}>): readonly Row[] => pipe(Array.getSomes(options), Array.head, Option.getOrElse(fallback));
+  options: readonly Option.Option<FoundRows<Row, Requirement>>[];
+  fallback: () => FoundRows<Row, Requirement>;
+}>): FoundRows<Row, Requirement> =>
+  pipe(Array.getSomes(options), Array.head, Option.getOrElse(fallback));
 
-export const inChunksOf = <Row>({
+export const inChunksOf = <Row, Requirement>({
   values,
   query,
 }: Readonly<{
   values: readonly string[] | null;
-  query: (chunk: readonly string[]) => readonly Row[];
-}>): Option.Option<readonly Row[]> =>
+  query: ChunkQuery<string, Row, Requirement>;
+}>): Option.Option<FoundRows<Row, Requirement>> =>
   Option.map(Option.fromNullOr(values), (listed) => inChunks(listed, query));
 
 /** @hime5 web.shared.guild-message.api.bound-chunks-server.no-columns */
@@ -58,18 +69,23 @@ export const rowChunks = <Row extends Readonly<Record<string, unknown>>>(
 
 /** @hime5 web.shared.guild-message.api.bound-chunks-server.deletion */
 export type Deletion = Readonly<{
-  db: DrizzleSqliteDODatabase;
   table: SQLiteTable;
   column: SQLiteColumn;
   values: readonly string[];
   only?: SQL;
 }>;
 
-export const deleteIn = ({ db, table, column, values, only }: Deletion): void => {
+export const deleteIn = ({
+  table,
+  column,
+  values,
+  only,
+}: Deletion): Effect.Effect<void, never, GuildDatabase> => {
   const extra = Option.toArray(Option.fromUndefinedOr(only));
-  for (const chunk of Array.chunksOf(values, BOUND_LIMIT)) {
-    db.delete(table)
-      .where(and(inArray(column, [...chunk]), ...extra))
-      .run();
-  }
+  return Effect.forEach(
+    Array.chunksOf(values, BOUND_LIMIT),
+    (chunk) =>
+      guildQuery((db) => db.delete(table).where(and(inArray(column, [...chunk]), ...extra))),
+    { concurrency: 1, discard: true },
+  );
 };

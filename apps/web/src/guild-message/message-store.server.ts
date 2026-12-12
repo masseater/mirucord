@@ -2,17 +2,37 @@ import { and, count, desc, eq, inArray, lt } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
-import { TracedDurableObject } from "#/observability/index.server";
+import { TracedDurableObject, tracedWith } from "#/observability/index.server";
 
-import { erasedAuthors } from "./erased-authors.server.ts";
+import {
+  erasedAuthorIds,
+  erasedAuthorList,
+  eraseAuthorId,
+  restoreErasedAuthors,
+} from "./erased-authors.server.ts";
+import {
+  atomicGuild,
+  guildDatabaseLayer,
+  guildQuery,
+  migrateGuild,
+} from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import {
   BOUND_LIMIT,
   guildMessage,
   SEALED_COLUMNS,
   TRACKED_COLUMNS,
 } from "./guild-message.schema.ts";
-import { migrateGuild, openGuild } from "./guild-migrations.server.ts";
-import { messageQueries } from "./message-queries.server.ts";
+import {
+  authorsOf,
+  byAuthor,
+  countsByChannel,
+  idsBetween,
+  idsInChannel,
+  oldestByChannel,
+  storedStates,
+  trackedRows,
+} from "./message-queries.server.ts";
 import { latestPerId, writeMessages } from "./message-write.server.ts";
 import { nextVersion, searchHooks } from "./search-hooks.server.ts";
 import type {
@@ -34,23 +54,53 @@ import type {
 /** @hime5 web.shared.guild-message.api.message-store-server.no-messages */
 const NO_MESSAGES = 0;
 
+const previousOf = (
+  kept: readonly IndexedMessage[],
+  mode: WriteMode,
+): InGuild<readonly TrackedRow[]> => {
+  if (mode === "adopt") {
+    return Effect.succeed([]);
+  }
+  return trackedRows(
+    pipe(
+      kept,
+      Array.map(({ row }) => row.id),
+    ),
+  );
+};
+
+const deleteWhere = (conditions: readonly SQL[]): InGuild<void> =>
+  Effect.forEach(
+    conditions,
+    (condition) => guildQuery((db) => db.delete(guildMessage).where(condition)),
+    { concurrency: 1, discard: true },
+  );
+
+const createdAtOf = (channelId: string, id: string): InGuild<Option.Option<number>> => {
+  const target = and(eq(guildMessage.id, id), eq(guildMessage.channelId, channelId));
+  return guildQuery((db) =>
+    db.select({ createdAt: guildMessage.createdAt }).from(guildMessage).where(target).get(),
+  ).pipe(
+    Effect.map((found) => Option.map(Option.fromUndefinedOr(found), ({ createdAt }) => createdAt)),
+  );
+};
+
+const storedChannelIds: InGuild<readonly string[]> = guildQuery((db) =>
+  db.selectDistinct({ channelId: guildMessage.channelId }).from(guildMessage),
+).pipe(Effect.map(Array.map(({ channelId }) => channelId)));
+
 export abstract class MessageStore extends TracedDurableObject {
-  protected readonly db = openGuild(this.ctx.storage);
+  protected readonly inGuild = tracedWith(guildDatabaseLayer(this.ctx.storage));
 
-  protected abstract recordPhrases(extracted: readonly ExtractedPhrases[]): void;
+  protected readonly opened = this.ctx.blockConcurrencyWhile(() => this.inGuild(migrateGuild()));
 
-  protected abstract countWrites(written: number): void;
+  protected abstract recordPhrases(extracted: readonly ExtractedPhrases[]): InGuild<void>;
 
-  protected abstract forgetPhrases(column: PhraseColumn, values: readonly string[]): void;
+  protected abstract countWrites(written: number): InGuild<void>;
 
-  readonly #remigrate = Effect.sync(() => {
-    migrateGuild(this.db);
-  });
-
-  readonly #queries = messageQueries(this.db);
+  protected abstract forgetPhrases(column: PhraseColumn, values: readonly string[]): InGuild<void>;
 
   protected readonly search = searchHooks({
-    db: this.db,
     alarms: {
       current: () => this.ctx.storage.getAlarm(),
       set: (at) => this.ctx.storage.setAlarm(at),
@@ -59,170 +109,180 @@ export abstract class MessageStore extends TracedDurableObject {
     guildId: Option.fromUndefinedOr(this.ctx.id.name),
   });
 
-  #tracked(ids: readonly string[]): readonly TrackedRow[] {
-    return this.#queries.tracked(ids);
+  protected atomically<Success>(effect: InGuild<Success>): Promise<Success> {
+    return this.inGuild(atomicGuild(effect));
   }
 
-  #recordExtracted(extracted: readonly ExtractedPhrases[]): void {
+  #recordExtracted(extracted: readonly ExtractedPhrases[]): InGuild<void> {
     if (Array.isReadonlyArrayNonEmpty(extracted)) {
-      this.recordPhrases(extracted);
-      this.countWrites(extracted.length);
+      return this.recordPhrases(extracted).pipe(Effect.andThen(this.countWrites(extracted.length)));
     }
+    return Effect.void;
   }
 
-  #previous(kept: readonly IndexedMessage[], mode: WriteMode): readonly TrackedRow[] {
-    if (mode === "adopt") {
-      return [];
-    }
-    return this.#tracked(
-      pipe(
-        kept,
-        Array.map(({ row }) => row.id),
+  #stored(latest: readonly IndexedMessage[], mode: WriteMode): InGuild<readonly TrackedRow[]> {
+    return previousOf(latest, mode).pipe(
+      Effect.tap((rows) =>
+        nextVersion.pipe(
+          Effect.flatMap((version) => writeMessages({ items: latest, previous: rows, version })),
+          Effect.flatMap((extracted) => this.#recordExtracted(extracted)),
+        ),
       ),
+      atomicGuild,
     );
   }
 
-  #writeKept(messages: readonly IndexedMessage[], mode: WriteMode): Effect.Effect<void> {
-    const erased = new Set(erasedAuthors(this.db).ids());
-    const kept = pipe(
-      messages,
-      Array.filter(({ row }) => !erased.has(row.authorId)),
+  #writeKept(messages: readonly IndexedMessage[], mode: WriteMode): InGuild<void> {
+    return erasedAuthorIds.pipe(
+      Effect.flatMap((ids) => {
+        const erased = new Set(ids);
+        const kept = pipe(
+          messages,
+          Array.filter(({ row }) => !erased.has(row.authorId)),
+        );
+        if (Array.isReadonlyArrayEmpty(kept)) {
+          return Effect.void;
+        }
+        return this.#stored(latestPerId(kept), mode).pipe(
+          Effect.flatMap((previous) => this.search.forget(previous)),
+          Effect.andThen(this.search.flushLater()),
+        );
+      }),
     );
-    if (Array.isReadonlyArrayEmpty(kept)) {
-      return Effect.void;
-    }
-    const latest = latestPerId(kept);
-    const previous = this.#previous(latest, mode);
-    this.#recordExtracted(
-      writeMessages({ db: this.db, items: latest, previous, version: nextVersion(this.db) }),
-    );
-    return this.search.forget(previous).pipe(Effect.andThen(this.search.flushLater()));
   }
 
   public write(messages: readonly IndexedMessage[], mode: WriteMode): Promise<void> {
-    return this.traced(Effect.suspend(() => this.#writeKept(messages, mode)));
+    return this.inGuild(this.#writeKept(messages, mode));
   }
 
   public publish(): Promise<void> {
-    return this.traced(this.search.publish("now"));
+    return this.inGuild(this.search.publish("now"));
   }
 
-  public stored(ids: readonly string[]): readonly StoredState[] {
-    return this.#queries.stored(ids);
+  public stored(ids: readonly string[]): Promise<readonly StoredState[]> {
+    return this.inGuild(storedStates(ids));
   }
 
-  public idsInChannel(channelId: string, ids: readonly string[]): readonly string[] {
-    return this.#queries.idsInChannel(channelId, ids);
+  public idsInChannel(channelId: string, ids: readonly string[]): Promise<readonly string[]> {
+    return this.inGuild(idsInChannel(channelId, ids));
   }
 
-  public idsBetween(channelId: string, range: CreatedRange): readonly string[] {
-    return this.#queries.idsBetween(channelId, range);
+  public idsBetween(channelId: string, range: CreatedRange): Promise<readonly string[]> {
+    return this.inGuild(idsBetween(channelId, range));
   }
 
-  #deleteWhere(conditions: readonly SQL[]): void {
-    for (const condition of conditions) {
-      this.db.delete(guildMessage).where(condition).run();
-    }
+  #removeWhere(rows: readonly TrackedRow[], conditions: readonly SQL[]): InGuild<void> {
+    return this.search.forget(rows).pipe(Effect.andThen(deleteWhere(conditions)));
   }
 
-  #removeWhere(rows: readonly TrackedRow[], conditions: readonly SQL[]): Promise<void> {
-    const deleted = Effect.sync(() => {
-      this.#deleteWhere(conditions);
-    });
-    return this.traced(this.search.forget(rows).pipe(Effect.andThen(deleted)));
-  }
-
-  public remove(ids: readonly string[]): Promise<void> {
-    this.forgetPhrases("messageId", ids);
+  protected removeIds(ids: readonly string[]): InGuild<void> {
     const listed = pipe(
       Array.chunksOf(ids, BOUND_LIMIT),
       Array.map((chunk) => inArray(guildMessage.id, [...chunk])),
     );
-    return this.#removeWhere(this.#tracked(ids), listed);
+    return this.forgetPhrases("messageId", ids).pipe(
+      Effect.andThen(trackedRows(ids)),
+      Effect.flatMap((rows) => this.#removeWhere(rows, listed)),
+    );
   }
 
-  #removeMatching(column: Exclude<PhraseColumn, "messageId">, value: string): Promise<void> {
-    this.forgetPhrases(column, [value]);
+  public remove(ids: readonly string[]): Promise<void> {
+    return this.inGuild(this.removeIds(ids));
+  }
+
+  #removeMatching(column: Exclude<PhraseColumn, "messageId">, value: string): InGuild<void> {
     const matching = eq(guildMessage[column], value);
-    const rows = this.db.select(TRACKED_COLUMNS).from(guildMessage).where(matching).all();
-    return this.#removeWhere(rows, [matching]);
+    return this.forgetPhrases(column, [value]).pipe(
+      Effect.andThen(
+        guildQuery((db) => db.select(TRACKED_COLUMNS).from(guildMessage).where(matching)),
+      ),
+      Effect.flatMap((rows) => this.#removeWhere(rows, [matching])),
+    );
+  }
+
+  protected eraseAuthorRows(authorId: string): InGuild<void> {
+    return eraseAuthorId(authorId).pipe(Effect.andThen(this.#removeMatching("authorId", authorId)));
   }
 
   public eraseAuthor(authorId: string): Promise<void> {
-    erasedAuthors(this.db).add(authorId);
-    return this.#removeMatching("authorId", authorId);
+    return this.inGuild(this.eraseAuthorRows(authorId));
   }
 
-  public removeChannel(channelId: string): Promise<void> {
+  protected removeChannelRows(channelId: string): InGuild<void> {
     return this.#removeMatching("channelId", channelId);
   }
 
+  public removeChannel(channelId: string): Promise<void> {
+    return this.inGuild(this.removeChannelRows(channelId));
+  }
+
   public clear(): Promise<void> {
-    const erased = erasedAuthors(this.db).list();
-    const restore = Effect.sync(() => {
-      erasedAuthors(this.db).restore(erased);
-    });
     const wiped = Effect.promise(() => this.ctx.storage.deleteAll());
-    return this.traced(
-      this.search
-        .clearFiles()
-        .pipe(Effect.andThen(wiped), Effect.andThen(this.#remigrate), Effect.andThen(restore)),
+    const cleared = erasedAuthorList.pipe(
+      Effect.flatMap((erased) =>
+        this.search
+          .clearFiles()
+          .pipe(
+            Effect.andThen(wiped),
+            Effect.andThen(migrateGuild()),
+            Effect.andThen(restoreErasedAuthors(erased)),
+          ),
+      ),
+    );
+    return this.inGuild(cleared);
+  }
+
+  public channels(): Promise<readonly string[]> {
+    return this.inGuild(storedChannelIds);
+  }
+
+  public count(): Promise<number> {
+    return this.inGuild(
+      guildQuery((db) => db.select({ messages: count() }).from(guildMessage).get()).pipe(
+        Effect.map((total) =>
+          Option.match(Option.fromUndefinedOr(total), {
+            onNone: () => NO_MESSAGES,
+            onSome: ({ messages }) => messages,
+          }),
+        ),
+      ),
     );
   }
 
-  public channels(): readonly string[] {
-    return pipe(
-      this.db.selectDistinct({ channelId: guildMessage.channelId }).from(guildMessage).all(),
-      Array.map(({ channelId }) => channelId),
+  public countByChannel(channelIds: readonly string[]): Promise<readonly ChannelCount[]> {
+    return this.inGuild(countsByChannel(channelIds));
+  }
+
+  public oldestByChannel(channelIds: readonly string[]): Promise<readonly ChannelOldest[]> {
+    return this.inGuild(oldestByChannel(channelIds));
+  }
+
+  public authors(ids: readonly string[]): Promise<readonly AuthoredMessage[]> {
+    return this.inGuild(authorsOf(ids));
+  }
+
+  public readByAuthor(page: AuthorPage): Promise<readonly SealedMessage[]> {
+    return this.inGuild(byAuthor(page));
+  }
+
+  public read(channelId: string, { before, limit }: ReadPage): Promise<readonly SealedMessage[]> {
+    const olderThan = Effect.transposeOption(
+      Option.map(Option.fromNullOr(before), (id) => createdAtOf(channelId, id)),
+    ).pipe(Effect.map(Option.flatten));
+    const page = olderThan.pipe(
+      Effect.flatMap((createdAt) => {
+        const older = createdAt.pipe(Option.map((at) => lt(guildMessage.createdAt, at)));
+        const conditions = [eq(guildMessage.channelId, channelId), ...Option.toArray(older)];
+        return guildQuery((db) =>
+          db
+            .select(SEALED_COLUMNS)
+            .from(guildMessage)
+            .where(and(...conditions))
+            .orderBy(desc(guildMessage.createdAt))
+            .limit(limit),
+        );
+      }),
     );
-  }
-
-  public count(): number {
-    const total = this.db.select({ messages: count() }).from(guildMessage).get();
-    return Option.match(Option.fromUndefinedOr(total), {
-      onNone: () => NO_MESSAGES,
-      onSome: ({ messages }) => messages,
-    });
-  }
-
-  public countByChannel(channelIds: readonly string[]): readonly ChannelCount[] {
-    return this.#queries.countByChannel(channelIds);
-  }
-
-  public oldestByChannel(channelIds: readonly string[]): readonly ChannelOldest[] {
-    return this.#queries.oldestByChannel(channelIds);
-  }
-
-  public authors(ids: readonly string[]): readonly AuthoredMessage[] {
-    return this.#queries.authors(ids);
-  }
-
-  public readByAuthor(page: AuthorPage): readonly SealedMessage[] {
-    return this.#queries.byAuthor(page);
-  }
-
-  #createdAtOf(channelId: string, id: string): Option.Option<number> {
-    const target = and(eq(guildMessage.id, id), eq(guildMessage.channelId, channelId));
-    const found = this.db
-      .select({ createdAt: guildMessage.createdAt })
-      .from(guildMessage)
-      .where(target)
-      .get();
-    return Option.map(Option.fromUndefinedOr(found), ({ createdAt }) => createdAt);
-  }
-
-  public read(channelId: string, { before, limit }: ReadPage): readonly SealedMessage[] {
-    const olderThan = Option.fromNullOr(before).pipe(
-      Option.flatMap((id) => this.#createdAtOf(channelId, id)),
-      Option.map((createdAt) => lt(guildMessage.createdAt, createdAt)),
-    );
-    const conditions = [eq(guildMessage.channelId, channelId), ...Option.toArray(olderThan)];
-    return this.db
-      .select(SEALED_COLUMNS)
-      .from(guildMessage)
-      .where(and(...conditions))
-      .orderBy(desc(guildMessage.createdAt))
-      .limit(limit)
-      .all();
+    return this.inGuild(page);
   }
 }

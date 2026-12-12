@@ -3,6 +3,7 @@ import { DateTime, Effect, Option } from "effect";
 import { openGuildKeys, openMessage } from "#/crypto/index.server";
 import { wrappedKeyOf } from "#/db/index.server";
 
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { phraseHashes } from "./phrases.server.ts";
 import type { ExtractedPhrases, UnphrasedMessage } from "./store-types.ts";
 
@@ -14,8 +15,13 @@ type GuildKeys = Effect.Success<ReturnType<typeof openGuildKeys>>;
 /** @hime5 web.shared.guild-message.api.phrase-backfill-server.backfill-target */
 export type BackfillTarget = Readonly<{
   guildId: string;
-  unphrased: (now: number, limit: number) => readonly UnphrasedMessage[];
-  writePhrases: (extracted: readonly ExtractedPhrases[]) => void;
+  unphrased: (
+    now: number,
+    limit: number,
+  ) => Effect.Effect<readonly UnphrasedMessage[], never, GuildDatabase>;
+  writePhrases: (
+    extracted: readonly ExtractedPhrases[],
+  ) => Effect.Effect<void, never, GuildDatabase>;
   again: (at: number) => Effect.Effect<void>;
 }>;
 
@@ -48,13 +54,9 @@ export const backfillPhrases = Effect.fn("backfillPhrases")(function* backfill(
   }
   const keys = yield* openGuildKeys(wrappedKey.value);
   const now = yield* DateTime.now.pipe(Effect.map(DateTime.toEpochMillis));
-  const pending = target.unphrased(now, BACKFILL_BATCH);
+  const pending = yield* target.unphrased(now, BACKFILL_BATCH);
   yield* extractPhrases({ guildId: target.guildId, keys }, pending).pipe(
-    Effect.flatMap((extracted) =>
-      Effect.sync(() => {
-        target.writePhrases(extracted);
-      }),
-    ),
+    Effect.flatMap(target.writePhrases),
   );
   yield* Effect.annotateCurrentSpan({ guildId: target.guildId, messages: pending.length });
   if (pending.length === BACKFILL_BATCH) {

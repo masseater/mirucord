@@ -1,8 +1,8 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Clock, Effect, Option } from "effect";
 
 import type { Database } from "#/db/index.server";
 
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { reindexMissing } from "./reindex.server.ts";
 import { FLUSH_DELAY_MS } from "./search-layout.ts";
 import { searchLedger } from "./search-ledger.server.ts";
@@ -20,14 +20,14 @@ export type Alarms = Readonly<{
 }>;
 
 /** @hime5 web.shared.guild-message.api.search-alarm-server.alarmed */
-export type Alarmed = Readonly<{ db: DrizzleSqliteDODatabase; alarms: Alarms }>;
+export type Alarmed = Readonly<{ alarms: Alarms }>;
 
 /** @hime5 web.shared.guild-message.api.search-alarm-server.scheduled */
 export type Scheduled = Alarmed & Readonly<{ delay: number }>;
 
 /** @hime5 web.shared.guild-message.api.search-alarm-server.forgotten */
 export type Forgotten = Alarmed &
-  Readonly<{ rows: readonly TrackedRow[]; publishHead: Effect.Effect<void> }>;
+  Readonly<{ rows: readonly TrackedRow[]; publishHead: Effect.Effect<void, never, GuildDatabase> }>;
 
 /** @hime5 web.shared.guild-message.api.search-alarm-server.published */
 export type Published = Alarmed & Readonly<{ bucket: Readonly<R2Bucket>; guildId: string }>;
@@ -57,12 +57,19 @@ export const scheduleSearch = ({ alarms, delay }: Scheduled): Effect.Effect<void
     Effect.asVoid,
   );
 
-export const forgetRows = ({ db, alarms, rows, publishHead }: Forgotten): Effect.Effect<void> => {
+export const forgetRows = ({
+  alarms,
+  rows,
+  publishHead,
+}: Forgotten): Effect.Effect<void, never, GuildDatabase> => {
   const published = publishHead.pipe(
-    Effect.andThen(scheduleSearch({ db, alarms, delay: FLUSH_DELAY_MS })),
+    Effect.andThen(scheduleSearch({ alarms, delay: FLUSH_DELAY_MS })),
   );
-  return Clock.currentTimeMillis.pipe(
-    Effect.map((now) => searchLedger(db).invalidate(searchLedger(db).positions(rows), now)),
+  return Effect.all(
+    { now: Clock.currentTimeMillis, positions: searchLedger.positions(rows) },
+    { concurrency: 1 },
+  ).pipe(
+    Effect.flatMap(({ now, positions }) => searchLedger.invalidate(positions, now)),
     Effect.flatMap((changed) => Effect.when(published, Effect.succeed(changed))),
     Effect.asVoid,
   );
@@ -79,24 +86,29 @@ const scheduleNext = (alarmed: Alarmed, next: Option.Option<number>): Effect.Eff
       ),
   });
 
-export const nextVersion = (db: DrizzleSqliteDODatabase): number => searchLedger(db).nextVersion();
+export const nextVersion: Effect.Effect<number, never, GuildDatabase> = searchLedger.nextVersion;
 
-const publishIndexed = (published: Flushing): Effect.Effect<void> => {
-  const { db, bucket, guildId, flush } = published;
+const publishIndexed = (published: Flushing): Effect.Effect<void, never, GuildDatabase> => {
+  const { bucket, guildId, flush } = published;
   return Clock.currentTimeMillis.pipe(
-    Effect.flatMap((now) => publishSearch({ db, bucket, guildId, now, flush })),
+    Effect.flatMap((now) => publishSearch({ bucket, guildId, now, flush })),
     Effect.flatMap((next) => scheduleNext(published, next)),
   );
 };
 
-const afterReindex = (published: Flushing, remaining: boolean): Effect.Effect<void> => {
+const afterReindex = (
+  published: Flushing,
+  remaining: boolean,
+): Effect.Effect<void, never, GuildDatabase> => {
   if (remaining) {
     return scheduleSearch({ ...published, delay: NO_DELAY });
   }
   return publishIndexed(published);
 };
 
-export const publishGuild = (published: Flushing): Effect.Effect<void, never, Database> =>
-  reindexMissing({ store: published.db, guildId: published.guildId }).pipe(
+export const publishGuild = (
+  published: Flushing,
+): Effect.Effect<void, never, Database | GuildDatabase> =>
+  reindexMissing({ guildId: published.guildId }).pipe(
     Effect.flatMap((remaining) => afterReindex(published, remaining)),
   );

@@ -2,16 +2,16 @@ import { isNull } from "drizzle-orm";
 import { customType, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { Array } from "effect";
 
-const tokenColumn = customType<{ data: readonly number[]; driverData: ArrayBuffer }>({
+const tokenColumn = customType<{ data: readonly number[]; driverData: Uint8Array }>({
   dataType: () => "blob",
-  toDriver: (tokens) => Uint32Array.from(Array.dedupe(tokens)).buffer,
-  fromDriver: (blob) => Array.fromIterable(new Uint32Array(blob)),
+  toDriver: (tokens) => new Uint8Array(Uint32Array.from(Array.dedupe(tokens)).buffer),
+  fromDriver: (blob) => Array.fromIterable(new Uint32Array(Uint8Array.from(blob).buffer)),
 });
 
-const bytesColumn = customType<{ data: Uint8Array; driverData: ArrayBuffer }>({
+const bytesColumn = customType<{ data: Uint8Array; driverData: Uint8Array }>({
   dataType: () => "blob",
-  toDriver: (bytes) => Uint8Array.from(bytes).buffer,
-  fromDriver: (blob) => new Uint8Array(blob),
+  toDriver: (bytes) => bytes,
+  fromDriver: (blob) => blob,
 });
 
 /** @hime5 web.shared.guild-message.model.guild-message-schema.unpublished */

@@ -1,11 +1,12 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Effect, Option } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
 import { wrappedKeyOf } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { guildMessage } from "./guild-message.schema.ts";
 import { SEQUENTIAL } from "./search-layout.ts";
 import { searchLedger } from "./search-ledger.server.ts";
@@ -15,7 +16,7 @@ import { sealedTokens } from "./search-tokens.server.ts";
 const REINDEX_BATCH = 500;
 
 /** @hime5 web.shared.guild-message.api.reindex-server.reindexing */
-export type Reindexing = Readonly<{ store: DrizzleSqliteDODatabase; guildId: string }>;
+export type Reindexing = Readonly<{ guildId: string }>;
 
 /** @hime5 web.shared.guild-message.api.reindex-server.missing-row */
 type MissingRow = Readonly<{ id: string; channelId: string; sealed: string }>;
@@ -23,13 +24,17 @@ type MissingRow = Readonly<{ id: string; channelId: string; sealed: string }>;
 /** @hime5 web.shared.guild-message.api.reindex-server.reindexed */
 type Reindexed = Readonly<{ id: string; tokens: readonly number[] }>;
 
-const missingRows = (store: DrizzleSqliteDODatabase): readonly MissingRow[] =>
-  store
-    .select({ id: guildMessage.id, channelId: guildMessage.channelId, sealed: guildMessage.sealed })
+const missingRows: Effect.Effect<readonly MissingRow[], never, GuildDatabase> = guildQuery((db) =>
+  db
+    .select({
+      id: guildMessage.id,
+      channelId: guildMessage.channelId,
+      sealed: guildMessage.sealed,
+    })
     .from(guildMessage)
     .where(isNull(guildMessage.tokens))
-    .limit(REINDEX_BATCH)
-    .all();
+    .limit(REINDEX_BATCH),
+);
 
 const tokensOf = (
   { guildId }: Reindexing,
@@ -51,36 +56,51 @@ const tokensOf = (
     ),
   );
 
-const storeTokens = (store: DrizzleSqliteDODatabase, indexed: readonly Reindexed[]): void => {
-  const version = searchLedger(store).nextVersion();
-  for (const { id, tokens } of indexed) {
-    store
-      .update(guildMessage)
-      .set({ tokens, version })
-      .where(and(eq(guildMessage.id, id), isNull(guildMessage.tokens)))
-      .run();
-  }
-};
+const storeTokens = (indexed: readonly Reindexed[]): Effect.Effect<void, never, GuildDatabase> =>
+  searchLedger.nextVersion.pipe(
+    Effect.flatMap((version) =>
+      Effect.forEach(
+        indexed,
+        ({ id, tokens }) =>
+          guildQuery((db) =>
+            db
+              .update(guildMessage)
+              .set({ tokens, version })
+              .where(and(eq(guildMessage.id, id), isNull(guildMessage.tokens))),
+          ),
+        { concurrency: 1, discard: true },
+      ),
+    ),
+  );
 
-export const reindexMissing = (reindexing: Reindexing): Effect.Effect<boolean, never, Database> => {
-  const { store, guildId } = reindexing;
-  const rows = missingRows(store);
-  if (Array.isReadonlyArrayEmpty(rows)) {
-    return Effect.succeed(false);
-  }
-  return wrappedKeyOf(guildId).pipe(
+const reindexRows = (
+  reindexing: Reindexing,
+  rows: readonly MissingRow[],
+): Effect.Effect<boolean, never, Database | GuildDatabase> =>
+  wrappedKeyOf(reindexing.guildId).pipe(
     Effect.flatMap(
       Option.match({
         onNone: () => Effect.succeed(false),
         onSome: (wrappedKey) =>
           tokensOf(reindexing, wrappedKey, rows).pipe(
-            Effect.map((indexed) => {
-              storeTokens(store, indexed);
-              return rows.length === REINDEX_BATCH;
-            }),
+            Effect.flatMap(storeTokens),
+            Effect.as(rows.length === REINDEX_BATCH),
           ),
       }),
     ),
-    Effect.withSpan("search.reindexMissing", { attributes: { guildId, rows: rows.length } }),
+    Effect.withSpan("search.reindexMissing", {
+      attributes: { guildId: reindexing.guildId, rows: rows.length },
+    }),
   );
-};
+
+export const reindexMissing = (
+  reindexing: Reindexing,
+): Effect.Effect<boolean, never, Database | GuildDatabase> =>
+  missingRows.pipe(
+    Effect.flatMap((rows) => {
+      if (Array.isReadonlyArrayEmpty(rows)) {
+        return Effect.succeed(false);
+      }
+      return reindexRows(reindexing, rows);
+    }),
+  );

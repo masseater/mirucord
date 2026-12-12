@@ -20,6 +20,7 @@
         "allowedUnstableApis": [
           "@effect/atom-react/Hooks#useAtom",
           "@effect/sql-d1/D1Client",
+          "@effect/sql-sqlite-do/SqliteClient",
           "@effect/atom-react/RegistryContext#RegistryProvider",
           "@effect/vitest#it",
           "effect/http/FetchHttpClient#layer",

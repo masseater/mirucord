@@ -1,6 +1,7 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Effect, Option, pipe } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { searchChannels } from "./search-channels.server.ts";
 import { chunkKey, recentKey, shardKey } from "./search-files.server.ts";
 import type { StoredFile } from "./search-files.server.ts";
@@ -18,7 +19,6 @@ const NO_CHANNEL = 0;
 
 /** @hime5 web.shared.guild-message.api.search-build-server.publisher */
 export type Publisher = Readonly<{
-  db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
   guildId: string;
   now: number;
@@ -66,24 +66,27 @@ const filesOf = (
 };
 
 const indexRowsOf = (
-  db: DrizzleSqliteDODatabase,
   rows: readonly PieceRow[],
-): readonly IndexRow[] => {
-  const positions = searchChannels(db).positions(
-    pipe(
-      rows,
-      Array.map(({ channelId }) => channelId),
-    ),
-  );
-  return pipe(
-    rows,
-    Array.map(({ channelId, createdAt, tokens }) => ({
-      channel: positions.get(channelId) ?? NO_CHANNEL,
-      createdAt,
-      tokens,
-    })),
-  );
-};
+): Effect.Effect<readonly IndexRow[], never, GuildDatabase> =>
+  searchChannels
+    .positions(
+      pipe(
+        rows,
+        Array.map(({ channelId }) => channelId),
+      ),
+    )
+    .pipe(
+      Effect.map((positions) =>
+        pipe(
+          rows,
+          Array.map(({ channelId, createdAt, tokens }) => ({
+            channel: positions.get(channelId) ?? NO_CHANNEL,
+            createdAt,
+            tokens,
+          })),
+        ),
+      ),
+    );
 
 const indexFiles = (
   kind: Segment["kind"],
@@ -106,19 +109,25 @@ export const buildPiece = ({
   publisher,
   kind,
   piece: { range, rows },
-}: PieceBuild): Effect.Effect<BuiltPiece> => {
+}: PieceBuild): Effect.Effect<BuiltPiece, never, GuildDatabase> => {
   const name = pieceName(publisher, kind, range);
   const ids = pipe(
     rows,
     Array.map(({ id }) => id),
   );
-  const index = indexFiles(kind, indexRowsOf(publisher.db, rows));
-  return Effect.forEach(
+  const chunked = Effect.forEach(
     Array.chunksOf(ids, CHUNK_SIZE),
-    (chunk) => encodeChunk(searchRows(publisher.db).entries(chunk)),
+    (chunk) => searchRows.entries(chunk).pipe(Effect.flatMap(encodeChunk)),
+    { concurrency: 1 },
+  );
+  return Effect.all(
+    {
+      index: indexRowsOf(rows).pipe(Effect.map((indexRows) => indexFiles(kind, indexRows))),
+      chunks: chunked,
+    },
     { concurrency: 1 },
   ).pipe(
-    Effect.map((chunks) => ({
+    Effect.map(({ index, chunks }) => ({
       entry: { name, count: rows.length, shards: index.length },
       ids,
       range,
@@ -135,27 +144,38 @@ export type Recorded = Readonly<{
   built: number;
 }>;
 
-export const recordPieces = ({ publisher: { db, now }, kind, pieces, built }: Recorded): void => {
-  for (const { entry, ids, range } of pieces) {
-    db.insert(searchSegment)
-      .values({
-        name: entry.name,
-        kind,
-        fromCreatedAt: range.from,
-        toCreatedAt: Option.getOrNull(range.to),
-        builtThrough: built,
-        builtAt: now,
-        count: entry.count,
-        shards: entry.shards,
-        ids: [...ids],
-      })
-      .run();
-    searchLedger(db).invalidate(
-      pipe(
-        searchRows(db).changedSince(ids, built),
-        Array.map((ordinal) => ({ segment: entry.name, ordinal })),
+export const recordPieces = ({
+  publisher: { now },
+  kind,
+  pieces,
+  built,
+}: Recorded): Effect.Effect<void, never, GuildDatabase> =>
+  Effect.forEach(
+    pieces,
+    ({ entry, ids, range }) =>
+      guildQuery((db) =>
+        db.insert(searchSegment).values({
+          name: entry.name,
+          kind,
+          fromCreatedAt: range.from,
+          toCreatedAt: Option.getOrNull(range.to),
+          builtThrough: built,
+          builtAt: now,
+          count: entry.count,
+          shards: entry.shards,
+          ids: [...ids],
+        }),
+      ).pipe(
+        Effect.andThen(searchRows.changedSince(ids, built)),
+        Effect.flatMap((changed) =>
+          searchLedger.invalidate(
+            pipe(
+              changed,
+              Array.map((ordinal) => ({ segment: entry.name, ordinal })),
+            ),
+            now,
+          ),
+        ),
       ),
-      now,
-    );
-  }
-};
+    { concurrency: 1, discard: true },
+  );

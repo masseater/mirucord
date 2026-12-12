@@ -1,8 +1,9 @@
 import { desc, eq } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, pipe } from "effect";
+import { Array, Effect, pipe } from "effect";
 
 import { deleteIn, rowChunks } from "./bound-chunks.server.ts";
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { phraseUse } from "./phrase-use.schema.ts";
 import type { ExtractedPhrases, PhraseColumn } from "./store-types.ts";
 
@@ -22,7 +23,9 @@ const rowsOf = ({
     })),
   );
 
-const record = (db: DrizzleSqliteDODatabase, written: readonly ExtractedPhrases[]): void => {
+const record = (
+  written: readonly ExtractedPhrases[],
+): Effect.Effect<void, never, GuildDatabase> => {
   const latest = pipe(
     written,
     Array.reverse,
@@ -32,14 +35,21 @@ const record = (db: DrizzleSqliteDODatabase, written: readonly ExtractedPhrases[
     latest,
     Array.map(({ message }) => message.id),
   );
-  deleteIn({ db, table: phraseUse, column: phraseUse.messageId, values: messageIds });
   const rows = pipe(latest, Array.flatMap(rowsOf));
-  for (const chunk of rowChunks(rows)) {
-    db.insert(phraseUse)
-      .values([...chunk])
-      .onConflictDoNothing()
-      .run();
-  }
+  const inserted = Effect.forEach(
+    rowChunks(rows),
+    (chunk) =>
+      guildQuery((db) =>
+        db
+          .insert(phraseUse)
+          .values([...chunk])
+          .onConflictDoNothing(),
+      ),
+    { concurrency: 1, discard: true },
+  );
+  return deleteIn({ table: phraseUse, column: phraseUse.messageId, values: messageIds }).pipe(
+    Effect.andThen(inserted),
+  );
 };
 
 /** @hime5 web.shared.guild-message.api.phrase-use-ledger-server.phrase-use */
@@ -52,12 +62,13 @@ export type RecentUses = Readonly<{
   scan: number;
 }>;
 
-const recent = (
-  db: DrizzleSqliteDODatabase,
-  { phrase, channelIds, scan }: RecentUses,
-): readonly PhraseUse[] => {
+const recent = ({
+  phrase,
+  channelIds,
+  scan,
+}: RecentUses): Effect.Effect<readonly PhraseUse[], never, GuildDatabase> => {
   const visible = new Set(channelIds);
-  return pipe(
+  return guildQuery((db) =>
     db
       .select({
         messageId: phraseUse.messageId,
@@ -67,25 +78,22 @@ const recent = (
       .from(phraseUse)
       .where(eq(phraseUse.phrase, phrase))
       .orderBy(desc(phraseUse.createdAt))
-      .limit(scan)
-      .all(),
-    Array.filter(({ channelId }) => visible.has(channelId)),
-  );
+      .limit(scan),
+  ).pipe(Effect.map(Array.filter(({ channelId }) => visible.has(channelId))));
 };
 
 /** @hime5 web.shared.guild-message.api.phrase-use-ledger-server.phrase-use-ledger */
 export type PhraseUseLedger = Readonly<{
-  recent: (request: RecentUses) => readonly PhraseUse[];
-  record: (written: readonly ExtractedPhrases[]) => void;
-  forget: (column: PhraseColumn, values: readonly string[]) => void;
+  recent: (request: RecentUses) => Effect.Effect<readonly PhraseUse[], never, GuildDatabase>;
+  record: (written: readonly ExtractedPhrases[]) => Effect.Effect<void, never, GuildDatabase>;
+  forget: (
+    column: PhraseColumn,
+    values: readonly string[],
+  ) => Effect.Effect<void, never, GuildDatabase>;
 }>;
 
-export const phraseUseLedger = (db: DrizzleSqliteDODatabase): PhraseUseLedger => ({
-  recent: (request) => recent(db, request),
-  record: (written): void => {
-    record(db, written);
-  },
-  forget: (column, values): void => {
-    deleteIn({ db, table: phraseUse, column: phraseUse[column], values });
-  },
-});
+export const phraseUseLedger: PhraseUseLedger = {
+  recent,
+  record,
+  forget: (column, values) => deleteIn({ table: phraseUse, column: phraseUse[column], values }),
+};

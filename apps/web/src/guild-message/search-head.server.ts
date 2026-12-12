@@ -1,7 +1,9 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Effect, Option, pipe, Record } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { liveArchive } from "./search-archive-ledger.server.ts";
+import type { Archive } from "./search-archive-ledger.server.ts";
 import { searchChannels } from "./search-channels.server.ts";
 import { vectorsOfRow, writeHead } from "./search-files.server.ts";
 import type { ArchiveEntry, SearchHead, SegmentEntry } from "./search-files.server.ts";
@@ -35,28 +37,44 @@ const ordinalsBySegment = (rows: readonly InvalidRow[]): SearchHead["invalid"] =
 };
 
 const archiveOf = (
-  db: DrizzleSqliteDODatabase,
+  live: Option.Option<Archive>,
   isLive: (name: string) => boolean,
 ): Option.Option<ArchiveEntry> =>
-  Option.map(liveArchive(db), (archive) => ({
-    name: archive.name,
-    shards: archive.shards,
-    pieces: pipe(
-      archive.pieces,
-      Array.filter(({ name }) => isLive(name)),
-      Array.map(({ name, offset }) => ({ name, offset })),
-    ),
-  }));
+  live.pipe(
+    Option.map((archive) => ({
+      name: archive.name,
+      shards: archive.shards,
+      pieces: pipe(
+        archive.pieces,
+        Array.filter(({ name }) => isLive(name)),
+        Array.map(({ name, offset }) => ({ name, offset })),
+      ),
+    })),
+  );
 
-const headOf = (db: DrizzleSqliteDODatabase): SearchHead => {
-  const segments = searchLedger(db).segments();
+/** @hime5 web.shared.guild-message.api.search-head-server.head-rows */
+type HeadRows = Readonly<{
+  segments: readonly Segment[];
+  live: Option.Option<Archive>;
+  channels: readonly string[];
+  invalid: readonly InvalidRow[];
+  centroids: Option.Option<number>;
+}>;
+
+const headFrom = ({
+  segments,
+  live: liveRow,
+  channels,
+  invalid,
+  centroids: stamp,
+}: HeadRows): SearchHead => {
   const live = new Set(
     pipe(
       segments,
       Array.map(({ name }) => name),
     ),
   );
-  const archive = archiveOf(db, (name) => live.has(name));
+  const archive = archiveOf(liveRow, (name) => live.has(name));
   const archived = new Set(
     Option.match(archive, {
       onNone: () => [],
@@ -72,24 +90,37 @@ const headOf = (db: DrizzleSqliteDODatabase): SearchHead => {
       segments,
       Array.map((segment) => entryOf(segment, (name) => archived.has(name))),
     ),
-    channels: searchChannels(db).list(),
-    invalid: ordinalsBySegment(db.select().from(searchInvalid).all()),
+    channels,
+    invalid: ordinalsBySegment(invalid),
     ...Option.match(archive, { onNone: () => ({}), onSome: (found) => ({ archive: found }) }),
-    ...Option.match(centroidStamp(db), {
+    ...Option.match(stamp, {
       onNone: () => ({}),
       onSome: (centroids) => ({ centroids }),
     }),
   };
 };
 
+const headOf: Effect.Effect<SearchHead, never, GuildDatabase> = Effect.all(
+  {
+    segments: searchLedger.segments,
+    live: liveArchive,
+    channels: searchChannels.list,
+    invalid: guildQuery((db) => db.select().from(searchInvalid)),
+    centroids: centroidStamp,
+  },
+  { concurrency: 1 },
+).pipe(Effect.map(headFrom));
+
 /** @hime5 web.shared.guild-message.api.search-head-server.head-target */
 export type HeadTarget = Readonly<{
-  db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
   guildId: string;
 }>;
 
-export const writeSearchHead = ({ db, bucket, guildId }: HeadTarget): Effect.Effect<void> =>
-  Effect.suspend(() => writeHead({ bucket, guildId, head: headOf(db) }));
+export const writeSearchHead = ({
+  bucket,
+  guildId,
+}: HeadTarget): Effect.Effect<void, never, GuildDatabase> =>
+  headOf.pipe(Effect.flatMap((head) => writeHead({ bucket, guildId, head })));
 
 export const deletedEntry = (segment: Segment): SegmentEntry => entryOf(segment, () => false);

@@ -12,6 +12,7 @@ import { authRelations } from "./generated/auth.table.ts";
 /** @hime5 web.shared.db.client-server.auth-database */
 export const authDatabase = drizzle(env.DB, { relations: authRelations });
 
+/** @internal */
 export type DrizzleDatabase = EffectSQLiteD1Database<typeof authRelations>;
 
 /** @hime5 web.shared.db.client-server.batched */

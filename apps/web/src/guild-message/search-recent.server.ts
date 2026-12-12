@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Option } from "effect";
+import { Effect, Option } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { FLUSH_DELAY_MS } from "./search-layout.ts";
 import { EARLIEST, recentOf, sealedOf, searchLedger } from "./search-ledger.server.ts";
 import type { Segment } from "./search-ledger.server.ts";
@@ -11,29 +12,37 @@ import { searchInvalid } from "./search-segment.schema.ts";
 export type Flush = "due" | "now";
 
 /** @hime5 web.shared.guild-message.api.search-recent-server.recent-check */
-export type RecentCheck = Readonly<{ db: DrizzleSqliteDODatabase; now: number; flush: Flush }>;
+export type RecentCheck = Readonly<{ now: number; flush: Flush }>;
 
-const hasInvalid = (db: DrizzleSqliteDODatabase, segment: Segment): boolean => {
-  const found = db
-    .select({ segment: searchInvalid.segment })
-    .from(searchInvalid)
-    .where(eq(searchInvalid.segment, segment.name))
-    .get();
-  return Option.isSome(Option.fromUndefinedOr(found));
-};
+const hasInvalid = (segment: Segment): InGuild<boolean> =>
+  guildQuery((db) =>
+    db
+      .select({ segment: searchInvalid.segment })
+      .from(searchInvalid)
+      .where(eq(searchInvalid.segment, segment.name))
+      .get(),
+  ).pipe(Effect.map((found) => Option.isSome(Option.fromUndefinedOr(found))));
 
 const recentIsStale = (
-  { db }: RecentCheck,
+  segments: readonly Segment[],
   recent: Option.Option<Segment>,
   sealedChanged: boolean,
-): boolean => {
-  const newest = searchLedger(db).latestPending(sealedOf(searchLedger(db).segments()));
-  return (
-    sealedChanged ||
-    Option.match(recent, {
-      onNone: () => newest > EARLIEST,
-      onSome: (segment) => newest > segment.builtThrough || hasInvalid(db, segment),
-    })
+): InGuild<boolean> => {
+  if (sealedChanged) {
+    return Effect.succeed(true);
+  }
+  return searchLedger.latestPending(sealedOf(segments)).pipe(
+    Effect.flatMap((newest) =>
+      Option.match(recent, {
+        onNone: () => Effect.succeed(newest > EARLIEST),
+        onSome: (segment) => {
+          if (newest > segment.builtThrough) {
+            return Effect.succeed(true);
+          }
+          return hasInvalid(segment);
+        },
+      }),
+    ),
   );
 };
 
@@ -51,17 +60,35 @@ export type PlanCheck = RecentCheck & Readonly<{ sealedChanged: boolean }>;
 
 const mayWait = ({ flush, sealedChanged }: PlanCheck): boolean => flush === "due" && !sealedChanged;
 
-const isWaiting = (check: PlanCheck, recent: Option.Option<Segment>): boolean =>
-  mayWait(check) && check.now < dueAt(recent) && recentIsStale(check, recent, false);
-
-export const recentPlan = (check: PlanCheck): RecentPlan => {
-  const recent = recentOf(searchLedger(check.db).segments());
-  const waiting = isWaiting(check, recent);
-  return {
-    rebuild: !waiting && recentIsStale(check, recent, check.sealedChanged),
-    waitUntil: Option.map(
-      Option.liftPredicate(recent, () => waiting),
-      () => dueAt(recent),
-    ),
-  };
+const isWaiting = (
+  check: PlanCheck,
+  segments: readonly Segment[],
+  recent: Option.Option<Segment>,
+): InGuild<boolean> => {
+  if (!mayWait(check) || check.now >= dueAt(recent)) {
+    return Effect.succeed(false);
+  }
+  return recentIsStale(segments, recent, false);
 };
+
+export const recentPlan = (check: PlanCheck): InGuild<RecentPlan> =>
+  searchLedger.segments.pipe(
+    Effect.flatMap((segments) => {
+      const recent = recentOf(segments);
+      return isWaiting(check, segments, recent).pipe(
+        Effect.flatMap((waiting) => {
+          const plan = (rebuild: boolean): RecentPlan => ({
+            rebuild,
+            waitUntil: Option.map(
+              Option.liftPredicate(recent, () => waiting),
+              () => dueAt(recent),
+            ),
+          });
+          if (waiting) {
+            return Effect.succeed(plan(false));
+          }
+          return recentIsStale(segments, recent, check.sealedChanged).pipe(Effect.map(plan));
+        }),
+      );
+    }),
+  );

@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Effect, Option, pipe } from "effect";
 
 import { openBytes, sealBytes } from "#/crypto/index.server";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { vectorCentroid, vectorCentroidFile } from "./guild-message.schema.ts";
 import { centroidsKey, deleteKeys, writeFiles } from "./search-files.server.ts";
 import { searchLedger } from "./search-ledger.server.ts";
@@ -23,7 +24,6 @@ const NO_STAMP = 0;
 
 /** @hime5 web.shared.guild-message.api.vector-centroids-server.centroid-target */
 export type CentroidTarget = Readonly<{
-  db: DrizzleSqliteDODatabase;
   keys: Keys;
   bucket: Readonly<R2Bucket>;
 }>;
@@ -41,47 +41,36 @@ type CentroidRow = typeof vectorCentroid.$inferSelect;
 const centroidContext = ({ guildId }: Keys, segment: string): string =>
   `${guildId}/${segment}/centroids`;
 
-const forgetCentroids = (db: DrizzleSqliteDODatabase, segment: string): void => {
-  db.delete(vectorCentroid).where(eq(vectorCentroid.segment, segment)).run();
-};
+const forgetCentroids = (segment: string): InGuild<void> =>
+  guildQuery((db) => db.delete(vectorCentroid).where(eq(vectorCentroid.segment, segment)));
 
-const insertCentroids = (
-  db: DrizzleSqliteDODatabase,
-  { segment, through, sealed }: CentroidRow,
-): void => {
-  db.insert(vectorCentroid)
-    .values({ segment, through, sealed })
-    .onConflictDoUpdate({ target: vectorCentroid.segment, set: { through, sealed } })
-    .run();
-};
+const insertCentroids = ({ segment, through, sealed }: CentroidRow): InGuild<void> =>
+  guildQuery((db) =>
+    db
+      .insert(vectorCentroid)
+      .values({ segment, through, sealed })
+      .onConflictDoUpdate({ target: vectorCentroid.segment, set: { through, sealed } }),
+  );
 
 const storeCentroids =
-  ({ db, keys, segment, through }: SavedCentroids) =>
-  (entries: readonly VectorEntry[]): Effect.Effect<void> =>
+  ({ keys, segment, through }: SavedCentroids) =>
+  (entries: readonly VectorEntry[]): InGuild<void> =>
     encodeBlock(blockOf(entries)).pipe(
       Effect.flatMap((bytes) =>
         sealBytes({ bytes, key: keys.key, context: centroidContext(keys, segment.name) }),
       ),
-      Effect.flatMap((sealed) =>
-        Effect.sync(() => {
-          insertCentroids(db, { segment: segment.name, through, sealed });
-        }),
-      ),
+      Effect.flatMap((sealed) => insertCentroids({ segment: segment.name, through, sealed })),
     );
 
-const keepCentroids = (saved: SavedCentroids): Effect.Effect<void> =>
+const keepCentroids = (saved: SavedCentroids): InGuild<void> =>
   Option.match(saved.centroids, {
-    onNone: () =>
-      Effect.sync(() => {
-        forgetCentroids(saved.db, saved.segment.name);
-      }),
+    onNone: () => forgetCentroids(saved.segment.name),
     onSome: storeCentroids(saved),
   });
 
-export const centroidStamp = (db: DrizzleSqliteDODatabase): Option.Option<number> => {
-  const row = db.select().from(vectorCentroidFile).where(eq(vectorCentroidFile.id, FILE_ROW)).get();
-  return Option.map(Option.fromUndefinedOr(row), ({ stamp }) => stamp);
-};
+export const centroidStamp: InGuild<Option.Option<number>> = guildQuery((db) =>
+  db.select().from(vectorCentroidFile).where(eq(vectorCentroidFile.id, FILE_ROW)).get(),
+).pipe(Effect.map((row) => Option.map(Option.fromUndefinedOr(row), ({ stamp }) => stamp)));
 
 const clusteredThrough = (segment: Segment): Option.Option<number> =>
   Option.filter(
@@ -89,17 +78,21 @@ const clusteredThrough = (segment: Segment): Option.Option<number> =>
     () => (segment.vectorClusters ?? SINGLE_CLUSTER) > SINGLE_CLUSTER,
   );
 
-const liveThrough = (db: DrizzleSqliteDODatabase): ReadonlyMap<string, number> =>
-  new Map(
-    pipe(
-      searchLedger(db).segments(),
-      Array.flatMap((segment) =>
-        Option.toArray(
-          Option.map(clusteredThrough(segment), (through) => [segment.name, through] as const),
+const liveThrough: InGuild<ReadonlyMap<string, number>> = searchLedger.segments.pipe(
+  Effect.map(
+    (segments) =>
+      new Map(
+        pipe(
+          segments,
+          Array.flatMap((segment) =>
+            Option.toArray(
+              Option.map(clusteredThrough(segment), (through) => [segment.name, through] as const),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+  ),
+);
 
 const openCentroids =
   (keys: Keys) =>
@@ -114,25 +107,30 @@ const openCentroids =
       ),
     );
 
-const mergedEntries = ({ db, keys }: CentroidTarget): Effect.Effect<readonly VectorEntry[]> => {
-  const live = liveThrough(db);
-  const rows = db.select().from(vectorCentroid).all();
-  const isLive = ({ segment, through }: CentroidRow): boolean => live.get(segment) === through;
-  for (const { segment } of pipe(
-    rows,
-    Array.filter((row) => !isLive(row)),
-  )) {
-    forgetCentroids(db, segment);
-  }
-  return Effect.forEach(
-    pipe(
-      rows,
-      Array.filter((row) => isLive(row)),
-    ),
-    (row) => openCentroids(keys)(row),
+const mergedEntries = ({ keys }: CentroidTarget): InGuild<readonly VectorEntry[]> =>
+  Effect.all(
+    {
+      live: liveThrough,
+      rows: guildQuery((db) => db.select().from(vectorCentroid)),
+    },
     { concurrency: 1 },
-  ).pipe(Effect.map((lists) => Array.flatten(lists)));
-};
+  ).pipe(
+    Effect.flatMap(({ live, rows }) => {
+      const isLive = ({ segment, through }: CentroidRow): boolean => live.get(segment) === through;
+      const stale = pipe(
+        rows,
+        Array.filter((row) => !isLive(row)),
+      );
+      const kept = pipe(rows, Array.filter(isLive));
+      return Effect.forEach(stale, ({ segment }) => forgetCentroids(segment), {
+        concurrency: 1,
+        discard: true,
+      }).pipe(
+        Effect.andThen(Effect.forEach(kept, (row) => openCentroids(keys)(row), { concurrency: 1 })),
+        Effect.map((lists) => Array.flatten(lists)),
+      );
+    }),
+  );
 
 const fileKeys = ({ keys }: CentroidTarget, stamp: Option.Option<number>): readonly string[] =>
   stamp.pipe(
@@ -140,18 +138,19 @@ const fileKeys = ({ keys }: CentroidTarget, stamp: Option.Option<number>): reado
     Option.toArray,
   );
 
-const recordStamp = (db: DrizzleSqliteDODatabase, stamp: number): void => {
-  db.insert(vectorCentroidFile)
-    .values({ id: FILE_ROW, stamp })
-    .onConflictDoUpdate({ target: vectorCentroidFile.id, set: { stamp } })
-    .run();
-};
+const recordStamp = (stamp: number): InGuild<void> =>
+  guildQuery((db) =>
+    db
+      .insert(vectorCentroidFile)
+      .values({ id: FILE_ROW, stamp })
+      .onConflictDoUpdate({ target: vectorCentroidFile.id, set: { stamp } }),
+  );
 
 const writeMerged = Effect.fnUntraced(function* writeMerged(
   target: CentroidTarget,
   entries: readonly VectorEntry[],
 ) {
-  const previous = centroidStamp(target.db);
+  const previous = yield* centroidStamp;
   const stamp = Option.getOrElse(previous, () => NO_STAMP) + NEXT_STAMP;
   const key = centroidsKey({ guildId: target.keys.guildId, stamp });
   const bytes = yield* encodeBlock(blockOf(entries));
@@ -160,16 +159,15 @@ const writeMerged = Effect.fnUntraced(function* writeMerged(
     bucket: target.bucket,
     files: [{ key, body: Uint8Array.from(sealed).buffer }],
   });
-  recordStamp(target.db, stamp);
+  yield* recordStamp(stamp);
   yield* deleteKeys({ bucket: target.bucket, keys: fileKeys(target, previous) });
 });
 
-const dropMerged = (target: CentroidTarget): Effect.Effect<void> =>
-  deleteKeys({ bucket: target.bucket, keys: fileKeys(target, centroidStamp(target.db)) }).pipe(
+const dropMerged = (target: CentroidTarget): InGuild<void> =>
+  centroidStamp.pipe(
+    Effect.flatMap((stamp) => deleteKeys({ bucket: target.bucket, keys: fileKeys(target, stamp) })),
     Effect.andThen(
-      Effect.sync(() => {
-        target.db.delete(vectorCentroidFile).where(eq(vectorCentroidFile.id, FILE_ROW)).run();
-      }),
+      guildQuery((db) => db.delete(vectorCentroidFile).where(eq(vectorCentroidFile.id, FILE_ROW))),
     ),
   );
 

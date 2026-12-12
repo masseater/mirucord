@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Number, Option, Order, pipe } from "effect";
+import { Array, Effect, Number, Option, Order, pipe } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { sealedOf, searchLedger } from "./search-ledger.server.ts";
 import type { Segment } from "./search-ledger.server.ts";
 import { searchArchive } from "./search-segment.schema.ts";
@@ -15,31 +16,29 @@ const FIRST_SHARD = 0;
 
 export type Archive = typeof searchArchive.$inferSelect;
 
-const archiveIn = (
-  db: DrizzleSqliteDODatabase,
-  status: Archive["status"],
-): Option.Option<Archive> =>
-  Option.fromUndefinedOr(
+const archiveIn = (status: Archive["status"]): InGuild<Option.Option<Archive>> =>
+  guildQuery((db) =>
     db.select().from(searchArchive).where(eq(searchArchive.status, status)).get(),
-  );
+  ).pipe(Effect.map(Option.fromUndefinedOr));
 
-export const liveArchive = (db: DrizzleSqliteDODatabase): Option.Option<Archive> =>
-  archiveIn(db, "live");
+export const liveArchive: InGuild<Option.Option<Archive>> = archiveIn("live");
 
-const buildingArchive = (db: DrizzleSqliteDODatabase): Option.Option<Archive> =>
-  archiveIn(db, "building");
+const buildingArchive: InGuild<Option.Option<Archive>> = archiveIn("building");
 
 const byFromDesc = Order.flip(
   Order.mapInput(Number.Order, ({ fromCreatedAt }: Segment) => fromCreatedAt),
 );
 
-const fullPieces = (db: DrizzleSqliteDODatabase): readonly Segment[] =>
-  pipe(
-    searchLedger(db).segments(),
-    sealedOf,
-    Array.filter(({ toCreatedAt }) => toCreatedAt !== null),
-    (pieces) => Array.sort(pieces, byFromDesc),
-  );
+const fullPieces: InGuild<readonly Segment[]> = searchLedger.segments.pipe(
+  Effect.map((segments) =>
+    pipe(
+      segments,
+      sealedOf,
+      Array.filter(({ toCreatedAt }) => toCreatedAt !== null),
+      (pieces) => Array.sort(pieces, byFromDesc),
+    ),
+  ),
+);
 
 const layoutOf = (pieces: readonly Segment[]): readonly ArchivePiece[] => {
   let offset = FIRST_SHARD;
@@ -53,9 +52,9 @@ const layoutOf = (pieces: readonly Segment[]): readonly ArchivePiece[] => {
   );
 };
 
-const archivedNames = (db: DrizzleSqliteDODatabase): ReadonlySet<string> =>
+const archivedNames = (live: Option.Option<Archive>): ReadonlySet<string> =>
   new Set(
-    Option.match(liveArchive(db), {
+    Option.match(live, {
       onNone: () => [],
       onSome: ({ pieces }) =>
         pipe(
@@ -65,10 +64,17 @@ const archivedNames = (db: DrizzleSqliteDODatabase): ReadonlySet<string> =>
     }),
   );
 
-const shouldStart = (db: DrizzleSqliteDODatabase, pieces: readonly Segment[]): boolean => {
-  const archived = archivedNames(db);
+/** @hime5 web.shared.guild-message.api.search-archive-ledger-server.archive-state */
+type ArchiveState = Readonly<{
+  pieces: readonly Segment[];
+  live: Option.Option<Archive>;
+  building: Option.Option<Archive>;
+}>;
+
+const shouldStart = ({ pieces, live, building }: ArchiveState): boolean => {
+  const archived = archivedNames(live);
   return (
-    Option.isNone(buildingArchive(db)) &&
+    Option.isNone(building) &&
     pipe(
       pieces,
       Array.filter(({ name }) => !archived.has(name)),
@@ -76,20 +82,15 @@ const shouldStart = (db: DrizzleSqliteDODatabase, pieces: readonly Segment[]): b
   );
 };
 
-const startArchive = (db: DrizzleSqliteDODatabase, now: number): Option.Option<Archive> => {
-  const pieces = fullPieces(db);
-  if (!shouldStart(db, pieces)) {
-    return Option.none();
-  }
+const archiveRow = ({ pieces, live }: ArchiveState, now: number): Archive => {
   const layout = layoutOf(pieces);
-  const old = liveArchive(db);
   const wanted = Number.sumAll(
     pipe(
       layout,
       Array.map(({ shards }) => shards),
     ),
   );
-  const row: Archive = {
+  return {
     name: `archive-${now}`,
     status: "building",
     shards: powerOfTwoAtLeast(wanted),
@@ -101,44 +102,65 @@ const startArchive = (db: DrizzleSqliteDODatabase, now: number): Option.Option<A
     ),
     pieces: layout,
     sources: pipe(
-      Option.toArray(old),
+      Option.toArray(live),
       Array.map(({ name }) => name),
     ),
     nextShard: FIRST_SHARD,
   };
-  db.insert(searchArchive).values(row).run();
-  return Option.some(row);
 };
 
-const advanceArchive = (db: DrizzleSqliteDODatabase, name: string, nextShard: number): void => {
-  db.update(searchArchive).set({ nextShard }).where(eq(searchArchive.name, name)).run();
-};
+const startArchive = (now: number): InGuild<Option.Option<Archive>> =>
+  Effect.all(
+    { pieces: fullPieces, live: liveArchive, building: buildingArchive },
+    { concurrency: 1 },
+  ).pipe(
+    Effect.flatMap((state) => {
+      if (!shouldStart(state)) {
+        return Effect.succeedNone;
+      }
+      const row = archiveRow(state, now);
+      return guildQuery((db) => db.insert(searchArchive).values(row)).pipe(
+        Effect.as(Option.some(row)),
+      );
+    }),
+  );
 
-const finishArchive = (db: DrizzleSqliteDODatabase, name: string): Option.Option<Archive> => {
-  const old = liveArchive(db);
-  db.delete(searchArchive).where(eq(searchArchive.status, "live")).run();
-  db.update(searchArchive)
-    .set({ status: "live" })
-    .where(and(eq(searchArchive.name, name), eq(searchArchive.status, "building")))
-    .run();
-  return old;
-};
+const advanceArchive = (name: string, nextShard: number): InGuild<void> =>
+  guildQuery((db) =>
+    db.update(searchArchive).set({ nextShard }).where(eq(searchArchive.name, name)),
+  );
+
+const finishArchive = (name: string): InGuild<Option.Option<Archive>> =>
+  liveArchive.pipe(
+    Effect.tap(() =>
+      Effect.all(
+        [
+          guildQuery((db) => db.delete(searchArchive).where(eq(searchArchive.status, "live"))),
+          guildQuery((db) =>
+            db
+              .update(searchArchive)
+              .set({ status: "live" })
+              .where(and(eq(searchArchive.name, name), eq(searchArchive.status, "building"))),
+          ),
+        ],
+        { concurrency: 1, discard: true },
+      ),
+    ),
+  );
 
 /** @hime5 web.shared.guild-message.api.search-archive-ledger-server.archive-ledger */
 export type ArchiveLedger = Readonly<{
-  live: () => Option.Option<Archive>;
-  building: () => Option.Option<Archive>;
-  start: (now: number) => Option.Option<Archive>;
-  advance: (name: string, nextShard: number) => void;
-  finish: (name: string) => Option.Option<Archive>;
+  live: InGuild<Option.Option<Archive>>;
+  building: InGuild<Option.Option<Archive>>;
+  start: (now: number) => InGuild<Option.Option<Archive>>;
+  advance: (name: string, nextShard: number) => InGuild<void>;
+  finish: (name: string) => InGuild<Option.Option<Archive>>;
 }>;
 
-export const archiveLedger = (db: DrizzleSqliteDODatabase): ArchiveLedger => ({
-  live: () => liveArchive(db),
-  building: () => buildingArchive(db),
-  start: (now) => startArchive(db, now),
-  advance: (name, nextShard): void => {
-    advanceArchive(db, name, nextShard);
-  },
-  finish: (name) => finishArchive(db, name),
-});
+export const archiveLedger: ArchiveLedger = {
+  live: liveArchive,
+  building: buildingArchive,
+  start: startArchive,
+  advance: advanceArchive,
+  finish: finishArchive,
+};

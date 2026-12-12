@@ -1,5 +1,4 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Boolean, Effect, Order, pipe, String } from "effect";
 
 import { encodeVector } from "#/ai";
@@ -7,6 +6,8 @@ import type { Quantized } from "#/ai";
 import { embedTexts, nextBudgetDay } from "#/ai/index.server";
 import { openMessage, sealBytes } from "#/crypto/index.server";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { guildMessage } from "./guild-message.schema.ts";
 import { searchableTexts } from "./search-tokens.server.ts";
 import { vectorLedger } from "./vector-ledger.server.ts";
@@ -47,29 +48,36 @@ export const vectorContext = ({
   messageId,
 }: Readonly<{ guildId: string; messageId: string }>): string => `${guildId}/${messageId}/vector`;
 
-const pendingRows = (db: DrizzleSqliteDODatabase, limit: number): readonly PendingRow[] =>
-  db
-    .select({
-      id: guildMessage.id,
-      channelId: guildMessage.channelId,
-      sealed: guildMessage.sealed,
-      version: guildMessage.version,
-    })
-    .from(guildMessage)
-    .where(isNull(guildMessage.vector))
-    .orderBy(desc(guildMessage.createdAt))
-    .limit(limit)
-    .all();
+const pendingRows = (limit: number): Effect.Effect<readonly PendingRow[], never, GuildDatabase> =>
+  guildQuery((db) =>
+    db
+      .select({
+        id: guildMessage.id,
+        channelId: guildMessage.channelId,
+        sealed: guildMessage.sealed,
+        version: guildMessage.version,
+      })
+      .from(guildMessage)
+      .where(isNull(guildMessage.vector))
+      .orderBy(desc(guildMessage.createdAt))
+      .limit(limit),
+  );
 
-const storeVector = (
-  db: DrizzleSqliteDODatabase,
-  { row, vector, at }: Readonly<{ row: PendingRow; vector: Uint8Array; at: number }>,
-): void => {
-  db.update(guildMessage)
-    .set({ vector, vectorAt: at })
-    .where(and(eq(guildMessage.id, row.id), eq(guildMessage.version, row.version)))
-    .run();
-};
+const storeVector = ({
+  row,
+  vector,
+  at,
+}: Readonly<{ row: PendingRow; vector: Uint8Array; at: number }>): Effect.Effect<
+  void,
+  never,
+  GuildDatabase
+> =>
+  guildQuery((db) =>
+    db
+      .update(guildMessage)
+      .set({ vector, vectorAt: at })
+      .where(and(eq(guildMessage.id, row.id), eq(guildMessage.version, row.version))),
+  );
 
 const textsOf = (keys: Keys, rows: readonly PendingRow[]): Effect.Effect<readonly Embedding[]> =>
   Effect.forEach(
@@ -96,13 +104,13 @@ const sealVector = (keys: Keys, row: PendingRow, vector: Uint8Array): Effect.Eff
   });
 
 /** @hime5 web.shared.guild-message.api.vector-embed-server.batch */
-type Batch = Readonly<{ db: DrizzleSqliteDODatabase; keys: Keys }>;
+export type Batch = Readonly<{ keys: Keys }>;
 
 /** @hime5 web.shared.guild-message.api.vector-embed-server.embedded */
 type Embedded = Readonly<{ row: PendingRow; vector: Quantized }>;
 
 const storeVectors = Effect.fnUntraced(function* storeVectors(
-  { db, keys }: Batch,
+  { keys }: Batch,
   { embedded, blank }: Readonly<{ embedded: readonly Embedded[]; blank: readonly Embedding[] }>,
 ) {
   const sealed = yield* Effect.forEach(
@@ -111,13 +119,15 @@ const storeVectors = Effect.fnUntraced(function* storeVectors(
       sealVector(keys, row, encodeVector(vector)).pipe(Effect.map((bytes) => ({ row, bytes }))),
     { concurrency: 1 },
   );
-  const at = vectorLedger(db).latestVectorAt() + NEXT;
-  for (const { row } of blank) {
-    storeVector(db, { row, vector: new Uint8Array(), at });
-  }
-  for (const { row, bytes } of sealed) {
-    storeVector(db, { row, vector: bytes, at });
-  }
+  const at = (yield* vectorLedger.latestVectorAt) + NEXT;
+  yield* Effect.forEach(blank, ({ row }) => storeVector({ row, vector: new Uint8Array(), at }), {
+    concurrency: 1,
+    discard: true,
+  });
+  yield* Effect.forEach(sealed, ({ row, bytes }) => storeVector({ row, vector: bytes, at }), {
+    concurrency: 1,
+    discard: true,
+  });
 });
 
 const embedChunk = Effect.fn("vectors.embedChunk")(function* embedChunk(
@@ -167,10 +177,8 @@ const runOutcome = (rows: number): EmbedOutcome =>
     onFalse: () => ({ status: "more" }),
   });
 
-export const embedPending = Effect.fn("vectors.embedPending")(function* embedPending(
-  batch: Readonly<{ db: DrizzleSqliteDODatabase; keys: Keys }>,
-) {
-  const rows = pendingRows(batch.db, RUN_SIZE);
+export const embedPending = Effect.fn("vectors.embedPending")(function* embedPending(batch: Batch) {
+  const rows = yield* pendingRows(RUN_SIZE);
   const worded = yield* wordedTexts(batch, rows);
   for (const chunk of Array.chunksOf(worded, EMBED_BATCH)) {
     if (!(yield* embedChunk(batch, chunk))) {

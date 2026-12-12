@@ -1,4 +1,3 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Effect, Option } from "effect";
 
 import { groupEntries } from "./clusters.ts";
@@ -15,7 +14,6 @@ const ONE_SEGMENT = 1;
 
 /** @hime5 web.shared.guild-message.api.vector-publish-server.vector-publisher */
 export type VectorPublisher = Readonly<{
-  db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
   keys: Keys;
 }>;
@@ -24,23 +22,22 @@ export type VectorPublisher = Readonly<{
 type Outcome = Readonly<{ status: "idle" | "more" }>;
 
 const rebuildSegment = Effect.fn("vectors.rebuildSegment")(function* rebuildSegment(
-  { db, bucket, keys }: VectorPublisher,
+  { bucket, keys }: VectorPublisher,
   segment: Segment,
 ) {
-  const ledger = vectorLedger(db);
-  const through = ledger.latestVectorAt();
+  const through = yield* vectorLedger.latestVectorAt;
   const entries = yield* openEntries({
     keys,
     segment,
-    stored: ledger.storedVectors(segment.ids),
+    stored: yield* vectorLedger.storedVectors(segment.ids),
   });
   const grouped = groupEntries({ flat: segment.kind === "recent", entries });
   yield* sealFiles({ keys, segment, through, grouped }).pipe(
     Effect.flatMap((files) => writeFiles({ bucket, files })),
   );
-  ledger.markPublished({ segment, through, clusters: grouped.clusters.length });
-  yield* saveCentroids({ db, keys, bucket, segment, through, centroids: grouped.centroids });
-  yield* writeSearchHead({ db, bucket, guildId: keys.guildId });
+  yield* vectorLedger.markPublished({ segment, through, clusters: grouped.clusters.length });
+  yield* saveCentroids({ keys, bucket, segment, through, centroids: grouped.centroids });
+  yield* writeSearchHead({ bucket, guildId: keys.guildId });
   yield* deleteKeys({ bucket, keys: vectorKeys({ guildId: keys.guildId, row: segment }) });
   yield* Effect.annotateCurrentSpan({
     segment: segment.name,
@@ -52,7 +49,7 @@ const rebuildSegment = Effect.fn("vectors.rebuildSegment")(function* rebuildSegm
 export const publishVectors = Effect.fn("vectors.publish")(function* publishVectors(
   publisher: VectorPublisher,
 ) {
-  const stale = vectorLedger(publisher.db).staleSegments();
+  const stale = yield* vectorLedger.staleSegments;
   const next = Array.head(stale);
   if (Option.isNone(next)) {
     return { status: "idle" } satisfies Outcome;

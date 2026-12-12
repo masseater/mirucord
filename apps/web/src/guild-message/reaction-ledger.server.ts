@@ -1,21 +1,25 @@
 import type { ReactionChange } from "@repo/ingest-util-gateway-contract";
 import { and, eq, inArray } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Match, Option, Order, pipe } from "effect";
+import { Array, Effect, Match, Option, Order, pipe } from "effect";
 
 import { deleteIn, firstFound, inChunksOf } from "./bound-chunks.server.ts";
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase, InGuild } from "./guild-database.server.ts";
 import type { ReactionLookup, ReactionPage, StoredReaction, StoredVote } from "./reaction-types.ts";
 import { pollVote, reaction } from "./reaction.schema.ts";
 import { unlessErased } from "./unless-erased.ts";
 
 /** @hime5 web.shared.guild-message.api.reaction-ledger-server.reaction-ledger */
 export type ReactionLedger = Readonly<{
-  change: (changes: readonly ReactionChange[], erased: readonly string[]) => void;
-  read: (lookup: ReactionLookup, erased: readonly string[]) => ReactionPage;
-  forget: (userId: string) => void;
-  forgetMessages: (messageIds: readonly string[]) => void;
-  forgetChannel: (channelId: string) => void;
+  change: (changes: readonly ReactionChange[], erased: readonly string[]) => InGuild<void>;
+  read: (
+    lookup: ReactionLookup,
+    erased: readonly string[],
+  ) => Effect.Effect<ReactionPage, never, GuildDatabase>;
+  forget: (userId: string) => InGuild<void>;
+  forgetMessages: (messageIds: readonly string[]) => InGuild<void>;
+  forgetChannel: (channelId: string) => InGuild<void>;
 }>;
 
 type Change<Kind extends ReactionChange["kind"]> = Extract<
@@ -23,88 +27,86 @@ type Change<Kind extends ReactionChange["kind"]> = Extract<
   Readonly<{ kind: Kind }>
 >;
 
-const addOf = (db: DrizzleSqliteDODatabase, change: Change<"add">): void => {
+const addOf = (change: Change<"add">): InGuild<void> => {
   const { kind: _kind, at, ...row } = change;
-  db.insert(reaction)
-    .values({ ...row, reactedAt: at })
-    .onConflictDoNothing()
-    .run();
+  return guildQuery((db) =>
+    db
+      .insert(reaction)
+      .values({ ...row, reactedAt: at })
+      .onConflictDoNothing(),
+  );
 };
 
-const removeOf = (
-  db: DrizzleSqliteDODatabase,
-  { messageId, userId, emoji, burst }: Change<"remove">,
-): void => {
+const removeOf = ({ messageId, userId, emoji, burst }: Change<"remove">): InGuild<void> => {
   const matching = and(
     eq(reaction.messageId, messageId),
     eq(reaction.userId, userId),
     eq(reaction.emoji, emoji),
     eq(reaction.burst, burst),
   );
-  db.delete(reaction).where(matching).run();
+  return guildQuery((db) => db.delete(reaction).where(matching));
 };
 
-const clearOf = (db: DrizzleSqliteDODatabase, change: Change<"clear">): void => {
+const clearOf = (change: Change<"clear">): InGuild<void> => {
   const emoji = Option.map(Option.fromNullOr(change.emoji), (key) => eq(reaction.emoji, key));
-  db.delete(reaction)
-    .where(and(eq(reaction.messageId, change.messageId), ...Option.toArray(emoji)))
-    .run();
+  return guildQuery((db) =>
+    db
+      .delete(reaction)
+      .where(and(eq(reaction.messageId, change.messageId), ...Option.toArray(emoji))),
+  );
 };
 
-const voteOf = (
-  db: DrizzleSqliteDODatabase,
-  { messageId, channelId, userId, answerId, at }: Change<"vote">,
-): void => {
-  db.insert(pollVote)
-    .values({ messageId, channelId, userId, answerId, votedAt: at })
-    .onConflictDoNothing()
-    .run();
-};
+const voteOf = ({ messageId, channelId, userId, answerId, at }: Change<"vote">): InGuild<void> =>
+  guildQuery((db) =>
+    db
+      .insert(pollVote)
+      .values({ messageId, channelId, userId, answerId, votedAt: at })
+      .onConflictDoNothing(),
+  );
 
-const unvoteOf = (
-  db: DrizzleSqliteDODatabase,
-  { messageId, userId, answerId }: Change<"unvote">,
-): void => {
+const unvoteOf = ({ messageId, userId, answerId }: Change<"unvote">): InGuild<void> => {
   const matching = and(
     eq(pollVote.messageId, messageId),
     eq(pollVote.userId, userId),
     eq(pollVote.answerId, answerId),
   );
-  db.delete(pollVote).where(matching).run();
+  return guildQuery((db) => db.delete(pollVote).where(matching));
 };
 
-const changeOf = (db: DrizzleSqliteDODatabase, change: ReactionChange): void => {
-  Match.value(change).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      add: (added) => {
-        addOf(db, added);
-      },
-      remove: (removed) => {
-        removeOf(db, removed);
-      },
-      clear: (cleared) => {
-        clearOf(db, cleared);
-      },
-      vote: (voted) => {
-        voteOf(db, voted);
-      },
-      unvote: (unvoted) => {
-        unvoteOf(db, unvoted);
-      },
-    }),
-  );
-};
+const changeOf: (change: ReactionChange) => InGuild<void> = Match.type<ReactionChange>().pipe(
+  Match.discriminatorsExhaustive("kind")({
+    add: addOf,
+    remove: removeOf,
+    clear: clearOf,
+    vote: voteOf,
+    unvote: unvoteOf,
+  }),
+);
 
-const reactionRowsOf = (
-  db: DrizzleSqliteDODatabase,
-  lookup: ReactionLookup,
-): readonly StoredReaction[] => {
-  const select = (...where: readonly SQL[]): readonly StoredReaction[] =>
+const reactionsWhere = (
+  ...where: readonly SQL[]
+): Effect.Effect<readonly StoredReaction[], never, GuildDatabase> =>
+  guildQuery((db) =>
     db
       .select()
       .from(reaction)
-      .where(and(...where))
-      .all();
+      .where(and(...where)),
+  );
+
+const votesWhere = (
+  ...where: readonly SQL[]
+): Effect.Effect<readonly StoredVote[], never, GuildDatabase> =>
+  guildQuery((db) =>
+    db
+      .select()
+      .from(pollVote)
+      .where(and(...where)),
+  );
+
+const reactionRowsOf = (
+  lookup: ReactionLookup,
+): Effect.Effect<readonly StoredReaction[], never, GuildDatabase> => {
+  const select = reactionsWhere;
   const byMessage = Option.map(Option.fromNullOr(lookup.messageId), (id) =>
     select(eq(reaction.messageId, id)),
   );
@@ -124,13 +126,10 @@ const reactionRowsOf = (
   });
 };
 
-const voteRowsOf = (db: DrizzleSqliteDODatabase, lookup: ReactionLookup): readonly StoredVote[] => {
-  const select = (...where: readonly SQL[]): readonly StoredVote[] =>
-    db
-      .select()
-      .from(pollVote)
-      .where(and(...where))
-      .all();
+const voteRowsOf = (
+  lookup: ReactionLookup,
+): Effect.Effect<readonly StoredVote[], never, GuildDatabase> => {
+  const select = votesWhere;
   const byMessage = Option.map(Option.fromNullOr(lookup.messageId), (id) =>
     select(eq(pollVote.messageId, id)),
   );
@@ -171,10 +170,10 @@ const keeps =
 const newestFirst = <Row>(timeOf: (row: Row) => number): Order.Order<Row> =>
   Order.flip(Order.mapInput(Order.Number, timeOf));
 
-const readOf = (
-  db: DrizzleSqliteDODatabase,
+const pageOf = (
   lookup: ReactionLookup,
   erased: readonly string[],
+  [reactionRows, voteRows]: readonly [readonly StoredReaction[], readonly StoredVote[]],
 ): ReactionPage => {
   const kept = keeps(lookup, erased);
   const byAuthor = (row: StoredReaction): boolean =>
@@ -183,11 +182,11 @@ const readOf = (
       onSome: (ids) => ids.includes(row.messageAuthorId ?? ""),
     });
   const reactions = pipe(
-    reactionRowsOf(db, lookup),
+    reactionRows,
     Array.filter((row) => kept({ ...row, at: row.reactedAt }) && byAuthor(row)),
   );
   const votes = pipe(
-    voteRowsOf(db, lookup),
+    voteRows,
     Array.filter((row) => kept({ ...row, at: row.votedAt })),
   );
   const page = <Row>(rows: readonly Row[]): readonly Row[] =>
@@ -210,27 +209,38 @@ const readOf = (
   };
 };
 
-export const reactionLedger = (db: DrizzleSqliteDODatabase): ReactionLedger => ({
-  change: unlessErased((change: ReactionChange) => {
-    changeOf(db, change);
-  }),
-  read: (lookup, erased) => readOf(db, lookup, erased),
-  forget: (userId): void => {
-    db.delete(reaction).where(eq(reaction.userId, userId)).run();
-    db.delete(pollVote).where(eq(pollVote.userId, userId)).run();
-    db.update(reaction)
-      .set({ messageAuthorId: Option.getOrNull(Option.none<string>()) })
-      .where(eq(reaction.messageAuthorId, userId))
-      .run();
-  },
-  forgetMessages: (messageIds): void => {
-    deleteIn({ db, table: reaction, column: reaction.messageId, values: messageIds });
-    deleteIn({ db, table: pollVote, column: pollVote.messageId, values: messageIds });
-  },
-  forgetChannel: (channelId): void => {
-    db.delete(reaction).where(eq(reaction.channelId, channelId)).run();
-    db.delete(pollVote).where(eq(pollVote.channelId, channelId)).run();
-  },
-});
+export const reactionLedger: ReactionLedger = {
+  change: unlessErased(changeOf),
+  read: (lookup, erased) =>
+    Effect.all([reactionRowsOf(lookup), voteRowsOf(lookup)], { concurrency: 1 }).pipe(
+      Effect.map((rows) => pageOf(lookup, erased, rows)),
+    ),
+  forget: (userId) =>
+    Effect.all(
+      [
+        guildQuery((db) => db.delete(reaction).where(eq(reaction.userId, userId))),
+        guildQuery((db) => db.delete(pollVote).where(eq(pollVote.userId, userId))),
+        guildQuery((db) =>
+          db
+            .update(reaction)
+            .set({ messageAuthorId: Option.getOrNull(Option.none<string>()) })
+            .where(eq(reaction.messageAuthorId, userId)),
+        ),
+      ],
+      { concurrency: 1, discard: true },
+    ),
+  forgetMessages: (messageIds) =>
+    deleteIn({ table: reaction, column: reaction.messageId, values: messageIds }).pipe(
+      Effect.andThen(deleteIn({ table: pollVote, column: pollVote.messageId, values: messageIds })),
+    ),
+  forgetChannel: (channelId) =>
+    Effect.all(
+      [
+        guildQuery((db) => db.delete(reaction).where(eq(reaction.channelId, channelId))),
+        guildQuery((db) => db.delete(pollVote).where(eq(pollVote.channelId, channelId))),
+      ],
+      { concurrency: 1, discard: true },
+    ),
+};
 
 export type { ReactionLookup, ReactionPage } from "./reaction-types.ts";

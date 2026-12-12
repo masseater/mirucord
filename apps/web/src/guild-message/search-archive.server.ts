@@ -1,6 +1,6 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Array, Boolean, Effect, Number, Option, Order, pipe } from "effect";
 
+import type { GuildDatabase, InGuild } from "./guild-database.server.ts";
 import { archiveLedger } from "./search-archive-ledger.server.ts";
 import type { Archive } from "./search-archive-ledger.server.ts";
 import { archiveKey, deleteKeys, shardKey, writeFiles } from "./search-files.server.ts";
@@ -21,7 +21,6 @@ const DROPPED = -1;
 
 /** @hime5 web.shared.guild-message.api.search-archive-server.merging */
 export type Merging = Readonly<{
-  db: DrizzleSqliteDODatabase;
   bucket: Readonly<R2Bucket>;
   guildId: string;
   now: number;
@@ -190,7 +189,7 @@ const readSource = (
   Effect.promise(() => bucket.get(key)).pipe(
     Effect.flatMap((object) =>
       Option.match(Option.fromNullOr(object), {
-        onNone: () => Effect.succeed(Option.none<ArrayBuffer>()),
+        onNone: () => Effect.succeedNone,
         onSome: (found) => Effect.promise(() => found.arrayBuffer()).pipe(Effect.asSome),
       }),
     ),
@@ -210,28 +209,40 @@ const buildShard = (job: ShardJob): Effect.Effect<StoredFile> =>
 const oldFiles = ({ guildId }: Merging, archive: Archive): readonly string[] =>
   Array.makeBy(archive.shards, (shard) => archiveKey({ guildId, archive: archive.name, shard }));
 
-const finish = (merging: Merging, target: Archive): Effect.Effect<ArchiveStatus> =>
-  Option.match(archiveLedger(merging.db).finish(target.name), {
-    onNone: () => Effect.succeed<ArchiveStatus>("finished"),
-    onSome: (old) =>
-      deleteKeys({ bucket: merging.bucket, keys: oldFiles(merging, old) }).pipe(
-        Effect.as<ArchiveStatus>("finished"),
-      ),
-  });
+const finish = (merging: Merging, target: Archive): InGuild<ArchiveStatus> =>
+  archiveLedger.finish(target.name).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => Effect.succeed<ArchiveStatus>("finished"),
+        onSome: (old) =>
+          deleteKeys({ bucket: merging.bucket, keys: oldFiles(merging, old) }).pipe(
+            Effect.as<ArchiveStatus>("finished"),
+          ),
+      }),
+    ),
+  );
 
-const continueArchive = (merging: Merging, target: Archive): Effect.Effect<ArchiveStatus> => {
+const buildShards = (
+  merging: Merging,
+  target: Archive,
+  upTo: number,
+): Effect.Effect<readonly StoredFile[], never, GuildDatabase> =>
+  archiveLedger.live.pipe(
+    Effect.flatMap((old) =>
+      Effect.forEach(
+        Array.range(target.nextShard, upTo - NEXT),
+        (shard) => buildShard({ merging, target, old, shard }),
+        { concurrency: READ_CONCURRENCY },
+      ),
+    ),
+  );
+
+const continueArchive = (merging: Merging, target: Archive): InGuild<ArchiveStatus> => {
   const upTo = Math.min(target.nextShard + ARCHIVE_BATCH, target.shards);
-  const old = archiveLedger(merging.db).live();
-  return Effect.forEach(
-    Array.range(target.nextShard, upTo - NEXT),
-    (shard) => buildShard({ merging, target, old, shard }),
-    {
-      concurrency: READ_CONCURRENCY,
-    },
-  ).pipe(
+  return buildShards(merging, target, upTo).pipe(
     Effect.flatMap((files) => writeFiles({ bucket: merging.bucket, files })),
+    Effect.andThen(archiveLedger.advance(target.name, upTo)),
     Effect.flatMap(() => {
-      archiveLedger(merging.db).advance(target.name, upTo);
       if (upTo < target.shards) {
         return Effect.succeed<ArchiveStatus>("more");
       }
@@ -243,16 +254,26 @@ const continueArchive = (merging: Merging, target: Archive): Effect.Effect<Archi
   );
 };
 
-export const archiveStep = (merging: Merging): Effect.Effect<ArchiveStatus> => {
-  const ledger = archiveLedger(merging.db);
-  const target = Option.orElse(ledger.building(), () =>
-    Boolean.match(merging.mayStart, {
-      onTrue: () => ledger.start(merging.now),
-      onFalse: () => Option.none(),
-    }),
+const targetOf = (merging: Merging): Effect.Effect<Option.Option<Archive>, never, GuildDatabase> =>
+  archiveLedger.building.pipe(
+    Effect.flatMap(
+      Option.match({
+        onSome: (building) => Effect.succeedSome(building),
+        onNone: () =>
+          Boolean.match(merging.mayStart, {
+            onTrue: () => archiveLedger.start(merging.now),
+            onFalse: () => Effect.succeedNone,
+          }),
+      }),
+    ),
   );
-  return Option.match(target, {
-    onNone: () => Effect.succeed<ArchiveStatus>("idle"),
-    onSome: (found) => continueArchive(merging, found),
-  });
-};
+
+export const archiveStep = (merging: Merging): InGuild<ArchiveStatus> =>
+  targetOf(merging).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => Effect.succeed<ArchiveStatus>("idle"),
+        onSome: (found) => continueArchive(merging, found),
+      }),
+    ),
+  );

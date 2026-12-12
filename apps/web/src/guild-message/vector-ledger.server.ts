@@ -1,9 +1,10 @@
 import { and, count, eq, gt, inArray, isNotNull, isNull, max } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Option, pipe } from "effect";
+import { Array, Effect, Option, pipe } from "effect";
 
 import { inChunks } from "./bound-chunks.server.ts";
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { BOUND_LIMIT, guildMessage } from "./guild-message.schema.ts";
 import { inRange, rangeOf, searchLedger } from "./search-ledger.server.ts";
 import type { Segment } from "./search-ledger.server.ts";
@@ -20,12 +21,10 @@ export type StoredVector = Readonly<{ id: string; channelId: string; vector: Uin
 /** @hime5 web.shared.guild-message.api.vector-ledger-server.coverage */
 export type Coverage = Readonly<{ stored: number; embedded: number }>;
 
-const hasRow = (db: DrizzleSqliteDODatabase, condition: SQL): boolean =>
-  Option.isSome(
-    Option.fromUndefinedOr(
-      db.select({ id: guildMessage.id }).from(guildMessage).where(condition).limit(ONE_ROW).get(),
-    ),
-  );
+const hasRow = (condition: SQL): InGuild<boolean> =>
+  guildQuery((db) =>
+    db.select({ id: guildMessage.id }).from(guildMessage).where(condition).limit(ONE_ROW).get(),
+  ).pipe(Effect.map((found) => Option.isSome(Option.fromUndefinedOr(found))));
 
 const segmentConditions = (segment: Segment): readonly SQL[] => {
   if (segment.kind === "sealed") {
@@ -38,92 +37,108 @@ const segmentConditions = (segment: Segment): readonly SQL[] => {
   );
 };
 
-const anyWhere = (db: DrizzleSqliteDODatabase, segment: Segment, extra: SQL): boolean =>
-  pipe(
-    segmentConditions(segment),
-    Array.some((condition) => hasRow(db, and(condition, extra) ?? condition)),
-  );
+const anyWhere = (segment: Segment, extra: SQL): InGuild<boolean> =>
+  Effect.findFirst(segmentConditions(segment), (condition) =>
+    hasRow(and(condition, extra) ?? condition),
+  ).pipe(Effect.map(Option.isSome));
 
-const latestVectorAt = (db: DrizzleSqliteDODatabase): number =>
-  Option.fromUndefinedOr(
-    db
-      .select({ at: max(guildMessage.vectorAt) })
-      .from(guildMessage)
-      .get(),
-  ).pipe(
-    Option.flatMap(({ at }) => Option.fromNullOr(at)),
-    Option.getOrElse(() => NO_VECTOR),
-  );
+const latestVectorAt: InGuild<number> = guildQuery((db) =>
+  db
+    .select({ at: max(guildMessage.vectorAt) })
+    .from(guildMessage)
+    .get(),
+).pipe(
+  Effect.map((found) =>
+    Option.fromUndefinedOr(found).pipe(
+      Option.flatMap(({ at }) => Option.fromNullOr(at)),
+      Option.getOrElse(() => NO_VECTOR),
+    ),
+  ),
+);
 
-const isStale = (db: DrizzleSqliteDODatabase, segment: Segment): boolean =>
+const isStale = (segment: Segment): InGuild<boolean> =>
   Option.match(Option.fromNullOr(segment.vectorThrough), {
-    onNone: () => true,
-    onSome: (through) => anyWhere(db, segment, gt(guildMessage.vectorAt, through)),
+    onNone: () => Effect.succeed(true),
+    onSome: (through) => anyWhere(segment, gt(guildMessage.vectorAt, through)),
   });
 
-const isReady = (db: DrizzleSqliteDODatabase, segment: Segment): boolean =>
-  segment.kind === "recent" || !anyWhere(db, segment, isNull(guildMessage.vector));
-
-const staleSegments = (db: DrizzleSqliteDODatabase): readonly Segment[] =>
-  pipe(
-    searchLedger(db).segments(),
-    Array.filter((segment) => isStale(db, segment) && isReady(db, segment)),
-  );
-
-const storedVectors = (
-  db: DrizzleSqliteDODatabase,
-  ids: readonly string[],
-): readonly StoredVector[] =>
-  inChunks(ids, (chunk) =>
-    db
-      .select({
-        id: guildMessage.id,
-        channelId: guildMessage.channelId,
-        vector: guildMessage.vector,
-      })
-      .from(guildMessage)
-      .where(inArray(guildMessage.id, [...chunk]))
-      .all(),
-  );
-
-const markPublished = (
-  db: DrizzleSqliteDODatabase,
-  { segment, through, clusters }: Readonly<{ segment: Segment; through: number; clusters: number }>,
-): void => {
-  db.update(searchSegment)
-    .set({ vectorThrough: through, vectorClusters: clusters })
-    .where(eq(searchSegment.name, segment.name))
-    .run();
+const isReady = (segment: Segment): InGuild<boolean> => {
+  if (segment.kind === "recent") {
+    return Effect.succeed(true);
+  }
+  return anyWhere(segment, isNull(guildMessage.vector)).pipe(Effect.map((missing) => !missing));
 };
 
-const coverageOf = (db: DrizzleSqliteDODatabase): Coverage => {
-  const found = db
+const staleSegments: InGuild<readonly Segment[]> = searchLedger.segments.pipe(
+  Effect.flatMap((segments) =>
+    Effect.filter(
+      segments,
+      (segment) =>
+        isStale(segment).pipe(
+          Effect.flatMap((stale) => {
+            if (!stale) {
+              return Effect.succeed(false);
+            }
+            return isReady(segment);
+          }),
+        ),
+      { concurrency: 1 },
+    ),
+  ),
+);
+
+const storedVectors = (ids: readonly string[]): InGuild<readonly StoredVector[]> =>
+  inChunks(ids, (chunk) =>
+    guildQuery((db) =>
+      db
+        .select({
+          id: guildMessage.id,
+          channelId: guildMessage.channelId,
+          vector: guildMessage.vector,
+        })
+        .from(guildMessage)
+        .where(inArray(guildMessage.id, [...chunk])),
+    ),
+  );
+
+/** @hime5 web.shared.guild-message.api.vector-ledger-server.published */
+export type Published = Readonly<{ segment: Segment; through: number; clusters: number }>;
+
+const markPublished = ({ segment, through, clusters }: Published): InGuild<void> =>
+  guildQuery((db) =>
+    db
+      .update(searchSegment)
+      .set({ vectorThrough: through, vectorClusters: clusters })
+      .where(eq(searchSegment.name, segment.name)),
+  );
+
+const coverageOf: InGuild<Coverage> = guildQuery((db) =>
+  db
     .select({ stored: count(), embedded: count(guildMessage.vector) })
     .from(guildMessage)
-    .get();
-  return Option.getOrElse(Option.fromUndefinedOr(found), () => ({
-    stored: NO_VECTOR,
-    embedded: NO_VECTOR,
-  }));
-};
+    .get(),
+).pipe(
+  Effect.map((found) =>
+    Option.getOrElse(Option.fromUndefinedOr(found), () => ({
+      stored: NO_VECTOR,
+      embedded: NO_VECTOR,
+    })),
+  ),
+);
 
 /** @hime5 web.shared.guild-message.api.vector-ledger-server.vector-ledger */
 export type VectorLedger = Readonly<{
-  coverage: () => Coverage;
-  latestVectorAt: () => number;
-  staleSegments: () => readonly Segment[];
-  storedVectors: (ids: readonly string[]) => readonly StoredVector[];
-  markPublished: (
-    published: Readonly<{ segment: Segment; through: number; clusters: number }>,
-  ) => void;
+  coverage: InGuild<Coverage>;
+  latestVectorAt: InGuild<number>;
+  staleSegments: InGuild<readonly Segment[]>;
+  storedVectors: (ids: readonly string[]) => InGuild<readonly StoredVector[]>;
+  markPublished: (published: Published) => InGuild<void>;
 }>;
 
-export const vectorLedger = (db: DrizzleSqliteDODatabase): VectorLedger => ({
-  coverage: (): Coverage => coverageOf(db),
-  latestVectorAt: (): number => latestVectorAt(db),
-  staleSegments: (): readonly Segment[] => staleSegments(db),
-  storedVectors: (ids: readonly string[]): readonly StoredVector[] => storedVectors(db, ids),
-  markPublished: (published): void => {
-    markPublished(db, published);
-  },
-});
+export const vectorLedger: VectorLedger = {
+  coverage: coverageOf,
+  latestVectorAt,
+  staleSegments,
+  storedVectors,
+  markPublished,
+};

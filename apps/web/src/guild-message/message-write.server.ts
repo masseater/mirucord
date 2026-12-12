@@ -1,7 +1,8 @@
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Option, pipe } from "effect";
+import { Array, Effect, Option, pipe } from "effect";
 
 import { rowChunks } from "./bound-chunks.server.ts";
+import { guildQuery } from "./guild-database.server.ts";
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { guildMessage } from "./guild-message.schema.ts";
 import type { ExtractedPhrases, IndexedMessage, StoredRow, TrackedRow } from "./store-types.ts";
 
@@ -10,7 +11,6 @@ type Versioned = StoredRow & Readonly<{ tokens: readonly number[]; version: numb
 
 /** @hime5 web.shared.guild-message.api.message-write-server.writing */
 export type Writing = Readonly<{
-  db: DrizzleSqliteDODatabase;
   items: readonly IndexedMessage[];
   previous: readonly TrackedRow[];
   version: number;
@@ -25,10 +25,9 @@ export const latestPerId = (items: readonly IndexedMessage[]): readonly IndexedM
 };
 
 const updateOne = (
-  db: DrizzleSqliteDODatabase,
   row: Versioned,
   phrases: IndexedMessage["phrases"],
-): boolean => {
+): Effect.Effect<boolean, never, GuildDatabase> => {
   const changes = {
     sealed: row.sealed,
     editedAt: row.editedAt,
@@ -39,39 +38,44 @@ const updateOne = (
     vector: Option.getOrNull(Option.none<Uint8Array>()),
     vectorAt: Option.getOrNull(Option.none<number>()),
   };
-  const written = db
-    .insert(guildMessage)
-    .values({ ...row, phrases: phrases.status })
-    .onConflictDoUpdate({ target: guildMessage.id, set: changes })
-    .returning({ seq: guildMessage.seq })
-    .all();
-  return Array.isReadonlyArrayNonEmpty(written);
+  return guildQuery((db) =>
+    db
+      .insert(guildMessage)
+      .values({ ...row, phrases: phrases.status })
+      .onConflictDoUpdate({ target: guildMessage.id, set: changes })
+      .returning({ seq: guildMessage.seq }),
+  ).pipe(Effect.map(Array.isReadonlyArrayNonEmpty));
 };
 
 const insertMany = (
-  db: DrizzleSqliteDODatabase,
   items: readonly IndexedMessage[],
   version: number,
-): ReadonlySet<string> => {
+): Effect.Effect<ReadonlySet<string>, never, GuildDatabase> => {
   const rows = pipe(
     items,
     Array.map(({ row, tokens, phrases }) => ({ ...row, tokens, version, phrases: phrases.status })),
   );
-  const written = pipe(
+  return Effect.forEach(
     rowChunks(rows),
-    Array.flatMap((chunk) =>
-      db
-        .insert(guildMessage)
-        .values([...chunk])
-        .onConflictDoNothing()
-        .returning({ id: guildMessage.id })
-        .all(),
-    ),
-  );
-  return new Set(
-    pipe(
-      written,
-      Array.map(({ id }) => id),
+    (chunk) =>
+      guildQuery((db) =>
+        db
+          .insert(guildMessage)
+          .values([...chunk])
+          .onConflictDoNothing()
+          .returning({ id: guildMessage.id }),
+      ),
+    { concurrency: 1 },
+  ).pipe(
+    Effect.map(
+      (written): ReadonlySet<string> =>
+        new Set(
+          pipe(
+            written,
+            Array.flatten,
+            Array.map(({ id }) => id),
+          ),
+        ),
     ),
   );
 };
@@ -85,11 +89,10 @@ const extractedOf = (message: IndexedMessage, written: boolean): readonly Extrac
 };
 
 export const writeMessages = ({
-  db,
   items,
   previous,
   version,
-}: Writing): readonly ExtractedPhrases[] => {
+}: Writing): Effect.Effect<readonly ExtractedPhrases[], never, GuildDatabase> => {
   const existing = new Set(
     pipe(
       previous,
@@ -104,19 +107,21 @@ export const writeMessages = ({
     items,
     Array.filter(({ row }) => existing.has(row.id)),
   );
-  const inserted = insertMany(db, fresh, version);
-  const inserts = pipe(
-    fresh,
-    Array.flatMap((message) => extractedOf(message, inserted.has(message.row.id))),
-  );
-  const updates = pipe(
-    edited,
-    Array.flatMap((message) =>
-      extractedOf(
-        message,
-        updateOne(db, { ...message.row, tokens: message.tokens, version }, message.phrases),
+  const inserts = insertMany(fresh, version).pipe(
+    Effect.map((inserted) =>
+      pipe(
+        fresh,
+        Array.flatMap((message) => extractedOf(message, inserted.has(message.row.id))),
       ),
     ),
   );
-  return [...inserts, ...updates];
+  const updates = Effect.forEach(
+    edited,
+    (message) =>
+      updateOne({ ...message.row, tokens: message.tokens, version }, message.phrases).pipe(
+        Effect.map((written) => extractedOf(message, written)),
+      ),
+    { concurrency: 1 },
+  ).pipe(Effect.map(Array.flatten));
+  return Effect.zipWith(inserts, updates, (inserted, updated) => [...inserted, ...updated]);
 };

@@ -1,7 +1,9 @@
 import { and, asc, desc, inArray, isNotNull, lt } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Number, Option, Order, pipe } from "effect";
+import type { SQL } from "drizzle-orm";
+import { Array, Effect, Number, Option, Order, pipe } from "effect";
 
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { guildMessage } from "./guild-message.schema.ts";
 import {
   inRange,
@@ -82,16 +84,15 @@ const toPieceRows = (rows: readonly LoadedRow[]): readonly PieceRow[] =>
     })),
   );
 
-const rowsIn = (db: DrizzleSqliteDODatabase, range: Range): readonly PieceRow[] => {
+const rowsIn = (range: Range): InGuild<readonly PieceRow[]> => {
   const indexedInRange = and(inRange(range), isNotNull(guildMessage.tokens));
-  return toPieceRows(
+  return guildQuery((db) =>
     db
       .select(PIECE_COLUMNS)
       .from(guildMessage)
       .where(indexedInRange)
-      .orderBy(...NEWEST_FIRST)
-      .all(),
-  );
+      .orderBy(...NEWEST_FIRST),
+  ).pipe(Effect.map(toPieceRows));
 };
 
 const cutIndex = (oldestFirst: readonly PieceRow[]): Option.Option<number> =>
@@ -134,52 +135,61 @@ const closedEnd = (stamps: readonly number[]): Option.Option<number> =>
     Option.filter((tail) => stamps.length > PIECE_TARGET && tail !== stamps[NONE]),
   );
 
-const uncoveredPiece = (
-  db: DrizzleSqliteDODatabase,
+const uncoveredStamps = (
   sealed: readonly Segment[],
-): Option.Option<PieceSpec> =>
-  Option.flatMap(uncoveredCondition(sealed), (condition) => {
-    const rows = db
+  condition: SQL,
+): InGuild<Option.Option<PieceSpec>> =>
+  guildQuery((db) =>
+    db
       .select({ createdAt: guildMessage.createdAt })
       .from(guildMessage)
       .where(and(condition, isNotNull(guildMessage.tokens)))
       .orderBy(asc(guildMessage.createdAt))
-      .limit(PIECE_TARGET + NEXT)
-      .all();
-    const stamps = pipe(
-      rows,
-      Array.map(({ createdAt }) => createdAt),
-    );
-    const range: Range = { from: uncoveredFrom(sealed), to: closedEnd(stamps) };
-    return Option.map(
-      Option.liftPredicate(stamps, Array.isReadonlyArrayNonEmpty),
-      (): PieceSpec => ({ range, rows: rowsIn(db, range) }),
-    );
+      .limit(PIECE_TARGET + NEXT),
+  ).pipe(
+    Effect.flatMap((rows) => {
+      const stamps = pipe(
+        rows,
+        Array.map(({ createdAt }) => createdAt),
+      );
+      if (Array.isReadonlyArrayEmpty(stamps)) {
+        return Effect.succeedNone;
+      }
+      const range: Range = { from: uncoveredFrom(sealed), to: closedEnd(stamps) };
+      return rowsIn(range).pipe(Effect.map((pieceRows) => Option.some({ range, rows: pieceRows })));
+    }),
+  );
+
+const uncoveredPiece = (sealed: readonly Segment[]): InGuild<Option.Option<PieceSpec>> =>
+  Option.match(uncoveredCondition(sealed), {
+    onNone: () => Effect.succeedNone,
+    onSome: (condition) => uncoveredStamps(sealed, condition),
   });
 
-const overdueNames = (
-  db: DrizzleSqliteDODatabase,
-  sealed: readonly Segment[],
-  now: number,
-): ReadonlySet<string> => {
+const overdueNames = (sealed: readonly Segment[], now: number): InGuild<ReadonlySet<string>> => {
   const names = segmentNames(sealed);
   if (Array.isReadonlyArrayEmpty(names)) {
-    return new Set();
+    return Effect.succeed(new Set());
   }
-  const rows = db
-    .selectDistinct({ segment: searchInvalid.segment })
-    .from(searchInvalid)
-    .where(
-      and(
-        lt(searchInvalid.since, now - PURGE_AFTER_MS),
-        inArray(searchInvalid.segment, [...names]),
+  return guildQuery((db) =>
+    db
+      .selectDistinct({ segment: searchInvalid.segment })
+      .from(searchInvalid)
+      .where(
+        and(
+          lt(searchInvalid.since, now - PURGE_AFTER_MS),
+          inArray(searchInvalid.segment, [...names]),
+        ),
       ),
-    )
-    .all();
-  return new Set(
-    pipe(
-      rows,
-      Array.map(({ segment }) => segment),
+  ).pipe(
+    Effect.map(
+      (rows): ReadonlySet<string> =>
+        new Set(
+          pipe(
+            rows,
+            Array.map(({ segment }) => segment),
+          ),
+        ),
     ),
   );
 };
@@ -192,70 +202,101 @@ const byPendingDesc = Order.mapInput(
   ({ pending }: RankedSegment) => pending,
 );
 
-const stalestTarget = (
-  db: DrizzleSqliteDODatabase,
-  sealed: readonly Segment[],
-  now: number,
-): Option.Option<Segment> => {
-  const overdue = overdueNames(db, sealed, now);
-  const ledger = searchLedger(db);
-  const ranked = pipe(
-    sealed,
-    Array.map((segment) => ({
-      segment,
-      pending: ledger.count({ condition: staleCondition(segment), limit: RECENT_LIMIT }),
+const stalestTarget = (sealed: readonly Segment[], now: number): InGuild<Option.Option<Segment>> =>
+  Effect.all(
+    {
+      overdue: overdueNames(sealed, now),
+      ranked: Effect.forEach(
+        sealed,
+        (segment) =>
+          searchLedger
+            .count({ condition: staleCondition(segment), limit: RECENT_LIMIT })
+            .pipe(Effect.map((pending) => ({ segment, pending }))),
+        { concurrency: 1 },
+      ),
+    },
+    { concurrency: 1 },
+  ).pipe(
+    Effect.map(({ overdue, ranked }) => {
+      const due = pipe(
+        ranked,
+        Array.filter(({ segment, pending }) => pending > NONE || overdue.has(segment.name)),
+      );
+      return Option.map(Array.head(Array.sort(due, byPendingDesc)), ({ segment }) => segment);
+    }),
+  );
+
+const rebuildOf = (segment: Segment): InGuild<Plan> =>
+  rowsIn(rangeOf(segment)).pipe(
+    Effect.map((rows): Plan => ({
+      status: "rebuild",
+      replaced: [segment],
+      pieces: splitPieces(rangeOf(segment), rows),
     })),
-    Array.filter(({ segment, pending }) => pending > NONE || overdue.has(segment.name)),
   );
-  return Option.map(Array.head(Array.sort(ranked, byPendingDesc)), ({ segment }) => segment);
-};
 
-const rebuildOf = (db: DrizzleSqliteDODatabase, segment: Segment): Plan => ({
-  status: "rebuild",
-  replaced: [segment],
-  pieces: splitPieces(rangeOf(segment), rowsIn(db, rangeOf(segment))),
-});
-
-const planOf = (db: DrizzleSqliteDODatabase, now: number): Plan => {
-  const sealed = sealedOf(searchLedger(db).segments());
-  const pending = searchLedger(db).count({
-    condition: pendingCondition(sealed),
-    limit: RECENT_LIMIT + NEXT,
-  });
-  if (pending <= RECENT_LIMIT && overdueNames(db, sealed, now).size === NONE) {
-    return RECENT_ONLY;
-  }
-  const uncovered = uncoveredPiece(db, sealed).pipe(
-    Option.filter(({ rows }) => Array.isReadonlyArrayEmpty(sealed) || rows.length > RECENT_LIMIT),
+const rebuildPlan = (sealed: readonly Segment[], now: number): InGuild<Plan> =>
+  uncoveredPiece(sealed).pipe(
+    Effect.flatMap((found) => {
+      const uncovered = found.pipe(
+        Option.filter(
+          ({ rows }) => Array.isReadonlyArrayEmpty(sealed) || rows.length > RECENT_LIMIT,
+        ),
+      );
+      return Option.match(uncovered, {
+        onSome: (piece) =>
+          Effect.succeed<Plan>({ status: "rebuild", replaced: [], pieces: [piece] }),
+        onNone: () =>
+          stalestTarget(sealed, now).pipe(
+            Effect.flatMap(
+              Option.match({
+                onNone: () => Effect.succeed(RECENT_ONLY),
+                onSome: rebuildOf,
+              }),
+            ),
+          ),
+      });
+    }),
   );
-  return Option.match(uncovered, {
-    onSome: (piece): Plan => ({ status: "rebuild", replaced: [], pieces: [piece] }),
-    onNone: () =>
-      Option.match(stalestTarget(db, sealed, now), {
-        onNone: () => RECENT_ONLY,
-        onSome: (segment) => rebuildOf(db, segment),
-      }),
-  });
-};
 
-const recentRows = (db: DrizzleSqliteDODatabase, sealed: readonly Segment[]): readonly PieceRow[] =>
-  toPieceRows(
+const planOf = (now: number): InGuild<Plan> =>
+  searchLedger.segments.pipe(
+    Effect.map(sealedOf),
+    Effect.flatMap((sealed) =>
+      Effect.all(
+        {
+          pending: searchLedger.count({
+            condition: pendingCondition(sealed),
+            limit: RECENT_LIMIT + NEXT,
+          }),
+          overdue: overdueNames(sealed, now),
+        },
+        { concurrency: 1 },
+      ).pipe(
+        Effect.flatMap(({ pending, overdue }) => {
+          if (pending <= RECENT_LIMIT && overdue.size === NONE) {
+            return Effect.succeed(RECENT_ONLY);
+          }
+          return rebuildPlan(sealed, now);
+        }),
+      ),
+    ),
+  );
+
+const recentRows = (sealed: readonly Segment[]): InGuild<readonly PieceRow[]> =>
+  guildQuery((db) =>
     db
       .select(PIECE_COLUMNS)
       .from(guildMessage)
       .where(pendingCondition(sealed))
       .orderBy(...NEWEST_FIRST)
-      .limit(RECENT_MAX)
-      .all(),
-  );
+      .limit(RECENT_MAX),
+  ).pipe(Effect.map(toPieceRows));
 
 /** @hime5 web.shared.guild-message.api.search-plan-server.search-planner */
 export type SearchPlanner = Readonly<{
-  plan: (now: number) => Plan;
-  recentRows: (sealed: readonly Segment[]) => readonly PieceRow[];
+  plan: (now: number) => InGuild<Plan>;
+  recentRows: (sealed: readonly Segment[]) => InGuild<readonly PieceRow[]>;
 }>;
 
-export const searchPlanner = (db: DrizzleSqliteDODatabase): SearchPlanner => ({
-  plan: (now) => planOf(db, now),
-  recentRows: (sealed) => recentRows(db, sealed),
-});
+export const searchPlanner: SearchPlanner = { plan: planOf, recentRows };

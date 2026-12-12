@@ -4,6 +4,7 @@ import { openGuildKey } from "#/crypto/index.server";
 import { wrappedKeyOf } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 
+import type { GuildDatabase } from "./guild-database.server.ts";
 import { scheduleSearch } from "./search-alarm.server.ts";
 import type { Published } from "./search-alarm.server.ts";
 import { FLUSH_DELAY_MS } from "./search-layout.ts";
@@ -38,12 +39,15 @@ const retryLater = (cause: unknown): Effect.Effect<EmbedOutcome> =>
     Effect.map((now) => ({ status: "waiting", until: now + FLUSH_DELAY_MS })),
   );
 
-const vectorsWithKey = (published: Published, key: CryptoKey): Effect.Effect<void> => {
+const vectorsWithKey = (
+  published: Published,
+  key: CryptoKey,
+): Effect.Effect<void, never, GuildDatabase> => {
   const keys = { guildId: published.guildId, key };
-  return embedPending({ db: published.db, keys }).pipe(
+  return embedPending({ keys }).pipe(
     Effect.catchTag("EmbeddingError", ({ cause }) => retryLater(cause)),
     Effect.zipWith(
-      Effect.suspend(() => publishVectors({ db: published.db, bucket: published.bucket, keys })),
+      Effect.suspend(() => publishVectors({ bucket: published.bucket, keys })),
       (embedded, { status }) => ({ embedded, publishedMore: status === "more" }),
     ),
     Effect.flatMap((followup) =>
@@ -59,7 +63,9 @@ const vectorsWithKey = (published: Published, key: CryptoKey): Effect.Effect<voi
   );
 };
 
-export const publishGuildVectors = (published: Published): Effect.Effect<void, never, Database> =>
+export const publishGuildVectors = (
+  published: Published,
+): Effect.Effect<void, never, Database | GuildDatabase> =>
   wrappedKeyOf(published.guildId).pipe(
     Effect.flatMap(
       Option.match({

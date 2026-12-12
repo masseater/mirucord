@@ -1,11 +1,19 @@
 import { Array, Clock, Effect, Option, pipe } from "effect";
 
-import { erasedAuthors } from "./erased-authors.server.ts";
+import { erasedAuthorIds } from "./erased-authors.server.ts";
+import { atomicGuild } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { backfillPhrases } from "./phrase-backfill.server.ts";
 import { RelationStore } from "./relation-store.server.ts";
 import type { ExtractedPhrases, PhraseRequest, PhraseStatsLookup } from "./store-types.ts";
 import { vectorLedger } from "./vector-ledger.server.ts";
 import type { Coverage } from "./vector-ledger.server.ts";
+
+const idsOf = (extracted: readonly ExtractedPhrases[]): readonly string[] =>
+  pipe(
+    extracted,
+    Array.map(({ message }) => message.id),
+  );
 
 export class GuildArchive extends RelationStore {
   public phraseStats({
@@ -13,59 +21,81 @@ export class GuildArchive extends RelationStore {
     visibility,
     now,
   }: PhraseRequest): Promise<Readonly<{ lookup: PhraseStatsLookup }>> {
-    const lookup = { lookup: this.lookupStats(visibility, now) };
-    if (!this.claimBackfill(guildId, now)) {
-      return Promise.resolve(lookup);
-    }
-    return this.ctx.storage.setAlarm(now).then(() => lookup);
-  }
-
-  public writePhrases(extracted: readonly ExtractedPhrases[]): void {
-    const erased = new Set(erasedAuthors(this.db).ids());
-    const marked = this.markExtracted(
-      pipe(
-        extracted,
-        Array.map(({ message }) => message.id),
+    const claimed = Effect.all(
+      {
+        lookup: this.lookupStats(visibility, now),
+        due: this.claimBackfill(guildId, now),
+      },
+      { concurrency: 1 },
+    );
+    return this.inGuild(
+      claimed.pipe(
+        Effect.tap(({ due }) =>
+          Effect.when(
+            Effect.promise(() => this.ctx.storage.setAlarm(now)),
+            Effect.succeed(due),
+          ),
+        ),
+        Effect.map(({ lookup }) => ({ lookup })),
       ),
     );
-    this.recordPhrases(
-      pipe(
-        extracted,
-        Array.filter(({ message }) => marked.has(message.id) && !erased.has(message.authorId)),
-      ),
-    );
-    this.countWrites(extracted.length);
-    this.forgetStats();
   }
 
-  public vectorCoverage(): Coverage {
-    return vectorLedger(this.db).coverage();
+  #writePhrases(extracted: readonly ExtractedPhrases[]): InGuild<void> {
+    return Effect.all(
+      {
+        erased: erasedAuthorIds,
+        marked: this.markExtracted(idsOf(extracted)),
+      },
+      { concurrency: 1 },
+    ).pipe(
+      Effect.flatMap(({ erased, marked }) => {
+        const gone = new Set(erased);
+        return this.recordPhrases(
+          pipe(
+            extracted,
+            Array.filter(({ message }) => marked.has(message.id) && !gone.has(message.authorId)),
+          ),
+        );
+      }),
+      Effect.andThen(this.countWrites(extracted.length)),
+      Effect.andThen(this.forgetStats()),
+    );
+  }
+
+  public writePhrases(extracted: readonly ExtractedPhrases[]): Promise<void> {
+    return this.atomically(this.#writePhrases(extracted));
+  }
+
+  public vectorCoverage(): Promise<Coverage> {
+    return this.inGuild(vectorLedger.coverage);
   }
 
   public refreshVectors(): Promise<void> {
-    return this.traced(
+    return this.inGuild(
       Clock.currentTimeMillis.pipe(Effect.flatMap((now) => this.search.scheduleAt(now))),
     );
   }
 
   public override alarm(): Promise<void> {
-    const { guildId: claimed } = this.ledgerOf();
-    const phrases = Option.match(Option.fromNullOr(claimed), {
-      onNone: () => Effect.void,
-      onSome: (guildId) =>
-        backfillPhrases({
-          guildId,
-          unphrased: (now, limit) => this.unphrased(now, limit),
-          writePhrases: (extracted) => {
-            this.writePhrases(extracted);
-          },
-          again: (at) => this.search.scheduleAt(at),
+    const phrases = this.ledger.of.pipe(
+      Effect.flatMap(({ guildId: claimed }) =>
+        Option.match(Option.fromNullOr(claimed), {
+          onNone: () => Effect.void,
+          onSome: (guildId) =>
+            backfillPhrases({
+              guildId,
+              unphrased: (now, limit) => this.ledger.unphrased(now, limit),
+              writePhrases: (extracted) => atomicGuild(this.#writePhrases(extracted)),
+              again: (at) => this.search.scheduleAt(at),
+            }),
         }),
-    });
+      ),
+    );
     const published = phrases.pipe(
       Effect.andThen(this.search.publish("due")),
       Effect.andThen(this.search.vectors()),
     );
-    return this.traced(published);
+    return this.inGuild(published);
   }
 }

@@ -1,8 +1,9 @@
 import { asc, max } from "drizzle-orm";
-import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
-import { Array, Option, pipe } from "effect";
+import { Array, Effect, Option, pipe } from "effect";
 
 import { rowChunks } from "./bound-chunks.server.ts";
+import { guildQuery } from "./guild-database.server.ts";
+import type { InGuild } from "./guild-database.server.ts";
 import { searchChannel } from "./search-segment.schema.ts";
 
 /** @hime5 web.shared.guild-message.api.search-channels-server.first-position */
@@ -10,69 +11,79 @@ const FIRST_POSITION = 0;
 /** @hime5 web.shared.guild-message.api.search-channels-server.next */
 const NEXT = 1;
 
-const knownChannels = (db: DrizzleSqliteDODatabase): ReadonlyMap<string, number> =>
-  new Map(
-    pipe(
-      db.select().from(searchChannel).all(),
-      Array.map(({ id, position }) => [id, position]),
-    ),
-  );
+const knownChannels: InGuild<ReadonlyMap<string, number>> = guildQuery((db) =>
+  db.select().from(searchChannel),
+).pipe(
+  Effect.map(
+    (rows) =>
+      new Map(
+        pipe(
+          rows,
+          Array.map(({ id, position }) => [id, position]),
+        ),
+      ),
+  ),
+);
 
-const nextPosition = (db: DrizzleSqliteDODatabase): number =>
-  Option.fromUndefinedOr(
-    db
-      .select({ last: max(searchChannel.position) })
-      .from(searchChannel)
-      .get(),
-  ).pipe(
-    Option.flatMap(({ last }) => Option.fromNullOr(last)),
-    Option.match({ onNone: () => FIRST_POSITION, onSome: (last) => last + NEXT }),
-  );
-
-const positionsOf = (
-  db: DrizzleSqliteDODatabase,
-  channelIds: readonly string[],
-): ReadonlyMap<string, number> => {
-  const known = knownChannels(db);
-  const missing = Array.dedupe(
-    pipe(
-      channelIds,
-      Array.filter((id) => !known.has(id)),
+const nextPosition: InGuild<number> = guildQuery((db) =>
+  db
+    .select({ last: max(searchChannel.position) })
+    .from(searchChannel)
+    .get(),
+).pipe(
+  Effect.map((found) =>
+    Option.fromUndefinedOr(found).pipe(
+      Option.flatMap(({ last }) => Option.fromNullOr(last)),
+      Option.match({ onNone: () => FIRST_POSITION, onSome: (last) => last + NEXT }),
     ),
+  ),
+);
+
+const placed = (missing: readonly string[], start: number): InGuild<void> => {
+  const rows = pipe(
+    missing,
+    Array.map((id, index) => ({ id, position: start + index })),
   );
-  if (Array.isReadonlyArrayNonEmpty(missing)) {
-    const start = nextPosition(db);
-    const rows = pipe(
-      missing,
-      Array.map((id, index) => ({ id, position: start + index })),
-    );
-    for (const chunk of rowChunks(rows)) {
-      db.insert(searchChannel)
-        .values([...chunk])
-        .run();
-    }
-    return knownChannels(db);
-  }
-  return known;
+  return Effect.forEach(
+    rowChunks(rows),
+    (chunk) => guildQuery((db) => db.insert(searchChannel).values([...chunk])),
+    { concurrency: 1, discard: true },
+  );
 };
 
-const channelList = (db: DrizzleSqliteDODatabase): readonly string[] =>
-  pipe(
-    db
-      .select({ id: searchChannel.id })
-      .from(searchChannel)
-      .orderBy(asc(searchChannel.position))
-      .all(),
-    Array.map(({ id }) => id),
+const addChannels = (missing: readonly string[]): InGuild<ReadonlyMap<string, number>> =>
+  nextPosition.pipe(
+    Effect.flatMap((start) => placed(missing, start)),
+    Effect.andThen(knownChannels),
   );
+
+const positionsOf = (channelIds: readonly string[]): InGuild<ReadonlyMap<string, number>> =>
+  knownChannels.pipe(
+    Effect.flatMap((known) => {
+      const missing = Array.dedupe(
+        pipe(
+          channelIds,
+          Array.filter((id) => !known.has(id)),
+        ),
+      );
+      if (Array.isReadonlyArrayNonEmpty(missing)) {
+        return addChannels(missing);
+      }
+      return Effect.succeed(known);
+    }),
+  );
+
+const channelList: InGuild<readonly string[]> = guildQuery((db) =>
+  db.select({ id: searchChannel.id }).from(searchChannel).orderBy(asc(searchChannel.position)),
+).pipe(Effect.map(Array.map(({ id }) => id)));
 
 /** @hime5 web.shared.guild-message.api.search-channels-server.search-channels */
 export type SearchChannels = Readonly<{
-  positions: (channelIds: readonly string[]) => ReadonlyMap<string, number>;
-  list: () => readonly string[];
+  positions: (channelIds: readonly string[]) => InGuild<ReadonlyMap<string, number>>;
+  list: InGuild<readonly string[]>;
 }>;
 
-export const searchChannels = (db: DrizzleSqliteDODatabase): SearchChannels => ({
-  positions: (channelIds) => positionsOf(db, channelIds),
-  list: () => channelList(db),
-});
+export const searchChannels: SearchChannels = {
+  positions: positionsOf,
+  list: channelList,
+};

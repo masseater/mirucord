@@ -5,6 +5,7 @@ import { Array, Effect, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
+import { withDatabase } from "#/db/index.server";
 import { refreshIngest, refreshPendingIngest } from "#/guild-ingest/index.server";
 import {
   AWAITING,
@@ -35,7 +36,7 @@ const queuedBy = (
         ),
       ),
     );
-  });
+  }).pipe(withDatabase);
 
 /** @hime5 web.test.features.ingest-messages.api.consent-scope-server.network */
 const network = setupNetwork();
@@ -57,7 +58,7 @@ const discordPathsDuring = <Failure>(
 
 beforeAll(() => {
   network.enable();
-  return Effect.runPromise(seedScenario);
+  return Effect.runPromise(seedScenario.pipe(withDatabase));
 });
 
 afterEach(() => {
@@ -87,7 +88,9 @@ it.effect("queues only the readable channels of the consenting server", () =>
 it.effect("never fetches a channel outside consent, bot access, or its own server", () =>
   Effect.gen(function* outsideScope() {
     const paths = yield* discordPathsDuring(
-      Effect.forEach(JOBS_OUTSIDE_SCOPE, ingestChannel, { concurrency: 1, discard: true }),
+      Effect.forEach(JOBS_OUTSIDE_SCOPE, ingestChannel, { concurrency: 1, discard: true }).pipe(
+        withDatabase,
+      ),
     );
 
     expect(paths).toStrictEqual([]);
@@ -97,7 +100,7 @@ it.effect("never fetches a channel outside consent, bot access, or its own serve
 it.effect("fetches a readable channel of a consenting server", () =>
   Effect.gen(function* inScope() {
     const paths = yield* discordPathsDuring(
-      ingestChannel({ guildId: GRANTED, channelId: READABLE }),
+      ingestChannel({ guildId: GRANTED, channelId: READABLE }).pipe(withDatabase),
     );
 
     expect(paths).toStrictEqual([`/api/v10/channels/${READABLE}/messages`]);

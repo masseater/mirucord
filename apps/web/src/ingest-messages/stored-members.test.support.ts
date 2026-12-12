@@ -2,7 +2,8 @@ import { runInDurableObject } from "cloudflare:test";
 import { Array, DateTime, Effect, pipe, Schema } from "effect";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { db, guild, ingestConsent } from "#/db/index.server";
+import { query, guild, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 /** @hime5 web.test.features.ingest-messages.api.stored-members-support.owner */
@@ -28,14 +29,17 @@ const SELECT_MEMBERS = "SELECT userId, roles, joinedAt, leftAt FROM member";
 /** @hime5 web.test.features.ingest-messages.api.stored-members-support.seeded-guild */
 export type SeededGuild = Readonly<{ id: string; noticeChannelId: string | null }>;
 
-export const seedMemberGuild = ({ id, noticeChannelId }: SeededGuild): Effect.Effect<void> =>
+export const seedMemberGuild = ({
+  id,
+  noticeChannelId,
+}: SeededGuild): Effect.Effect<void, never, Database> =>
   Effect.gen(function* seed() {
     const wrappedKey = yield* createGuildKey;
-    yield* Effect.promise(() =>
+    yield* query((db) =>
       db.insert(guild).values({ id, name: id, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
     );
     if (noticeChannelId !== null) {
-      yield* Effect.promise(() =>
+      yield* query((db) =>
         db
           .insert(ingestConsent)
           .values({ guildId: id, grantedBy: OWNER, grantedAt: SEEDED_AT, noticeChannelId }),

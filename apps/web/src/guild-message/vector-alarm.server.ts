@@ -2,6 +2,7 @@ import { Boolean, Clock, Effect, Match, Option } from "effect";
 
 import { openGuildKey } from "#/crypto/index.server";
 import { wrappedKeyOf } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import { scheduleSearch } from "./search-alarm.server.ts";
 import type { Published } from "./search-alarm.server.ts";
@@ -58,7 +59,7 @@ const vectorsWithKey = (published: Published, key: CryptoKey): Effect.Effect<voi
   );
 };
 
-export const publishGuildVectors = (published: Published): Effect.Effect<void> =>
+export const publishGuildVectors = (published: Published): Effect.Effect<void, never, Database> =>
   wrappedKeyOf(published.guildId).pipe(
     Effect.flatMap(
       Option.match({

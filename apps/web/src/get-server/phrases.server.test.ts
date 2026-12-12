@@ -5,6 +5,7 @@ import { Array, DateTime, Effect, Option, pipe, String as Str } from "effect";
 import { afterAll, beforeAll, beforeEach, expect } from "vite-plus/test";
 
 import { sealMessage } from "#/crypto/index.server";
+import { withDatabase } from "#/db/index.server";
 import { guildStore, indexTokens, phraseHashes } from "#/guild-message/index.server";
 import type { IndexedMessage, PhraseState } from "#/guild-message/index.server";
 import {
@@ -94,7 +95,7 @@ const seedMessages = ({ prefix, channelId, content, phrases }: Seed): Effect.Eff
       { concurrency: 1 },
     );
     yield* Effect.promise(() => guildStore(GUILD_A).write(messages, "overwrite"));
-  });
+  }).pipe(withDatabase);
 
 const SEEDS: readonly Seed[] = [
   { prefix: "71", channelId: A_OPEN, content: OPEN_PHRASE, phrases: extracted },

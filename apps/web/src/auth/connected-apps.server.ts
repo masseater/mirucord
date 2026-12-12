@@ -2,12 +2,14 @@ import { and, eq, max } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
 import {
-  db,
+  atomic,
+  query,
   oauthAccessToken,
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
 } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 /** @hime5 web.shared.auth.connected-apps-server.connected-app */
 export type ConnectedApp = Readonly<{
@@ -20,18 +22,20 @@ export type ConnectedApp = Readonly<{
 /** @hime5 web.shared.auth.connected-apps-server.app-grant */
 export type AppGrant = Readonly<{ userId: string; clientId: string }>;
 
-export const listConnectedApps = (userId: string): Effect.Effect<readonly ConnectedApp[]> => {
-  const latestRefresh = db
-    .select({
-      clientId: oauthRefreshToken.clientId,
-      refreshedAt: max(oauthRefreshToken.createdAt).as("refreshed_at"),
-    })
-    .from(oauthRefreshToken)
-    .where(eq(oauthRefreshToken.userId, userId))
-    .groupBy(oauthRefreshToken.clientId)
-    .as("latest_refresh");
-  return Effect.promise(() =>
-    db
+export const listConnectedApps = (
+  userId: string,
+): Effect.Effect<readonly ConnectedApp[], never, Database> =>
+  query((db) => {
+    const latestRefresh = db
+      .select({
+        clientId: oauthRefreshToken.clientId,
+        refreshedAt: max(oauthRefreshToken.createdAt).as("refreshed_at"),
+      })
+      .from(oauthRefreshToken)
+      .where(eq(oauthRefreshToken.userId, userId))
+      .groupBy(oauthRefreshToken.clientId)
+      .as("latest_refresh");
+    return db
       .select({
         clientId: oauthConsent.clientId,
         name: oauthClient.name,
@@ -42,8 +46,8 @@ export const listConnectedApps = (userId: string): Effect.Effect<readonly Connec
       .from(oauthConsent)
       .innerJoin(oauthClient, eq(oauthClient.clientId, oauthConsent.clientId))
       .leftJoin(latestRefresh, eq(latestRefresh.clientId, oauthConsent.clientId))
-      .where(eq(oauthConsent.userId, userId)),
-  ).pipe(
+      .where(eq(oauthConsent.userId, userId));
+  }).pipe(
     Effect.map((rows) =>
       pipe(
         rows,
@@ -62,9 +66,11 @@ export const listConnectedApps = (userId: string): Effect.Effect<readonly Connec
       ),
     ),
   );
-};
 
-export const disconnectApp = ({ userId, clientId }: AppGrant): Effect.Effect<void> => {
+export const disconnectApp = ({
+  userId,
+  clientId,
+}: AppGrant): Effect.Effect<void, never, Database> => {
   const refreshTokens = and(
     eq(oauthRefreshToken.userId, userId),
     eq(oauthRefreshToken.clientId, clientId),
@@ -74,11 +80,9 @@ export const disconnectApp = ({ userId, clientId }: AppGrant): Effect.Effect<voi
     eq(oauthAccessToken.clientId, clientId),
   );
   const consents = and(eq(oauthConsent.userId, userId), eq(oauthConsent.clientId, clientId));
-  return Effect.promise(() =>
-    db.batch([
-      db.delete(oauthRefreshToken).where(refreshTokens),
-      db.delete(oauthAccessToken).where(accessTokens),
-      db.delete(oauthConsent).where(consents),
-    ]),
-  ).pipe(Effect.asVoid);
+  return atomic((db) => [
+    db.delete(oauthRefreshToken).where(refreshTokens),
+    db.delete(oauthAccessToken).where(accessTokens),
+    db.delete(oauthConsent).where(consents),
+  ]).pipe(Effect.asVoid);
 };

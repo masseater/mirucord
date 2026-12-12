@@ -6,7 +6,7 @@ import { DateTime, Effect, Schema } from "effect";
 import type { Duration } from "effect";
 import { beforeEach, expect, vi } from "vite-plus/test";
 
-import { db, guild } from "#/db/index.server";
+import { query, guild, withDatabase } from "#/db/index.server";
 import {
   consentedGuild,
   putMessages,
@@ -45,7 +45,10 @@ const signedRequest = (
   }));
 
 const statusOf = (event: GatewayEvent): Effect.Effect<number> =>
-  receiveGatewayEvent(event).pipe(Effect.map(({ status }) => status));
+  receiveGatewayEvent(event).pipe(
+    Effect.map(({ status }) => status),
+    withDatabase,
+  );
 
 beforeEach(() => {
   vi.spyOn(env.INGEST, "send").mockResolvedValue({
@@ -119,7 +122,7 @@ it.live("forgets a server as soon as the bot is removed from it", () =>
     const remaining = yield* Effect.all(
       {
         stored: storedCount(target.guildId),
-        rows: Effect.promise(() =>
+        rows: query((db) =>
           db.select({ id: guild.id }).from(guild).where(eq(guild.id, target.guildId)),
         ),
       },
@@ -127,5 +130,5 @@ it.live("forgets a server as soon as the bot is removed from it", () =>
     );
 
     expect(remaining).toStrictEqual({ stored: NOTHING_STORED, rows: [] });
-  }),
+  }).pipe(withDatabase),
 );

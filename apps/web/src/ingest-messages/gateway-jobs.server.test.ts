@@ -6,7 +6,7 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, guild, ingestConsent, withDatabase } from "#/db/index.server";
 import {
   putMessages,
   storedIdsIn,
@@ -84,20 +84,18 @@ const seed = Effect.gen(function* seed() {
       permissionOverwrites: [],
     })),
   );
-  yield* Effect.promise(() =>
-    db.batch([
-      db
-        .insert(guild)
-        .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-      db.insert(channel).values(channelRows),
-      db.insert(ingestConsent).values({
-        guildId: GUILD,
-        grantedBy: OWNER,
-        grantedAt: SEEDED_AT,
-        noticeChannelId: CHANNEL,
-      }),
-    ]),
-  );
+  yield* atomic((db) => [
+    db
+      .insert(guild)
+      .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+    db.insert(channel).values(channelRows),
+    db.insert(ingestConsent).values({
+      guildId: GUILD,
+      grantedBy: OWNER,
+      grantedAt: SEEDED_AT,
+      noticeChannelId: CHANNEL,
+    }),
+  ]);
   yield* putMessages({
     guildId: GUILD,
     messages: pipe(
@@ -116,7 +114,7 @@ const storedIds = Effect.forEach(
 
 beforeAll(() => {
   network.enable();
-  return Effect.runPromise(seed);
+  return Effect.runPromise(seed.pipe(withDatabase));
 });
 
 beforeEach(() => {
@@ -160,7 +158,7 @@ it.effect("forgets deleted messages only in the channel the event names", () =>
 
     expect(stored.has(FORGOTTEN)).toBe(false);
     expect(stored.has(ELSEWHERE)).toBe(true);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores a refreshed message and forgets one Discord no longer has", () =>
@@ -176,7 +174,7 @@ it.effect("stores a refreshed message and forgets one Discord no longer has", ()
     expect(stored.has(POSTED)).toBe(true);
     expect(stored.has(VANISHED)).toBe(false);
     expect(lookups).toStrictEqual([`?after=${LISTED_FROM}&limit=100`, VANISHED]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores a message delivered with its body without asking Discord again", () =>
@@ -196,5 +194,5 @@ it.effect("stores a message delivered with its body without asking Discord again
 
     expect(stored.has(DELIVERED)).toBe(true);
     expect(lookups).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );

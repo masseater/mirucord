@@ -2,6 +2,7 @@ import { Array, DateTime, Effect, Option, pipe, Record } from "effect";
 
 import { openGuildKey, openMessage, openSearchKey } from "#/crypto/index.server";
 import type { MessageBody } from "#/crypto/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore, labelOf, PHRASE_WINDOW_DAYS } from "#/guild-message/index.server";
 import type { Phrase, PhraseKind } from "#/guild-message/index.server";
 import { CONSENT } from "#/scope";
@@ -194,7 +195,7 @@ const viewsOf = Effect.fn("phraseViews")(function* views(
 export const serverPhrases = ({
   scope,
   channelIds,
-}: PhrasesRequest): Effect.Effect<ServerPhrases> => {
+}: PhrasesRequest): Effect.Effect<ServerPhrases, never, Database> => {
   if (scope.guild.consent !== CONSENT.consented) {
     return Effect.succeed({ days: PHRASE_WINDOW_DAYS, phrases: [] });
   }

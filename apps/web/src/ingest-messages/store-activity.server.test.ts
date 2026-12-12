@@ -3,6 +3,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { Effect, Option, Schema } from "effect";
 import { beforeAll, expect } from "vite-plus/test";
 
+import { withDatabase } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { storeGatewayVoice, storeVoiceSnapshot } from "./store-activity.server.ts";
@@ -69,7 +70,7 @@ beforeAll(() =>
         seedMemberGuild({ id: QUIET_GUILD, noticeChannelId: NO_CONSENT }),
       ],
       { concurrency: 1 },
-    ),
+    ).pipe(withDatabase),
   ),
 );
 
@@ -105,7 +106,7 @@ it.effect("records a stay per channel as people join, move and leave", () =>
         leavePrecision: "exact",
       },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("reconciles open stays with who is in voice after reconnecting", () =>
@@ -155,7 +156,7 @@ it.effect("reconciles open stays with who is in voice after reconnecting", () =>
         leavePrecision: LEFT,
       },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("records nothing before the admin consents", () =>
@@ -168,5 +169,5 @@ it.effect("records nothing before the admin consents", () =>
     const sessions = yield* storedSessions(QUIET_GUILD);
 
     expect(sessions).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );

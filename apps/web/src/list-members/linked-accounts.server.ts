@@ -3,7 +3,8 @@ import { asc, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, pipe, Record, Schema } from "effect";
 
 import { SERVICE_NAME } from "#/config";
-import { db, linkedAccount } from "#/db/index.server";
+import { query, linkedAccount } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import { Ids, structuredResult, toolRegistration } from "#/mcp";
 import { CONSENT } from "#/scope";
@@ -42,8 +43,10 @@ const ROW_CHUNK = 90;
 
 const NOT_CONSENTED: Output = { ingest: "notConsented", people: [] };
 
-const readRows = (userIds: readonly string[]): Effect.Effect<readonly LinkedRow[]> =>
-  Effect.promise(() =>
+const readRows = (
+  userIds: readonly string[],
+): Effect.Effect<readonly LinkedRow[], never, Database> =>
+  query((db) =>
     db
       .select()
       .from(linkedAccount)
@@ -73,7 +76,7 @@ const peopleOf = (rows: readonly LinkedRow[]): Output["people"] =>
 
 export const linkedAccountsOf = (
   userIds: readonly string[],
-): Effect.Effect<Readonly<Record<string, Output["people"][number]["accounts"]>>> =>
+): Effect.Effect<Readonly<Record<string, Output["people"][number]["accounts"]>>, never, Database> =>
   Effect.forEach(pipe(userIds, Array.chunksOf(ROW_CHUNK)), readRows, { concurrency: 1 }).pipe(
     Effect.map(Array.flatten),
     Effect.map((rows) =>
@@ -89,7 +92,7 @@ export const linkedAccountsOf = (
 const linkedPeopleOf = (
   scope: GuildScope,
   input: typeof ListLinkedAccountsInput.Type,
-): Effect.Effect<Output> =>
+): Effect.Effect<Output, never, Database> =>
   Effect.promise(() =>
     guildStore(scope.guild.guildId).readMembers({ userIds: input.userIds, includeLeft: false }),
   ).pipe(

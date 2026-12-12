@@ -11,7 +11,7 @@ import { MCP_URL, SITE_ORIGIN } from "#/config";
 import {
   account,
   authRelations,
-  db,
+  authDatabase,
   jwks,
   oauthAccessToken,
   oauthClient,
@@ -63,7 +63,7 @@ const ACCOUNT_OPTIONS = { accountLinking: { trustedProviders: ["discord"] } } sa
 const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
   betterAuth<AuthOptions>({
     baseURL: SITE_ORIGIN,
-    database: drizzleAdapter(db, {
+    database: drizzleAdapter(authDatabase, {
       provider: "sqlite",
       schema: AUTH_SCHEMA,
     }),

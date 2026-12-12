@@ -1,6 +1,7 @@
 import type { ReactionsJob, VoiceJob, VoiceSnapshotJob } from "@repo/ingest-util-gateway-contract";
 import { Effect } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { whenConsented } from "./consented.server.ts";
@@ -25,12 +26,15 @@ const storeActivity = ({
   label: string;
   counts: Readonly<Record<string, number>>;
   save: () => Promise<unknown>;
-}>): Effect.Effect<void> =>
+}>): Effect.Effect<void, never, Database> =>
   whenConsented(guildId)(() =>
     Effect.promise(save).pipe(Effect.andThen(logged({ guildId, label, counts }))),
   );
 
-export const storeGatewayVoice = ({ guildId, changes }: VoiceJob): Effect.Effect<void> =>
+export const storeGatewayVoice = ({
+  guildId,
+  changes,
+}: VoiceJob): Effect.Effect<void, never, Database> =>
   storeActivity({
     guildId,
     label: "Voice changes stored",
@@ -42,7 +46,7 @@ export const storeVoiceSnapshot = ({
   guildId,
   at,
   present,
-}: VoiceSnapshotJob): Effect.Effect<void> =>
+}: VoiceSnapshotJob): Effect.Effect<void, never, Database> =>
   storeActivity({
     guildId,
     label: "Voice snapshot stored",
@@ -50,7 +54,10 @@ export const storeVoiceSnapshot = ({
     save: () => guildStore(guildId).saveVoiceSnapshot({ at, present }),
   });
 
-export const storeGatewayReactions = ({ guildId, changes }: ReactionsJob): Effect.Effect<void> =>
+export const storeGatewayReactions = ({
+  guildId,
+  changes,
+}: ReactionsJob): Effect.Effect<void, never, Database> =>
   storeActivity({
     guildId,
     label: "Reactions stored",

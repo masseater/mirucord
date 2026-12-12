@@ -3,6 +3,7 @@ import { setupNetwork } from "@msw/cloudflare";
 import { Array, Effect, Option, pipe, Schema } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
+import { withDatabase } from "#/db/index.server";
 import {
   A_OPEN,
   A_OPEN_MESSAGE,
@@ -84,6 +85,7 @@ const readPastChannelCheck = (
       ),
     ),
     Effect.orDie,
+    withDatabase,
   );
 
 it.effect("keeps unreadable and foreign messages out of a read past the channel check", () =>

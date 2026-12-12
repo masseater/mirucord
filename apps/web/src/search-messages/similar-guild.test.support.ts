@@ -4,6 +4,8 @@ import { Array, DateTime, Effect, Option, pipe, Schema, String as Str } from "ef
 
 import { DIMENSIONS } from "#/ai";
 import { sealMessage } from "#/crypto/index.server";
+import { withDatabase } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore, indexTokens } from "#/guild-message/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
 import { GUILD_A, guildKeys } from "#/guild-message/index.test.support";
@@ -76,7 +78,11 @@ export const answerEmbedding = (inputs: unknown): Promise<Record<string, unknown
     ),
   );
 
-const indexedOf = ({ id, channelId, content }: SimilarSeed): Effect.Effect<IndexedMessage> =>
+const indexedOf = ({
+  id,
+  channelId,
+  content,
+}: SimilarSeed): Effect.Effect<IndexedMessage, never, Database> =>
   Effect.gen(function* seed() {
     const keys = yield* guildKeys(GUILD_A);
     const now = yield* DateTime.now.pipe(Effect.map(DateTime.toEpochMillis));
@@ -93,7 +99,11 @@ const indexedOf = ({ id, channelId, content }: SimilarSeed): Effect.Effect<Index
         id,
         channelId,
         authorId: "501",
-        sealed: yield* sealMessage(body, keys.key, { guildId: GUILD_A, channelId, messageId: id }),
+        sealed: yield* sealMessage(body, keys.key, {
+          guildId: GUILD_A,
+          channelId,
+          messageId: id,
+        }),
         createdAt: now - MINUTE_MS,
         editedAt: Option.getOrNull(Option.none<number>()),
         describedWith: Option.getOrNull(Option.none<string>()),
@@ -110,6 +120,7 @@ export const writeMessages = (
     Effect.flatMap((messages) =>
       Effect.promise(() => guildStore(GUILD_A).write(messages, "overwrite")),
     ),
+    withDatabase,
   );
 
 /** @hime5 web.test.features.search-messages.api.similar-guild-support.run-alarms */

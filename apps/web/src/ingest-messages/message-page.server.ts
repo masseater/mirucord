@@ -1,5 +1,6 @@
 import { Array, Effect, Option, Order, pipe } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { listMessages, PAGE_SIZE } from "#/discord/index.server";
 import type { DiscordMessage, DiscordRequestError, MessagePage } from "#/discord/index.server";
 import { loadScope } from "#/guild-ingest/index.server";
@@ -37,7 +38,11 @@ export const isFullPage = (page: readonly DiscordMessage[]): boolean => page.len
 export const storeConsented = ({
   page,
   ...target
-}: StoreTarget & Readonly<{ page: readonly DiscordMessage[] }>): Effect.Effect<void> =>
+}: StoreTarget & Readonly<{ page: readonly DiscordMessage[] }>): Effect.Effect<
+  void,
+  never,
+  Database
+> =>
   loadScope(target.job.guildId).pipe(
     Effect.flatMap((scope) => {
       if (scope.status === "awaiting") {
@@ -52,7 +57,8 @@ export const fetchAndStore = ({
   request,
 }: Readonly<{ target: StoreTarget; request: MessagePage }>): Effect.Effect<
   readonly DiscordMessage[],
-  IngestError
+  IngestError,
+  Database
 > =>
   listMessages(target.job.channelId, request).pipe(
     Effect.tap((page) => storeConsented({ ...target, page })),

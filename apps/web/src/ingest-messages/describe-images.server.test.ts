@@ -6,7 +6,8 @@ import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent, withDatabase } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import {
   candidateIds,
   describedWithOf,
@@ -119,35 +120,31 @@ const seedGuild = Effect.gen(function* seed() {
       permissionOverwrites: [],
     })),
   );
-  yield* Effect.promise(() =>
-    db.batch([
-      db
-        .insert(guild)
-        .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-      db.insert(channel).values(channelRows),
-      db.insert(ingestConsent).values({
-        guildId: GUILD,
-        grantedBy: OWNER,
-        grantedAt: SEEDED_AT,
-        noticeChannelId: PHOTO_CHANNEL,
-      }),
-    ]),
-  );
+  yield* atomic((db) => [
+    db
+      .insert(guild)
+      .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+    db.insert(channel).values(channelRows),
+    db.insert(ingestConsent).values({
+      guildId: GUILD,
+      grantedBy: OWNER,
+      grantedAt: SEEDED_AT,
+      noticeChannelId: PHOTO_CHANNEL,
+    }),
+  ]);
 });
 
 /** @hime5 web.test.features.ingest-messages.api.describe-images-server.guild-keys */
-const guildKeys = Effect.promise(() =>
-  db.select({ wrappedKey: guild.wrappedKey }).from(guild),
-).pipe(
+const guildKeys = query((db) => db.select({ wrappedKey: guild.wrappedKey }).from(guild)).pipe(
   Effect.map(([row]) => Option.fromUndefinedOr(row)),
   Effect.flatMap((row) => Effect.fromOption(row).pipe(Effect.orDie)),
   Effect.flatMap(({ wrappedKey }) => openGuildKeys(wrappedKey)),
 );
 
-const photoFoundBy = (query: string): Effect.Effect<readonly string[]> =>
+const photoFoundBy = (text: string): Effect.Effect<readonly string[], never, Database> =>
   guildKeys.pipe(
     Effect.flatMap(({ searchKey }) =>
-      candidateIds({ guildId: GUILD, channelId: PHOTO_CHANNEL, searchKey, query }),
+      candidateIds({ guildId: GUILD, channelId: PHOTO_CHANNEL, searchKey, query: text }),
     ),
   );
 
@@ -178,7 +175,7 @@ const answerModel = (inputs: unknown): Promise<Record<string, unknown>> =>
 
 beforeAll(() => {
   network.enable();
-  return Effect.runPromise(seedGuild);
+  return Effect.runPromise(seedGuild.pipe(withDatabase));
 });
 
 beforeEach(() => {
@@ -221,7 +218,7 @@ it.effect("indexes an image-only message by the description of its image", () =>
     expect(attachments).toStrictEqual([
       { filename: "ramen.jpg", url: PHOTO_URL, description: DESCRIPTION },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("marks an image too large to describe as done without fetching it", () =>
@@ -234,7 +231,7 @@ it.effect("marks an image too large to describe as done without fetching it", ()
     const describedWith = yield* describedWithOf({ guildId: GUILD, id: LARGE });
 
     expect(describedWith).toStrictEqual(["@cf/google/gemma-4-26b-a4b-it"]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.live("leaves a message to be described again when its image cannot be fetched", () =>
@@ -245,5 +242,5 @@ it.live("leaves a message to be described again when its image cannot be fetched
     const describedWith = yield* describedWithOf({ guildId: GUILD, id: BROKEN });
 
     expect(describedWith).toStrictEqual([undescribed]);
-  }),
+  }).pipe(withDatabase),
 );

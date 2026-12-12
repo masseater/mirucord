@@ -1,4 +1,12 @@
-export { db } from "./client.server.ts";
+export {
+  Database,
+  atomic,
+  authDatabase,
+  databaseLayer,
+  query,
+  withDatabase,
+} from "./client.server.ts";
+export type { AtomicRows, Batched, DrizzleDatabase } from "./client.server.ts";
 export { listGuildIds } from "./guild-ids.server.ts";
 export { commonPhrase } from "./common-phrase.table.ts";
 export { channel, guild, ingestConsent, role } from "./guild.table.ts";

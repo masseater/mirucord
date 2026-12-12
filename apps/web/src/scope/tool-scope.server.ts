@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, Effect, Option, pipe } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { CATEGORY_TYPES, FORUM_TYPES } from "#/discord";
 import { errorResult } from "#/mcp";
 import { runTraced } from "#/observability/index.server";
@@ -20,9 +21,12 @@ const CHANNEL_NOT_FOUND = "Channel not found";
 /** @hime5 web.shared.scope.api.tool-scope-server.tool-request */
 type ToolRequest = Readonly<{ guildId: string; discordUserId: string }>;
 /** @hime5 web.shared.scope.api.tool-scope-server.within-scope */
-type WithinScope = (scope: GuildScope) => Effect.Effect<CallToolResult>;
+type WithinScope = (scope: GuildScope) => Effect.Effect<CallToolResult, never, Database>;
 
-const scoped = (request: ToolRequest, withinScope: WithinScope): Effect.Effect<CallToolResult> =>
+const scoped = (
+  request: ToolRequest,
+  withinScope: WithinScope,
+): Effect.Effect<CallToolResult, never, Database> =>
   resolveScope(request).pipe(
     Effect.flatMap(
       Option.match({
@@ -35,7 +39,7 @@ const scoped = (request: ToolRequest, withinScope: WithinScope): Effect.Effect<C
 
 export const withScope =
   (request: Readonly<{ guildId: string; discordUserId: string }>) =>
-  (withinScope: (scope: GuildScope) => Effect.Effect<CallToolResult>): Promise<CallToolResult> =>
+  (withinScope: WithinScope): Promise<CallToolResult> =>
     runTraced(scoped(request, withinScope));
 
 export const readableChannels = (scope: GuildScope): readonly StoredChannel[] =>
@@ -47,8 +51,10 @@ export const readableChannels = (scope: GuildScope): readonly StoredChannel[] =>
 export const withChannel =
   ({ scope, channelId }: Readonly<{ scope: GuildScope; channelId: Option.Option<string> }>) =>
   (
-    withinChannels: (channelIds: readonly string[]) => Effect.Effect<CallToolResult>,
-  ): Effect.Effect<CallToolResult> =>
+    withinChannels: (
+      channelIds: readonly string[],
+    ) => Effect.Effect<CallToolResult, never, Database>,
+  ): Effect.Effect<CallToolResult, never, Database> =>
     Option.match(channelId, {
       onNone: () =>
         withinChannels(

@@ -1,6 +1,7 @@
 import { Effect, Option } from "effect";
 
-import { db, guild } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { botInviteUrl } from "#/discord/index.server";
 import { guildLimit } from "#/guild-ingest/index.server";
 
@@ -12,9 +13,9 @@ export type Invite =
   | Readonly<{ status: "open"; url: string; remaining: number }>
   | Readonly<{ status: "full"; limit: number }>;
 
-const registeredGuilds: Effect.Effect<number> = Effect.promise(() => db.$count(guild));
+const registeredGuilds: Effect.Effect<number, never, Database> = query((db) => db.$count(guild));
 
-export const invite: Effect.Effect<Invite> = Effect.all(
+export const invite: Effect.Effect<Invite, never, Database> = Effect.all(
   {
     limit: guildLimit,
     registered: registeredGuilds,

@@ -19,9 +19,9 @@ const ingestEnabled: Effect.Effect<boolean> = Effect.promise(() =>
   Effect.andThen(Effect.promise(() => OpenFeature.getClient().getBooleanValue(INGEST_FLAG, false))),
 );
 
-export const whenIngestEnabled = <Failure>(
-  work: Effect.Effect<void, Failure>,
-): Effect.Effect<void, Failure> =>
+export const whenIngestEnabled = <Failure, Requirement>(
+  work: Effect.Effect<void, Failure, Requirement>,
+): Effect.Effect<void, Failure, Requirement> =>
   ingestEnabled.pipe(
     Effect.flatMap((enabled) =>
       Boolean.match(enabled, { onTrue: () => work, onFalse: () => Effect.void }),

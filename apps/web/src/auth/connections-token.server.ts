@@ -2,7 +2,8 @@ import { and, eq, ne } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Array, Effect, Option, pipe, String as Str } from "effect";
 
-import { account, db } from "#/db/index.server";
+import { account, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import { getAuth } from "./auth.server.ts";
 import type { SignedInUser } from "./discord-user.server.ts";
@@ -32,8 +33,11 @@ const grantsConnections = (scope: string | null): boolean =>
     Array.contains(Str.split(/[\s,]+/u)(granted), CONNECTIONS_SCOPE),
   );
 
-const dropOtherDiscordAccounts = ({ userId, discordUserId }: TokenOwner): Effect.Effect<void> =>
-  Effect.promise(() =>
+const dropOtherDiscordAccounts = ({
+  userId,
+  discordUserId,
+}: TokenOwner): Effect.Effect<void, never, Database> =>
+  query((db) =>
     db
       .delete(account)
       .where(
@@ -52,10 +56,12 @@ const accessTokenOf =
       Effect.map(({ accessToken }) => Option.fromUndefinedOr(accessToken)),
     );
 
-export const connectionsTokenOf = (owner: TokenOwner): Effect.Effect<Option.Option<string>> =>
+export const connectionsTokenOf = (
+  owner: TokenOwner,
+): Effect.Effect<Option.Option<string>, never, Database> =>
   dropOtherDiscordAccounts(owner).pipe(
     Effect.andThen(
-      Effect.promise(() =>
+      query((db) =>
         db.select({ id: account.id, scope: account.scope }).from(account).where(ownAccount(owner)),
       ),
     ),
@@ -72,8 +78,8 @@ export const connectionsTokenOf = (owner: TokenOwner): Effect.Effect<Option.Opti
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 
-export const forgetConnectionsToken = (owner: TokenOwner): Effect.Effect<void> =>
-  Effect.promise(() =>
+export const forgetConnectionsToken = (owner: TokenOwner): Effect.Effect<void, never, Database> =>
+  query((db) =>
     db
       .update(account)
       .set({

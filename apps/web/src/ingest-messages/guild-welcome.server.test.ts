@@ -11,7 +11,8 @@ import { http, HttpResponse } from "msw";
 import type { PathParams } from "msw";
 import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
-import { db, guild } from "#/db/index.server";
+import { query, guild, withDatabase } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import { syncJoinedGuild } from "./sync-guilds.server.ts";
 
@@ -122,7 +123,8 @@ const discordWith = ({ guildId, auditLog, dm }: Scenario): Sent[] => {
   return sent;
 };
 
-const forget = (guildId: string): Promise<unknown> => db.delete(guild).where(eq(guild.id, guildId));
+const forget = (guildId: string): Effect.Effect<void, never, Database> =>
+  query((db) => db.delete(guild).where(eq(guild.id, guildId))).pipe(Effect.asVoid);
 
 beforeAll(() => {
   network.enable();
@@ -155,8 +157,8 @@ it.effect("a joined server sends the next steps to whoever invited the bot", () 
       ),
     ).toContain('"url":"https://mirucord.masseater.dev/dashboard/730"');
 
-    yield* Effect.promise(() => forget("730"));
-  }),
+    yield* forget("730");
+  }).pipe(withDatabase),
 );
 
 it.effect(
@@ -173,8 +175,8 @@ it.effect(
         ),
       ).toStrictEqual([`dm:${OWNER}`, SYSTEM_CHANNEL]);
 
-      yield* Effect.promise(() => forget("740"));
-    }),
+      yield* forget("740");
+    }).pipe(withDatabase),
 );
 
 it.effect("a server already known is not welcomed again", () =>
@@ -186,6 +188,6 @@ it.effect("a server already known is not welcomed again", () =>
 
     expect(sent).toStrictEqual([]);
 
-    yield* Effect.promise(() => forget("750"));
-  }),
+    yield* forget("750");
+  }).pipe(withDatabase),
 );

@@ -2,9 +2,10 @@ import { eq } from "drizzle-orm";
 import { Array, Effect, Option } from "effect";
 
 import { isRotating, rewrapGuildKey } from "#/crypto/index.server";
-import { db, guild } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
-const rewrapGuildKeys: Effect.Effect<void> = Effect.promise(() =>
+const rewrapGuildKeys: Effect.Effect<void, never, Database> = query((db) =>
   db.select({ id: guild.id, wrappedKey: guild.wrappedKey }).from(guild),
 ).pipe(
   Effect.flatMap((rows) =>
@@ -16,7 +17,7 @@ const rewrapGuildKeys: Effect.Effect<void> = Effect.promise(() =>
             Option.match({
               onNone: () => Effect.succeedNone,
               onSome: (rewrapped) =>
-                Effect.promise(() =>
+                query((db) =>
                   db.update(guild).set({ wrappedKey: rewrapped }).where(eq(guild.id, id)),
                 ).pipe(Effect.as(Option.some(id))),
             }),
@@ -32,7 +33,7 @@ const rewrapGuildKeys: Effect.Effect<void> = Effect.promise(() =>
   ),
 );
 
-export const rewrapWhileRotating: Effect.Effect<void> = isRotating.pipe(
+export const rewrapWhileRotating: Effect.Effect<void, never, Database> = isRotating.pipe(
   Effect.flatMap((rotating) => {
     if (rotating) {
       return rewrapGuildKeys;

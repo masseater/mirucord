@@ -1,5 +1,7 @@
 import { Effect, Option } from "effect";
 
+import type { Database } from "#/db/index.server";
+
 import { forumPosts } from "./forum-posts.server.ts";
 import type { ForumPostsResult } from "./forum-posts.server.ts";
 import { grantConsent, revokeConsent } from "./guild-consent.server.ts";
@@ -26,7 +28,7 @@ export type ConsentInput = Readonly<{
 /** @hime5 web.shared.dashboard.dashboard-server.channel-target */
 export type ChannelTarget = Readonly<{ guildId: string; channelId: string }>;
 
-export const loadGuildPage = (guildId: string): Effect.Effect<GuildPage> =>
+export const loadGuildPage = (guildId: string): Effect.Effect<GuildPage, never, Database> =>
   withSignedInUser((userId) =>
     guildSettings({ guildId, userId }).pipe(
       Effect.map(
@@ -39,14 +41,22 @@ export const loadGuildPage = (guildId: string): Effect.Effect<GuildPage> =>
     ),
   );
 
-export const consentTo = (input: ConsentInput): Effect.Effect<ConsentResult | SignedOut> =>
+export const consentTo = (
+  input: ConsentInput,
+): Effect.Effect<ConsentResult | SignedOut, never, Database> =>
   withSignedInUser((userId) => grantConsent({ ...input, userId }).pipe(Effect.orDie));
 
-export const revokeFor = (guildId: string): Effect.Effect<RevokeResult | SignedOut> =>
+export const revokeFor = (
+  guildId: string,
+): Effect.Effect<RevokeResult | SignedOut, never, Database> =>
   withSignedInUser((userId) => revokeConsent({ guildId, userId }).pipe(Effect.orDie));
 
-export const purgeFor = (input: ChannelTarget): Effect.Effect<PurgeResult | SignedOut> =>
+export const purgeFor = (
+  input: ChannelTarget,
+): Effect.Effect<PurgeResult | SignedOut, never, Database> =>
   withSignedInUser((userId) => purgePausedChannel({ ...input, userId }).pipe(Effect.orDie));
 
-export const loadForumPosts = (input: ChannelTarget): Effect.Effect<ForumPostsResult | SignedOut> =>
+export const loadForumPosts = (
+  input: ChannelTarget,
+): Effect.Effect<ForumPostsResult | SignedOut, never, Database> =>
   withSignedInUser((userId) => forumPosts({ ...input, userId }).pipe(Effect.orDie));

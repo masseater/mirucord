@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
 import type { MessageBody } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent, withDatabase } from "#/db/index.server";
 import {
   putMessages,
   sealedIn,
@@ -129,14 +129,14 @@ const answerWith = (id: string, message = discordMessage): void => {
 
 const bodyIn = (channelId: string, messageId: string): Effect.Effect<MessageBody> =>
   Effect.gen(function* opened() {
-    const rows = yield* Effect.promise(() =>
+    const rows = yield* query((db) =>
       db.select({ wrappedKey: guild.wrappedKey }).from(guild).where(eq(guild.id, GUILD)),
     );
     const { wrappedKey } = yield* Effect.fromOption(Array.head(rows)).pipe(Effect.orDie);
     const { key } = yield* openGuildKeys(wrappedKey);
     const [sealed = ""] = yield* sealedIn({ guildId: GUILD, channelId });
     return yield* openMessage(sealed, key, { guildId: GUILD, channelId, messageId });
-  });
+  }).pipe(withDatabase);
 
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.seed-messages */
 const seedMessages = Effect.gen(function* seed() {
@@ -151,20 +151,18 @@ const seedMessages = Effect.gen(function* seed() {
       permissionOverwrites: [],
     })),
   );
-  yield* Effect.promise(() =>
-    db.batch([
-      db
-        .insert(guild)
-        .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-      db.insert(channel).values(channelRows),
-      db.insert(ingestConsent).values({
-        guildId: GUILD,
-        grantedBy: OWNER,
-        grantedAt: SEEDED_AT,
-        noticeChannelId: STORED_CHANNEL,
-      }),
-    ]),
-  );
+  yield* atomic((db) => [
+    db
+      .insert(guild)
+      .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+    db.insert(channel).values(channelRows),
+    db.insert(ingestConsent).values({
+      guildId: GUILD,
+      grantedBy: OWNER,
+      grantedAt: SEEDED_AT,
+      noticeChannelId: STORED_CHANNEL,
+    }),
+  ]);
   const messages = [
     storedMessage({ id: STORED, channelId: STORED_CHANNEL, describedWith: DESCRIBED_WITH }),
     storedMessage({ id: UNDESCRIBED, channelId: UNDESCRIBED_CHANNEL }),
@@ -175,7 +173,7 @@ const seedMessages = Effect.gen(function* seed() {
 
 beforeAll(() => {
   network.enable();
-  return Effect.runPromise(seedMessages);
+  return Effect.runPromise(seedMessages.pipe(withDatabase));
 });
 
 afterEach(() => {
@@ -194,7 +192,7 @@ it.effect("leaves a stored message alone when Discord reports no change", () =>
     const after = yield* sealedIn({ guildId: GUILD, channelId: STORED_CHANNEL });
 
     expect(after).toStrictEqual(before);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("rewrites a stored message that was not described with the current model", () =>
@@ -205,7 +203,7 @@ it.effect("rewrites a stored message that was not described with the current mod
     const after = yield* sealedIn({ guildId: GUILD, channelId: UNDESCRIBED_CHANNEL });
 
     expect(after).not.toStrictEqual(before);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores the text of a forwarded message stored before forwards were read", () =>
@@ -214,7 +212,7 @@ it.effect("stores the text of a forwarded message stored before forwards were re
     yield* ingestChannel({ guildId: GUILD, channelId: FORWARD_CHANNEL });
 
     expect((yield* bodyIn(FORWARD_CHANNEL, FORWARD)).content).toBe(FORWARDED_TEXT);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores embeds, sticker names and the poll of a message", () =>
@@ -228,7 +226,7 @@ it.effect("stores embeds, sticker names and the poll of a message", () =>
       stickers: ["おじぎ"],
       poll: { question: "どれにする", answers: ["ラーメン"] },
     });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores the users a message mentions and the message it replies to", () =>
@@ -241,7 +239,7 @@ it.effect("stores the users a message mentions and the message it replies to", (
       mentions: [{ id: MENTIONED, name: "ともだち" }],
       replyTo: REPLIED,
     });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores a message that carries more phrases than one insert can bind", () =>

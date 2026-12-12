@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import { db, message } from "#/db/index.server";
+import { query, message } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { deleteAlong } from "./id-chunks.server.ts";
@@ -60,16 +61,22 @@ export const storedInChannel = ({
 export const forgetGuildMessages = (guildId: string): Effect.Effect<void> =>
   Effect.promise(() => guildStore(guildId).clear());
 
-export const forgetChannelMessages = ({ guildId, channelId }: ChannelRef): Effect.Effect<void> =>
+export const forgetChannelMessages = ({
+  guildId,
+  channelId,
+}: ChannelRef): Effect.Effect<void, never, Database> =>
   Effect.all(
     [
       Effect.promise(() => guildStore(guildId).removeChannel(channelId)),
-      Effect.promise(() => db.delete(message).where(eq(message.channelId, channelId))),
+      query((db) => db.delete(message).where(eq(message.channelId, channelId))),
     ],
     { concurrency: 1, discard: true },
   );
 
-export const deleteMessages = ({ guildId, ids }: GuildMessages): Effect.Effect<void> =>
+export const deleteMessages = ({
+  guildId,
+  ids,
+}: GuildMessages): Effect.Effect<void, never, Database> =>
   deleteAlong({
     table: message,
     ids,

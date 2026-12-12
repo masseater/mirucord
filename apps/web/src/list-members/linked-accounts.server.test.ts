@@ -3,6 +3,7 @@ import { setupNetwork } from "@msw/cloudflare";
 import { DateTime, Effect, Option, Schema } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
+import { withDatabase } from "#/db/index.server";
 import {
   discordMembers,
   GUILD_A,
@@ -110,7 +111,7 @@ const seeded = Effect.promise(seedScenario).pipe(
 beforeAll(() => {
   network.enable();
   network.use(discordMembers);
-  return Effect.runPromise(seeded);
+  return Effect.runPromise(seeded.pipe(withDatabase));
 });
 
 afterAll(() => {

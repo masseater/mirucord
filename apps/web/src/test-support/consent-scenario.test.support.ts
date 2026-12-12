@@ -2,7 +2,8 @@ import { ChannelType } from "discord-api-types/v10";
 import { Array, DateTime, Effect, pipe } from "effect";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 /** @hime5 web.test.shared.lib.test-support.consent-scenario-support.owner */
 const OWNER = "901";
@@ -64,7 +65,7 @@ export const JOBS_OUTSIDE_SCOPE = [
   { guildId: OTHER, channelId: READABLE },
 ];
 
-const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
+const seedGuild = (seed: ScenarioGuild): Effect.Effect<void, never, Database> =>
   Effect.gen(function* seedRows() {
     const wrappedKey = yield* createGuildKey;
     const channelRows = pipe(
@@ -79,36 +80,36 @@ const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
         botAccess,
       })),
     );
-    yield* Effect.promise(() =>
-      db.batch([
-        db.insert(guild).values({
-          id: seed.id,
-          name: `guild ${seed.id}`,
-          ownerId: OWNER,
-          wrappedKey,
-          joinedAt: SEEDED_AT,
-        }),
-        db.insert(channel).values(channelRows),
-      ]),
-    );
+    yield* atomic((db) => [
+      db.insert(guild).values({
+        id: seed.id,
+        name: `guild ${seed.id}`,
+        ownerId: OWNER,
+        wrappedKey,
+        joinedAt: SEEDED_AT,
+      }),
+      db.insert(channel).values(channelRows),
+    ]);
   });
 
-const seedConsents = (): Promise<unknown> =>
-  db.insert(ingestConsent).values(
-    pipe(
-      GUILDS,
-      Array.filter(({ consented }) => consented),
-      Array.map(({ id }) => ({
-        guildId: id,
-        grantedBy: OWNER,
-        grantedAt: SEEDED_AT,
-        noticeChannelId: "0",
-      })),
+const seedConsents = (): Effect.Effect<void, never, Database> =>
+  query((db) =>
+    db.insert(ingestConsent).values(
+      pipe(
+        GUILDS,
+        Array.filter(({ consented }) => consented),
+        Array.map(({ id }) => ({
+          guildId: id,
+          grantedBy: OWNER,
+          grantedAt: SEEDED_AT,
+          noticeChannelId: "0",
+        })),
+      ),
     ),
-  );
+  ).pipe(Effect.asVoid);
 
 /** @hime5 web.test.shared.lib.test-support.consent-scenario-support.seed-scenario */
 export const seedScenario = Effect.forEach(GUILDS, seedGuild, {
   concurrency: 1,
   discard: true,
-}).pipe(Effect.andThen(Effect.promise(seedConsents)));
+}).pipe(Effect.andThen(seedConsents));

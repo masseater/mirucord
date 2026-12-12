@@ -1,7 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import type { IngestRow } from "#/guild-ingest";
 import {
   columnsOf,
@@ -51,15 +52,18 @@ const settlementOf = (sync: ChannelSync, rows: readonly StoredRow[]): Settlement
   };
 };
 
-const loadStored = (guildId: string): Effect.Effect<readonly StoredRow[]> =>
-  Effect.promise(() =>
+const loadStored = (guildId: string): Effect.Effect<readonly StoredRow[], never, Database> =>
+  query((db) =>
     db
       .select({ id: channel.id, parentId: channel.parentId, botAccess: channel.botAccess })
       .from(channel)
       .where(eq(channel.guildId, guildId)),
   );
 
-const removeChannels = (guildId: string, ids: readonly string[]): Effect.Effect<void> =>
+const removeChannels = (
+  guildId: string,
+  ids: readonly string[],
+): Effect.Effect<void, never, Database> =>
   deleteAlong({
     table: channel,
     ids,
@@ -69,22 +73,24 @@ const removeChannels = (guildId: string, ids: readonly string[]): Effect.Effect<
     }),
   });
 
-const pauseChannels = (ids: readonly string[]): Effect.Effect<void> =>
+const pauseChannels = (ids: readonly string[]): Effect.Effect<void, never, Database> =>
   DateTime.now.pipe(
     Effect.flatMap((now) =>
       inIdChunks({
         ids,
         run: (chunk) =>
-          db
-            .update(channel)
-            .set(columnsOf({ status: "hidden", since: now }))
-            .where(inArray(channel.id, [...chunk])),
+          query((db) =>
+            db
+              .update(channel)
+              .set(columnsOf({ status: "hidden", since: now }))
+              .where(inArray(channel.id, [...chunk])),
+          ),
       }),
     ),
     Effect.asVoid,
   );
 
-export const settleStoredChannels = (sync: ChannelSync): Effect.Effect<void> =>
+export const settleStoredChannels = (sync: ChannelSync): Effect.Effect<void, never, Database> =>
   loadStored(sync.discordGuild.id).pipe(
     Effect.map((rows) => settlementOf(sync, rows)),
     Effect.flatMap(({ departed, orphaned }) =>

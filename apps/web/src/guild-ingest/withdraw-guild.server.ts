@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 
-import { channel, db, ingestConsent } from "#/db/index.server";
+import { channel, query, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { enqueueWithdrawal } from "./enqueue.server.ts";
@@ -23,8 +24,8 @@ const NOTHING_STORED = 0;
 const storedCount = (guildId: string): Effect.Effect<number> =>
   Effect.promise(() => guildStore(guildId).count());
 
-const purgeGuild = (guildId: string): Effect.Effect<void, GuildDataRemainsError> =>
-  Effect.promise(() =>
+const purgeGuild = (guildId: string): Effect.Effect<void, GuildDataRemainsError, Database> =>
+  query((db) =>
     db.select({ id: channel.id }).from(channel).where(eq(channel.guildId, guildId)),
   ).pipe(
     Effect.flatMap((rows) =>
@@ -41,23 +42,28 @@ const purgeGuild = (guildId: string): Effect.Effect<void, GuildDataRemainsError>
     Effect.asVoid,
   );
 
-export const withdrawGuild = (guildId: string): Effect.Effect<void, GuildDataRemainsError> =>
+export const withdrawGuild = (
+  guildId: string,
+): Effect.Effect<void, GuildDataRemainsError, Database> =>
   purgeGuild(guildId).pipe(
     Effect.andThen(
-      Effect.promise(() => db.delete(ingestConsent).where(eq(ingestConsent.guildId, guildId))),
+      query((db) => db.delete(ingestConsent).where(eq(ingestConsent.guildId, guildId))),
     ),
     Effect.andThen(purgeGuild(guildId)),
   );
 
-const setConsentState = (guildId: string, state: "granted" | "withdrawing"): Effect.Effect<void> =>
-  Effect.promise(() =>
+const setConsentState = (
+  guildId: string,
+  state: "granted" | "withdrawing",
+): Effect.Effect<void, never, Database> =>
+  query((db) =>
     db.update(ingestConsent).set({ state }).where(eq(ingestConsent.guildId, guildId)),
   ).pipe(Effect.asVoid);
 
-export const requestWithdrawal = (guildId: string): Effect.Effect<void> =>
+export const requestWithdrawal = (guildId: string): Effect.Effect<void, never, Database> =>
   enqueueWithdrawal(guildId).pipe(Effect.andThen(setConsentState(guildId, "withdrawing")));
 
-export const abandonWithdrawal = (guildId: string): Effect.Effect<void> =>
+export const abandonWithdrawal = (guildId: string): Effect.Effect<void, never, Database> =>
   setConsentState(guildId, "granted");
 
 export type { GuildDataRemainsError };

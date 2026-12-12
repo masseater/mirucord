@@ -3,6 +3,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { Effect, Option, Schema } from "effect";
 import { beforeAll, expect } from "vite-plus/test";
 
+import { withDatabase } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { storeGatewayReactions } from "./store-activity.server.ts";
@@ -87,7 +88,7 @@ beforeAll(() =>
         seedMemberGuild({ id: QUIET_GUILD, noticeChannelId: NO_CONSENT }),
       ],
       { concurrency: 1 },
-    ),
+    ).pipe(withDatabase),
   ),
 );
 
@@ -123,7 +124,7 @@ it.effect("keeps who reacts and votes as reactions come and go", () =>
       ],
       votes: [{ messageId: POLL, userId: ALICE, answerId: ANSWER }],
     });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("clears every emoji of a message at once", () =>
@@ -136,7 +137,7 @@ it.effect("clears every emoji of a message at once", () =>
     const { reactions } = yield* storedOf(REACTING_GUILD);
 
     expect(reactions).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("records no reactions before the admin consents", () =>
@@ -159,5 +160,5 @@ it.effect("records no reactions before the admin consents", () =>
     const stored = yield* storedOf(QUIET_GUILD);
 
     expect(stored).toStrictEqual({ reactions: [], votes: [] });
-  }),
+  }).pipe(withDatabase),
 );

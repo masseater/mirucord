@@ -6,7 +6,7 @@ import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, guild, ingestConsent, withDatabase } from "#/db/index.server";
 import { putMessages, storedMessage } from "#/test-support/index.test.support";
 
 import { forumPosts } from "./forum-posts.server.ts";
@@ -57,30 +57,28 @@ const postRow = (id: string, parentId: string): typeof channel.$inferInsert => (
 /** @hime5 web.test.shared.dashboard.forum-posts-server.seed */
 const seed = createGuildKey.pipe(
   Effect.flatMap((wrappedKey) =>
-    Effect.promise(() =>
-      db.batch([
-        db
-          .insert(guild)
-          .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-        db.insert(ingestConsent).values({
-          guildId: GUILD,
-          grantedBy: OWNER,
-          grantedAt: SEEDED_AT,
-          noticeChannelId: TEXT,
-        }),
-        db.insert(channel).values([
-          channelRow(FORUM, ChannelType.GuildForum),
-          channelRow(TEXT, ChannelType.GuildText),
-          postRow(QUIET_POST, FORUM),
-          {
-            ...postRow(LIVELY_POST, FORUM),
-            newestMessageId: "702",
-            backfill: "done",
-          },
-          postRow(TEXT_THREAD, TEXT),
-        ]),
+    atomic((db) => [
+      db
+        .insert(guild)
+        .values({ id: GUILD, name: "guild", ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+      db.insert(ingestConsent).values({
+        guildId: GUILD,
+        grantedBy: OWNER,
+        grantedAt: SEEDED_AT,
+        noticeChannelId: TEXT,
+      }),
+      db.insert(channel).values([
+        channelRow(FORUM, ChannelType.GuildForum),
+        channelRow(TEXT, ChannelType.GuildText),
+        postRow(QUIET_POST, FORUM),
+        {
+          ...postRow(LIVELY_POST, FORUM),
+          newestMessageId: "702",
+          backfill: "done",
+        },
+        postRow(TEXT_THREAD, TEXT),
       ]),
-    ),
+    ]),
   ),
   Effect.andThen(putMessages({ guildId: GUILD, messages: LIVELY_MESSAGES })),
 );
@@ -90,7 +88,7 @@ beforeAll(() => {
   network.use(
     http.get(`${DISCORD}/guilds/:guildId/members/:userId`, () => HttpResponse.json({ roles: [] })),
   );
-  return Effect.runPromise(seed);
+  return Effect.runPromise(seed.pipe(withDatabase));
 });
 
 afterAll(() => {
@@ -108,7 +106,7 @@ it.effect("lists the posts stored under a forum, newest first, with their messag
         { id: QUIET_POST, name: `channel ${QUIET_POST}`, ingest: "waiting", messages: 0 },
       ],
     });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("refuses the posts to someone who does not manage the server", () =>
@@ -116,5 +114,5 @@ it.effect("refuses the posts to someone who does not manage the server", () =>
     const posts = yield* forumPosts({ guildId: GUILD, userId: STRANGER, channelId: FORUM });
 
     expect(posts).toStrictEqual({ status: "forbidden" });
-  }),
+  }).pipe(withDatabase),
 );

@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { Boolean, Array, DateTime, Effect, Option, pipe } from "effect";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { db, guild, listGuildIds, role } from "#/db/index.server";
+import { atomic, query, guild, listGuildIds, role } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { getBotUserId, getGuild } from "#/discord/index.server";
 import type { DiscordGuild, DiscordRequestError } from "#/discord/index.server";
 import {
@@ -25,9 +26,9 @@ const syncedFields = ({
   ownerId: owner_id,
 });
 
-const updateGuild = (discordGuild: DiscordGuild): Effect.Effect<void> =>
+const updateGuild = (discordGuild: DiscordGuild): Effect.Effect<void, never, Database> =>
   Effect.asVoid(
-    Effect.promise(() =>
+    query((db) =>
       db.update(guild).set(syncedFields(discordGuild)).where(eq(guild.id, discordGuild.id)),
     ),
   );
@@ -35,10 +36,10 @@ const updateGuild = (discordGuild: DiscordGuild): Effect.Effect<void> =>
 /** @hime5 web.features.ingest-messages.api.sync-guilds-server.guild-arrival */
 type GuildArrival = "joined" | "known";
 
-const insertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival> =>
+const insertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival, never, Database> =>
   Effect.all({ wrappedKey: createGuildKey, now: DateTime.now }, { concurrency: 1 }).pipe(
     Effect.flatMap(({ wrappedKey, now }) =>
-      Effect.promise(() =>
+      query((db) =>
         db
           .insert(guild)
           .values({
@@ -59,7 +60,7 @@ const insertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival> =>
     }),
   );
 
-const upsertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival> =>
+const upsertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival, never, Database> =>
   insertGuild(discordGuild).pipe(
     Effect.tap((arrival) => {
       if (arrival === "joined") {
@@ -69,22 +70,23 @@ const upsertGuild = (discordGuild: DiscordGuild): Effect.Effect<GuildArrival> =>
     }),
   );
 
-const replaceRoles = (discordGuild: DiscordGuild): Effect.Effect<void> =>
+const replaceRoles = (discordGuild: DiscordGuild): Effect.Effect<void, never, Database> =>
   Effect.asVoid(
-    Effect.promise(() =>
-      db.batch([
-        db.delete(role).where(eq(role.guildId, discordGuild.id)),
-        ...pipe(
-          discordGuild.roles,
-          Array.map(({ id, name, permissions }) =>
-            db.insert(role).values({ id, guildId: discordGuild.id, name, permissions }),
-          ),
+    atomic((db) => [
+      db.delete(role).where(eq(role.guildId, discordGuild.id)),
+      ...pipe(
+        discordGuild.roles,
+        Array.map(({ id, name, permissions }) =>
+          db.insert(role).values({ id, guildId: discordGuild.id, name, permissions }),
         ),
-      ]),
-    ),
+      ),
+    ]),
   );
 
-const syncGuild = (botUserId: string, guildId: string): Effect.Effect<void, DiscordRequestError> =>
+const syncGuild = (
+  botUserId: string,
+  guildId: string,
+): Effect.Effect<void, DiscordRequestError, Database> =>
   Effect.gen(function* sync() {
     const discordGuild = yield* getGuild(guildId);
     const listing = yield* listChannelsOf({ botUserId, discordGuild });
@@ -98,8 +100,8 @@ const syncGuild = (botUserId: string, guildId: string): Effect.Effect<void, Disc
 
 const eachGuild = (
   guildIds: readonly string[],
-  sync: (guildId: string) => Effect.Effect<void, DiscordRequestError>,
-): Effect.Effect<void> =>
+  sync: (guildId: string) => Effect.Effect<void, DiscordRequestError, Database>,
+): Effect.Effect<void, never, Database> =>
   Effect.forEach(
     guildIds,
     (guildId) =>
@@ -110,7 +112,7 @@ const eachGuild = (
     { concurrency: 1, discard: true },
   );
 
-export const syncOneGuild = (guildId: string): Effect.Effect<void, DiscordRequestError> =>
+export const syncOneGuild = (guildId: string): Effect.Effect<void, DiscordRequestError, Database> =>
   whenIngestEnabled(
     Effect.gen(function* syncNamedGuild() {
       const botUserId = yield* getBotUserId;
@@ -118,7 +120,7 @@ export const syncOneGuild = (guildId: string): Effect.Effect<void, DiscordReques
     }),
   );
 
-const admitJoinedGuild = (guildId: string): Effect.Effect<void, DiscordRequestError> =>
+const admitJoinedGuild = (guildId: string): Effect.Effect<void, DiscordRequestError, Database> =>
   reconcileMembership.pipe(
     Effect.flatMap(({ botUserId, fresh }) =>
       eachGuild(
@@ -137,9 +139,9 @@ const byKnownGuild = ({
   unknown,
 }: Readonly<{
   guildId: string;
-  known: Effect.Effect<void, DiscordRequestError>;
-  unknown: Effect.Effect<void, DiscordRequestError>;
-}>): Effect.Effect<void, DiscordRequestError> =>
+  known: Effect.Effect<void, DiscordRequestError, Database>;
+  unknown: Effect.Effect<void, DiscordRequestError, Database>;
+}>): Effect.Effect<void, DiscordRequestError, Database> =>
   listGuildIds.pipe(
     Effect.flatMap((stored) =>
       Boolean.match(stored.includes(guildId), {
@@ -149,10 +151,14 @@ const byKnownGuild = ({
     ),
   );
 
-export const syncJoinedGuild = (guildId: string): Effect.Effect<void, DiscordRequestError> =>
+export const syncJoinedGuild = (
+  guildId: string,
+): Effect.Effect<void, DiscordRequestError, Database> =>
   whenIngestEnabled(
     byKnownGuild({ guildId, known: Effect.void, unknown: admitJoinedGuild(guildId) }),
   );
 
-export const syncKnownGuild = (guildId: string): Effect.Effect<void, DiscordRequestError> =>
+export const syncKnownGuild = (
+  guildId: string,
+): Effect.Effect<void, DiscordRequestError, Database> =>
   byKnownGuild({ guildId, known: syncOneGuild(guildId), unknown: Effect.void });

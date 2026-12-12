@@ -2,6 +2,7 @@ import type { ForgetJob, RefreshJob, StoreJob } from "@repo/ingest-util-gateway-
 import { Array, Effect, Option, pipe } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
+import type { Database } from "#/db/index.server";
 import { FORBIDDEN, NOT_FOUND, findMessage, listMessages } from "#/discord/index.server";
 import type { DiscordMessage } from "#/discord/index.server";
 import { deleteMessages, storedInChannel } from "#/guild-ingest/index.server";
@@ -19,12 +20,12 @@ const LISTED_LOOKUP_MIN = 2;
 /** @hime5 web.features.ingest-messages.api.gateway-jobs-server.lookup */
 type Lookup = Readonly<{ id: string; found: Option.Option<DiscordMessage> }>;
 
-const forgetIn = (ref: ChannelRef, ids: readonly string[]): Effect.Effect<void> =>
+const forgetIn = (ref: ChannelRef, ids: readonly string[]): Effect.Effect<void, never, Database> =>
   storedInChannel({ ...ref, ids }).pipe(
     Effect.flatMap((stored) => deleteMessages({ guildId: ref.guildId, ids: stored })),
   );
 
-export const forgetMessages = (job: ForgetJob): Effect.Effect<void> =>
+export const forgetMessages = (job: ForgetJob): Effect.Effect<void, never, Database> =>
   forgetIn(job, job.messageIds);
 
 const lookUpEach = (
@@ -87,7 +88,10 @@ const lookUp = (job: RefreshJob): Effect.Effect<readonly Lookup[], IngestError> 
     }),
   );
 
-const refreshWith = (job: RefreshJob, wrappedKey: string): Effect.Effect<void, IngestError> =>
+const refreshWith = (
+  job: RefreshJob,
+  wrappedKey: string,
+): Effect.Effect<void, IngestError, Database> =>
   Effect.gen(function* refresh() {
     const keys = yield* openGuildKeys(wrappedKey);
     const lookups = yield* lookUp(job);
@@ -110,13 +114,13 @@ const refreshWith = (job: RefreshJob, wrappedKey: string): Effect.Effect<void, I
 
 const withChannelKey = <Failure>(
   job: Readonly<{ guildId: string; channelId: string }>,
-  use: (wrappedKey: string) => Effect.Effect<void, Failure>,
-): Effect.Effect<void, Failure> =>
+  use: (wrappedKey: string) => Effect.Effect<void, Failure, Database>,
+): Effect.Effect<void, Failure, Database> =>
   loadChannelKey(job).pipe(
     Effect.flatMap(Option.match({ onNone: () => Effect.void, onSome: use })),
   );
 
-export const refreshMessages = (job: RefreshJob): Effect.Effect<void, IngestError> =>
+export const refreshMessages = (job: RefreshJob): Effect.Effect<void, IngestError, Database> =>
   withChannelKey(job, (wrappedKey) => refreshWith(job, wrappedKey)).pipe(
     Effect.catchTag("DiscordRequestError", (failure) => {
       if (Option.contains(failure.status, FORBIDDEN)) {
@@ -126,7 +130,7 @@ export const refreshMessages = (job: RefreshJob): Effect.Effect<void, IngestErro
     }),
   );
 
-export const storeGatewayMessages = (job: StoreJob): Effect.Effect<void> =>
+export const storeGatewayMessages = (job: StoreJob): Effect.Effect<void, never, Database> =>
   withChannelKey(job, (wrappedKey) =>
     openGuildKeys(wrappedKey).pipe(
       Effect.flatMap((keys) =>

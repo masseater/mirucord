@@ -25,8 +25,14 @@ interface ActiveTailSample {
   readonly loggers: ReadonlySet<Logger.Logger<unknown, unknown>>;
 }
 
+declare global {
+  var mirucordActiveTailSample: AsyncLocalStorage<ActiveTailSample> | undefined;
+}
+
+globalThis.mirucordActiveTailSample ??= new AsyncLocalStorage<ActiveTailSample>();
+
 /** @hime5 web.shared.observability.index-server.active-sampling */
-const activeSampling = new AsyncLocalStorage<ActiveTailSample>();
+const activeSampling = globalThis.mirucordActiveTailSample;
 
 const attachActiveSampling = <Success, Failure, Requirements>(
   effect: Effect.Effect<Success, Failure, Requirements>,

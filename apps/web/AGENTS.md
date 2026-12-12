@@ -5,3 +5,5 @@ This workspace is the mirucord web Worker on Cloudflare. It serves the dashboard
 Migrations are in `drizzle/` and `drizzle-guild/`. Nothing is in real operation yet, so a migration may rebuild a database instead of carrying data over.
 
 `src/routeTree.gen.ts` is generated. Do not edit it.
+
+The SSR and RSC environments bundle separate copies of every module, so a server function runs a different copy of `src/observability/index.server.ts` from the one that handled the request. State that one request shares across both, such as the active tail sample, lives on `globalThis`, the way TanStack Start keeps its own request storage.

@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option, pipe, Record, String as Str } from "effec
 
 import { MCP_URL, RESPONSE_HEADERS } from "#/config";
 import { ingestDeliveries, resyncGuilds } from "#/ingest-messages/index.server";
-import { runTraced } from "#/observability/index.server";
+import { runSampledRequest, runTraced } from "#/observability/index.server";
 
 import { api } from "./api.server.ts";
 import { serveMcp } from "./mcp.server.ts";
@@ -61,7 +61,8 @@ const missingIn = (headers: Headers): readonly (readonly [string, string])[] =>
   );
 
 const unindexed = (request: Request): Promise<Response> =>
-  runTraced(
+  runSampledRequest(
+    request,
     Effect.promise(() => securedResponse(() => route(request))).pipe(
       Effect.map((indexed) => {
         const response = new Response(indexed.body, indexed);

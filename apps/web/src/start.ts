@@ -1,8 +1,8 @@
-import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
+import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
 import {
   requestSpan,
   serverFnSpan,
-} from "@r_masseater/masseater-utils/workers-tracing/tanstack-start";
+} from "@r_masseater/workers-otel/workers-tracing/tanstack-start";
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { Effect, Record } from "effect";
 import { Base64 } from "effect/encoding";

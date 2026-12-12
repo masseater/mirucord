@@ -1,4 +1,4 @@
-import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
+import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { Array, DateTime, Effect, Option, pipe, Schema, String as Str } from "effect";
 

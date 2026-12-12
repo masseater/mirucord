@@ -220,8 +220,11 @@ catalogs:
       specifier: 0.20.1
       version: 0.20.1
     '@r_masseater/msch':
-      specifier: 0.170.1
-      version: 0.170.1
+      specifier: 0.170.2
+      version: 0.170.2
+    '@r_masseater/workers-otel':
+      specifier: 0.9.0
+      version: 0.9.0
     '@sapphire/bitfield':
       specifier: 2.0.0
       version: 2.0.0
@@ -353,8 +356,8 @@ catalogs:
       specifier: 1.23.0
       version: 1.23.0
     '@r_masseater/workers-tracing':
-      specifier: 0.13.0
-      version: 0.13.0
+      specifier: 0.14.0
+      version: 0.14.0
     '@tanstack/react-query':
       specifier: 5.108.4
       version: 5.108.4
@@ -415,12 +418,9 @@ importers:
       '@effect/tsgo':
         specifier: catalog:stack
         version: 0.74.3
-      '@r_masseater/masseater-utils':
-        specifier: 'catalog:'
-        version: 0.20.1(abdbfd959339ddffc7459dadc65f5829)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.170.1(fc5294adb6ce659769c18564491c4e4b)
+        version: 0.170.2(fc5294adb6ce659769c18564491c4e4b)
       '@tanstack/intent':
         specifier: 'catalog:'
         version: 0.5.6
@@ -527,9 +527,12 @@ importers:
       '@r_masseater/masseater-utils':
         specifier: 'catalog:'
         version: 0.20.1(abdbfd959339ddffc7459dadc65f5829)
+      '@r_masseater/workers-otel':
+        specifier: 'catalog:'
+        version: 0.9.0(af162e5059c9ff31b686b388ee97355a)
       '@r_masseater/workers-tracing':
         specifier: catalog:stack
-        version: 0.13.0(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@r_masseater/node-repo@0.8.0(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)))(effect@4.2.1)
+        version: 0.14.0(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@r_masseater/node-repo@0.8.0(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)))(effect@4.2.1)
       '@repo/ingest-util-gateway-contract':
         specifier: workspace:*
         version: link:../../libs/ingest/util-gateway-contract
@@ -3226,8 +3229,8 @@ packages:
       '@effect/platform-node': ^4.1.0
       effect: ^4.1.0
 
-  '@r_masseater/msch@0.170.1':
-    resolution: {integrity: sha512-29lFXr0NsReBdo6h5grjdNE0PRIluDqJkC14ajmopociqBWk++QRe383iGzpo3v5zzRy1+i8m1VCR4HwIYSu5Q==}
+  '@r_masseater/msch@0.170.2':
+    resolution: {integrity: sha512-EHbnmADCPfvg3DYOyn3D6jXwUuD96vcUdm5SFt+I91lfiGTeu8RE1IjimfvRmNDRHpR9QFCpmOG1xf8cUbNDXA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -3385,8 +3388,48 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/workers-tracing@0.13.0':
-    resolution: {integrity: sha512-oAtdbAC2EZQelVWgXy3y/OGOl/2b4Z8ybBruOM1cenf3/J9heF43RpArh9I4TGRG3geAW8WNHh3VeSiOe3nMUg==}
+  '@r_masseater/workers-otel@0.9.0':
+    resolution: {integrity: sha512-wnYE9rpExwx+lQCLg0svUrlfKln4mU7SrQjHKtVipYJ7A6XXKmiK+KESMQVwVuHibCvU3lqnRYteAdXnynAdmw==}
+    engines: {node: '>=26.13.1'}
+    peerDependencies:
+      '@alchemy.run/cloudflare': ^2.0.0-beta.85
+      '@bufbuild/protobuf': '>=2.17.0'
+      '@effect/platform-node': '>=4.1.5'
+      '@opentelemetry/api': '>=1.10.0'
+      '@opentelemetry/exporter-trace-otlp-http': '>=0.301.2'
+      '@opentelemetry/sdk-node': '>=0.301.2'
+      '@tanstack/react-start': ^1.169.4
+      alchemy: ^2.0.0-beta.85
+      effect: ^4.1.0
+      elysia: ^1.4.30
+      parse5: '>=8.1.1'
+      vite-plus: ^1.8.0
+    peerDependenciesMeta:
+      '@alchemy.run/cloudflare':
+        optional: true
+      '@bufbuild/protobuf':
+        optional: true
+      '@effect/platform-node':
+        optional: true
+      '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/exporter-trace-otlp-http':
+        optional: true
+      '@opentelemetry/sdk-node':
+        optional: true
+      '@tanstack/react-start':
+        optional: true
+      alchemy:
+        optional: true
+      elysia:
+        optional: true
+      parse5:
+        optional: true
+      vite-plus:
+        optional: true
+
+  '@r_masseater/workers-tracing@0.14.0':
+    resolution: {integrity: sha512-bBXTv6e9IXxrien+93p9E9gK5+We7bX7XUkdf5q39q74YMCi6On76QGdV84vIHmdywsdVLYgSiFmbzxzPmsPcg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10549,7 +10592,7 @@ snapshots:
       - vite
       - vite-plus
 
-  '@r_masseater/msch@0.170.1(fc5294adb6ce659769c18564491c4e4b)':
+  '@r_masseater/msch@0.170.2(fc5294adb6ce659769c18564491c4e4b)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@commitlint/types': 21.3.0
@@ -10735,7 +10778,21 @@ snapshots:
       - srvx
       - ts-content-mapper
 
-  '@r_masseater/workers-tracing@0.13.0(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@r_masseater/node-repo@0.8.0(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)))(effect@4.2.1)':
+  '@r_masseater/workers-otel@0.9.0(af162e5059c9ff31b686b388ee97355a)':
+    dependencies:
+      effect: 4.2.1
+    optionalDependencies:
+      '@alchemy.run/cloudflare': 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(effect@4.2.1)(ws@8.23.1))(effect@4.2.1)
+      '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/exporter-trace-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
+      '@tanstack/react-start': 1.170.0(@vitejs/plugin-rsc@0.5.39(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)(webpack@5.111.1(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(effect@4.2.1)(ws@8.23.1)
+      elysia: 1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.1.1(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@7.1.0-beta)
+      parse5: 8.1.1
+      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)
+
+  '@r_masseater/workers-tracing@0.14.0(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@r_masseater/node-repo@0.8.0(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(effect@4.2.1)(srvx@1.0.8)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.8(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-beta)(yaml@2.9.1))(graphql@16.11.0)(supports-color@10.2.2)(typescript@7.1.0-beta))(terser@5.51.4)(typescript@7.1.0-beta)(yaml@2.9.1)))(effect@4.2.1)':
     dependencies:
       '@distilled.cloud/cloudflare': 1.0.0-rc.20(effect@4.2.1)
       '@effect/platform-node': 4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0))

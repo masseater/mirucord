@@ -3,9 +3,11 @@ import { DateTime, Effect, Option } from "effect";
 import { expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { db, guild } from "#/db/index.server";
+import { query, guild } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { eraseOwnMessages } from "./erase-own-messages.server.ts";
 
@@ -39,11 +41,11 @@ const messageBy = (id: string, authorId: string): IndexedMessage => ({
 const writeMessages = (guildId: string, messages: readonly IndexedMessage[]): Effect.Effect<void> =>
   Effect.promise(() => guildStore(guildId).write(messages, "overwrite"));
 
-const seedGuild = (guildId: string): Effect.Effect<void> => {
+const seedGuild = (guildId: string): Effect.Effect<void, never, Database> => {
   const seeded = [messageBy(`${guildId}-mine`, AUTHOR), messageBy(`${guildId}-theirs`, OTHER)];
   return createGuildKey.pipe(
     Effect.flatMap((wrappedKey) =>
-      Effect.promise(() =>
+      query((db) =>
         db.insert(guild).values({
           id: guildId,
           name: guildId,
@@ -79,7 +81,7 @@ it.effect("removes the author's messages only from the chosen server", () =>
     const otherGuildIds = yield* storedIds("820");
 
     expect(otherGuildIds).toStrictEqual(["820-mine", "820-theirs"]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("does not store the author's messages again in that server", () =>
@@ -90,7 +92,7 @@ it.effect("does not store the author's messages again in that server", () =>
     const ids = yield* storedIds("830");
 
     expect(ids).toStrictEqual(["830-theirs"]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("keeps the erasure after the server's messages are cleared", () =>
@@ -102,7 +104,7 @@ it.effect("keeps the erasure after the server's messages are cleared", () =>
     const ids = yield* storedIds("840");
 
     expect(ids).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("refuses an unknown server", () =>
@@ -112,5 +114,5 @@ it.effect("refuses an unknown server", () =>
     expect(outcome).toStrictEqual({
       status: "notFound",
     });
-  }),
+  }).pipe(withDatabase),
 );

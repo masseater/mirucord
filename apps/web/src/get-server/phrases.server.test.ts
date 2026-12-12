@@ -15,6 +15,7 @@ import {
   guildKeys,
   seedScenario,
 } from "#/guild-message/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { listPhrases, mockPhraseModel, prompts } from "./phrase-model.test.support.ts";
 
@@ -94,7 +95,7 @@ const seedMessages = ({ prefix, channelId, content, phrases }: Seed): Effect.Eff
       { concurrency: 1 },
     );
     yield* Effect.promise(() => guildStore(GUILD_A).write(messages, "overwrite"));
-  });
+  }).pipe(withDatabase);
 
 const SEEDS: readonly Seed[] = [
   { prefix: "71", channelId: A_OPEN, content: OPEN_PHRASE, phrases: extracted },

@@ -1,6 +1,8 @@
 import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Clock, Effect, Option } from "effect";
 
+import type { Database } from "#/db/index.server";
+
 import { reindexMissing } from "./reindex.server.ts";
 import { FLUSH_DELAY_MS } from "./search-layout.ts";
 import { searchLedger } from "./search-ledger.server.ts";
@@ -94,7 +96,7 @@ const afterReindex = (published: Flushing, remaining: boolean): Effect.Effect<vo
   return publishIndexed(published);
 };
 
-export const publishGuild = (published: Flushing): Effect.Effect<void> =>
+export const publishGuild = (published: Flushing): Effect.Effect<void, never, Database> =>
   reindexMissing({ store: published.db, guildId: published.guildId }).pipe(
     Effect.flatMap((remaining) => afterReindex(published, remaining)),
   );

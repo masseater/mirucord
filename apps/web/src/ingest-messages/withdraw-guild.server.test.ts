@@ -5,13 +5,15 @@ import { Array, DateTime, Effect, Exit, pipe } from "effect";
 import { beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { requestWithdrawal, withdrawGuild } from "#/guild-ingest/index.server";
 import {
   putMessages,
   storedCount,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestDeliveries } from "./ingest-queue.server.ts";
@@ -34,40 +36,40 @@ const ONCE = 1;
 /** @hime5 web.test.features.ingest-messages.api.withdraw-guild-server.never */
 const NEVER = 0;
 
-const seedGuild = (guildId: string): Effect.Effect<void> =>
+const seedGuild = (guildId: string): Effect.Effect<void, never, Database> =>
   Effect.gen(function* seed() {
     const wrappedKey = yield* createGuildKey;
     const channelId = `${guildId}0`;
-    yield* Effect.promise(() =>
-      db.batch([
-        db
-          .insert(guild)
-          .values({ id: guildId, name: guildId, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-        db.insert(ingestConsent).values({
-          guildId,
-          grantedBy: OWNER,
-          grantedAt: SEEDED_AT,
-          noticeChannelId: channelId,
-        }),
-        db.insert(channel).values({
-          id: channelId,
-          guildId,
-          name: channelId,
-          type: TEXT_CHANNEL,
-          permissionOverwrites: [],
-        }),
-      ]),
-    );
+    yield* atomic((db) => [
+      db
+        .insert(guild)
+        .values({ id: guildId, name: guildId, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+      db.insert(ingestConsent).values({
+        guildId,
+        grantedBy: OWNER,
+        grantedAt: SEEDED_AT,
+        noticeChannelId: channelId,
+      }),
+      db.insert(channel).values({
+        id: channelId,
+        guildId,
+        name: channelId,
+        type: TEXT_CHANNEL,
+        permissionOverwrites: [],
+      }),
+    ]);
     const messages = Array.makeBy(STORED, (index) =>
       storedMessage({ id: `${guildId}-${String(index)}`, channelId }),
     );
     yield* putMessages({ guildId, messages });
   });
 
-const rowsOf = (guildId: string): Effect.Effect<Readonly<{ consents: number; messages: number }>> =>
+const rowsOf = (
+  guildId: string,
+): Effect.Effect<Readonly<{ consents: number; messages: number }>, never, Database> =>
   Effect.all(
     {
-      consents: Effect.promise(() =>
+      consents: query((db) =>
         db.select().from(ingestConsent).where(eq(ingestConsent.guildId, guildId)),
       ),
       messages: storedCount(guildId),
@@ -86,8 +88,8 @@ const breakGuildArchive = (): void => {
   });
 };
 
-const stateOf = (guildId: string): Effect.Effect<readonly string[]> =>
-  Effect.promise(() =>
+const stateOf = (guildId: string): Effect.Effect<readonly string[], never, Database> =>
+  query((db) =>
     db
       .select({ state: ingestConsent.state })
       .from(ingestConsent)
@@ -113,7 +115,7 @@ const deliverWithdrawal = (guildId: string, attempts: number): Effect.Effect<voi
         handled.retried += ONCE;
       },
     },
-  ]);
+  ]).pipe(withDatabase);
 
 beforeEach(() => {
   handled.acked = NEVER;
@@ -128,7 +130,7 @@ it.effect("removes every message before the consent goes away", () =>
     const rows = yield* rowsOf(guildId);
 
     expect(rows).toStrictEqual({ consents: 0, messages: 0 });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("keeps the consent when the stored data could not be removed", () =>
@@ -144,7 +146,7 @@ it.effect("keeps the consent when the stored data could not be removed", () =>
     const rows = yield* rowsOf(guildId);
 
     expect(rows).toStrictEqual({ consents: 1, messages: STORED });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("marks the consent as withdrawing and queues the deletion", () =>
@@ -161,7 +163,7 @@ it.effect("marks the consent as withdrawing and queues the deletion", () =>
     const rows = yield* rowsOf(guildId);
 
     expect(rows).toStrictEqual({ consents: 1, messages: STORED });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("deletes everything when the queued withdrawal runs", () =>
@@ -176,7 +178,7 @@ it.effect("deletes everything when the queued withdrawal runs", () =>
     const rows = yield* rowsOf(guildId);
 
     expect(rows).toStrictEqual({ consents: 0, messages: 0 });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("gives the consent back when the queued withdrawal keeps failing", () =>
@@ -199,5 +201,5 @@ it.effect("gives the consent back when the queued withdrawal keeps failing", () 
       state: ["granted"],
       rows: { consents: 1, messages: STORED },
     });
-  }),
+  }).pipe(withDatabase),
 );

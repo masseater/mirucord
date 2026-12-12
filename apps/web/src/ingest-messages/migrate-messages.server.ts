@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe, Record } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
-import { db, guild, message } from "#/db/index.server";
+import { query, guild, message } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { enqueueMigration, deleteByIds } from "#/guild-ingest/index.server";
 import { guildStore, sealedTokens } from "#/guild-message/index.server";
 import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
@@ -15,7 +16,7 @@ const ANY_ROW = 1;
 /** @hime5 web.features.ingest-messages.api.migrate-messages-server.legacy-row */
 type LegacyRow = StoredRow & Readonly<{ guildId: string; wrappedKey: string }>;
 
-const loadBatch: Effect.Effect<readonly LegacyRow[]> = Effect.promise(() =>
+const loadBatch: Effect.Effect<readonly LegacyRow[], never, Database> = query((db) =>
   db
     .select({
       id: message.id,
@@ -68,7 +69,7 @@ const adoptGuild = (rows: Array.NonEmptyReadonlyArray<LegacyRow>): Effect.Effect
   );
 };
 
-export const migrateMessages: Effect.Effect<void> = loadBatch.pipe(
+export const migrateMessages: Effect.Effect<void, never, Database> = loadBatch.pipe(
   Effect.tap((rows) =>
     Effect.forEach(Record.values(Array.groupBy(rows, ({ guildId }) => guildId)), adoptGuild, {
       concurrency: 1,
@@ -92,7 +93,7 @@ export const migrateMessages: Effect.Effect<void> = loadBatch.pipe(
   }),
 );
 
-export const startMigration: Effect.Effect<void> = Effect.promise(() =>
+export const startMigration: Effect.Effect<void, never, Database> = query((db) =>
   db.select({ id: message.id }).from(message).limit(ANY_ROW),
 ).pipe(
   Effect.flatMap((rows) => {

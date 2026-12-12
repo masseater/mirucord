@@ -12,6 +12,7 @@ import {
   seedScenario,
   userToolCaller,
 } from "#/guild-message/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { seedLinkedAccounts } from "./linked-seed.test.support.ts";
 import { registerListMembers } from "./list-members.server.ts";
@@ -113,7 +114,7 @@ const seedAll = seeded.pipe(Effect.andThen(seedLinkedAccounts(LINKED)));
 beforeAll(() => {
   network.enable();
   network.use(discordMembers);
-  return seedScenario().then(() => Effect.runPromise(seedAll));
+  return seedScenario().then(() => Effect.runPromise(seedAll.pipe(withDatabase)));
 });
 
 afterAll(() => {

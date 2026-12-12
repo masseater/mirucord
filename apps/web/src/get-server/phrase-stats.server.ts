@@ -2,7 +2,8 @@ import { count, countDistinct, eq, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, Number, Option, Order, pipe, Record, Schema } from "effect";
 import { Hex } from "effect/encoding";
 
-import { commonPhrase, db } from "#/db/index.server";
+import { atomic, commonPhrase, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import type { PhraseCandidate } from "#/guild-message/index.server";
 
@@ -54,28 +55,30 @@ const visibilityOf = (channelIds: readonly string[]): Effect.Effect<string> =>
 const replacePresence = ({
   guildId,
   presence,
-}: Readonly<{ guildId: string; presence: readonly string[] }>): Effect.Effect<void> =>
-  Effect.promise(() =>
-    db.batch([
-      db.delete(commonPhrase).where(eq(commonPhrase.guildId, guildId)),
-      ...pipe(
-        Array.chunksOf(presence, ROWS_PER_INSERT),
-        Array.map((chunk) =>
-          db
-            .insert(commonPhrase)
-            .values(
-              pipe(
-                chunk,
-                Array.map((phrase) => ({ phrase, guildId })),
-              ),
-            )
-            .onConflictDoNothing(),
-        ),
+}: Readonly<{ guildId: string; presence: readonly string[] }>): Effect.Effect<
+  void,
+  never,
+  Database
+> =>
+  atomic((db) => [
+    db.delete(commonPhrase).where(eq(commonPhrase.guildId, guildId)),
+    ...pipe(
+      Array.chunksOf(presence, ROWS_PER_INSERT),
+      Array.map((chunk) =>
+        db
+          .insert(commonPhrase)
+          .values(
+            pipe(
+              chunk,
+              Array.map((phrase) => ({ phrase, guildId })),
+            ),
+          )
+          .onConflictDoNothing(),
       ),
-    ]),
-  );
+    ),
+  ]);
 
-const guildsWithPhrases: Effect.Effect<number> = Effect.promise(() =>
+const guildsWithPhrases: Effect.Effect<number, never, Database> = query((db) =>
   db.select({ guilds: countDistinct(commonPhrase.guildId) }).from(commonPhrase),
 ).pipe(
   Effect.map((rows) =>
@@ -86,11 +89,13 @@ const guildsWithPhrases: Effect.Effect<number> = Effect.promise(() =>
   ),
 );
 
-const guildsUsing = (commons: readonly string[]): Effect.Effect<Readonly<Record<string, number>>> =>
+const guildsUsing = (
+  commons: readonly string[],
+): Effect.Effect<Readonly<Record<string, number>>, never, Database> =>
   Effect.forEach(
     Array.chunksOf(commons, BOUND_LIMIT),
     (chunk) =>
-      Effect.promise(() =>
+      query((db) =>
         db
           .select({ phrase: commonPhrase.phrase, guilds: count() })
           .from(commonPhrase)

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { Array, Boolean, DateTime, Effect, Option, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { atomic, channel, query } from "#/db/index.server";
+import type { Batched, Database, DrizzleDatabase } from "#/db/index.server";
 import type { DiscordChannel } from "#/discord/index.server";
 import { observeAccess } from "#/guild-ingest";
 import type { BotAccess } from "#/guild-ingest";
@@ -40,8 +41,10 @@ const toChannelRow = (
   }),
 });
 
-const loadAccess = (guildId: string): Effect.Effect<ReadonlyMap<string, BotAccess>> =>
-  Effect.promise(() =>
+const loadAccess = (
+  guildId: string,
+): Effect.Effect<ReadonlyMap<string, BotAccess>, never, Database> =>
+  query((db) =>
     db
       .select({ id: channel.id, botAccess: channel.botAccess, hiddenAt: channel.hiddenAt })
       .from(channel)
@@ -58,10 +61,30 @@ const loadAccess = (guildId: string): Effect.Effect<ReadonlyMap<string, BotAcces
     ),
   );
 
+const upsertOf =
+  (db: DrizzleDatabase) =>
+  (row: ChannelRow): Batched =>
+    db
+      .insert(channel)
+      .values(row)
+      .onConflictDoUpdate({
+        target: channel.id,
+        set: {
+          parentId: row.parentId,
+          name: row.name,
+          position: row.position,
+          permissionOverwrites: row.permissionOverwrites,
+          botAccess: row.botAccess,
+          hiddenAt: row.hiddenAt,
+          botPost: row.botPost,
+          archive: row.archive,
+        },
+      });
+
 /** @hime5 web.features.ingest-messages.api.sync-channels-server.upsert-batch */
 const UPSERT_BATCH = 50;
 
-const upsertChannels = (sync: ChannelSync): Effect.Effect<void> =>
+const upsertChannels = (sync: ChannelSync): Effect.Effect<void, never, Database> =>
   Effect.all(
     {
       previous: loadAccess(sync.discordGuild.id),
@@ -79,36 +102,23 @@ const upsertChannels = (sync: ChannelSync): Effect.Effect<void> =>
             previous: Option.getOrElse(known, () => READABLE),
             now,
           });
-          const row = { ...toChannelRow(sync, discordChannel), ...columnsOf(access) };
-          return db
-            .insert(channel)
-            .values(row)
-            .onConflictDoUpdate({
-              target: channel.id,
-              set: {
-                parentId: row.parentId,
-                name: row.name,
-                position: row.position,
-                permissionOverwrites: row.permissionOverwrites,
-                botAccess: row.botAccess,
-                hiddenAt: row.hiddenAt,
-                botPost: row.botPost,
-                archive: row.archive,
-              },
-            });
+          return { ...toChannelRow(sync, discordChannel), ...columnsOf(access) };
         }),
       ),
     ),
-    Effect.flatMap((statements) =>
+    Effect.flatMap((rows) =>
       Effect.forEach(
-        Array.chunksOf(statements, UPSERT_BATCH),
-        (batch) => Effect.promise(() => db.batch(batch)),
-        { concurrency: 1, discard: true },
+        Array.chunksOf(rows, UPSERT_BATCH),
+        (batch) => atomic((db) => pipe(batch, Array.map(upsertOf(db)))),
+        {
+          concurrency: 1,
+          discard: true,
+        },
       ),
     ),
   );
 
-export const syncChannels = (sync: ChannelSync): Effect.Effect<void> =>
+export const syncChannels = (sync: ChannelSync): Effect.Effect<void, never, Database> =>
   settleStoredChannels(sync).pipe(
     Effect.andThen(upsertChannels(sync)),
     Effect.andThen(refreshPendingIngest(sync.discordGuild.id)),

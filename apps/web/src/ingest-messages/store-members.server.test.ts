@@ -4,6 +4,8 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
+import { withDatabase } from "#/test-support/index.test.support";
+
 import { departGatewayMembers, storeGatewayMembers, syncMembers } from "./store-members.server.ts";
 import { seedMemberGuild, storedMembers } from "./stored-members.test.support.ts";
 import type { StoredRow } from "./stored-members.test.support.ts";
@@ -55,7 +57,7 @@ beforeAll(() => {
         seedMemberGuild({ id: QUIET_GUILD, noticeChannelId: NO_CONSENT }),
       ],
       { concurrency: 1 },
-    ),
+    ).pipe(withDatabase),
   );
 });
 
@@ -83,7 +85,7 @@ it.effect("stores the member list of a consented server", () =>
       { userId: ALICE, roles: ["850"] },
       { userId: BOB, roles: [] },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("keeps the join time when an update does not carry it", () =>
@@ -102,7 +104,7 @@ it.effect("keeps the join time when an update does not carry it", () =>
         joinedAt: JOINED_AT,
       }),
     );
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("marks people who left instead of forgetting them", () =>
@@ -120,7 +122,7 @@ it.effect("marks people who left instead of forgetting them", () =>
       present: idsOf(present),
       left: idsOf(left),
     }).toStrictEqual({ present: [BOB], left: [ALICE] });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("stores nothing for a server whose admin has not consented", () =>
@@ -129,5 +131,5 @@ it.effect("stores nothing for a server whose admin has not consented", () =>
     const members = yield* storedMembers({ guildId: QUIET_GUILD, includeLeft: true });
 
     expect(members).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );

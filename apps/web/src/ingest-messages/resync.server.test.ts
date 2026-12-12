@@ -2,12 +2,13 @@ import { it } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { Array, DateTime, Effect, pipe } from "effect";
+import { Array, Effect, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
-import { createGuildKey } from "#/crypto/index.server";
-import { channel, db, guild } from "#/db/index.server";
+import { channel, query, guild } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import { namedGuild, withDatabase } from "#/test-support/index.test.support";
 
 import { catchUpGuild, resyncGuilds } from "./resync.server.ts";
 
@@ -25,8 +26,6 @@ const DEPARTED = "720";
 const DISCORD = "https://discord.com/api/v10";
 /** @hime5 web.test.features.ingest-messages.api.resync-server.direct-channel */
 const DIRECT_CHANNEL = "990";
-/** @hime5 web.test.features.ingest-messages.api.resync-server.seeded-at */
-const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 /** @hime5 web.test.features.ingest-messages.api.resync-server.network */
 const network = setupNetwork();
@@ -34,25 +33,18 @@ const network = setupNetwork();
 /** @hime5 web.test.features.ingest-messages.api.resync-server.welcomed */
 const welcomed: string[] = [];
 
-const storedGuilds = (): Promise<readonly Readonly<{ id: string; name: string }>[]> =>
-  db.select({ id: guild.id, name: guild.name }).from(guild).orderBy(guild.id);
-
-const seedGuild = (id: string): Effect.Effect<void> =>
-  createGuildKey.pipe(
-    Effect.flatMap((wrappedKey) =>
-      Effect.promise(() =>
-        db
-          .insert(guild)
-          .values({ id, name: `guild ${id}`, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
-      ),
-    ),
-    Effect.asVoid,
-  );
+const storedGuilds = (): Effect.Effect<
+  readonly Readonly<{ id: string; name: string }>[],
+  never,
+  Database
+> => query((db) => db.select({ id: guild.id, name: guild.name }).from(guild).orderBy(guild.id));
 
 beforeAll(() => {
   network.enable();
   return Effect.runPromise(
-    Effect.forEach([KEPT, DEPARTED], seedGuild, { concurrency: 1, discard: true }),
+    Effect.forEach([KEPT, DEPARTED], namedGuild, { concurrency: 1, discard: true }).pipe(
+      withDatabase,
+    ),
   );
 });
 
@@ -106,7 +98,7 @@ it.effect("a new gateway session forgets departed servers and queues a catch-up 
       { body: { kind: "catchUp", guildId: JOINED } },
     ]);
 
-    const guilds = yield* Effect.promise(storedGuilds);
+    const guilds = yield* storedGuilds();
 
     expect(
       pipe(
@@ -114,7 +106,7 @@ it.effect("a new gateway session forgets departed servers and queues a catch-up 
         Array.map(({ id }) => id),
       ),
     ).toStrictEqual([KEPT]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("a catch-up stores and welcomes a server that joined while the gateway was away", () =>
@@ -123,13 +115,13 @@ it.effect("a catch-up stores and welcomes a server that joined while the gateway
 
     expect(welcomed).toStrictEqual([DIRECT_CHANNEL]);
 
-    const guilds = yield* Effect.promise(storedGuilds);
+    const guilds = yield* storedGuilds();
 
     expect(guilds).toStrictEqual([
       { id: KEPT, name: `guild ${KEPT}` },
       { id: JOINED, name: `renamed ${JOINED}` },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("a catch-up skips a channel whose type this build does not know", () =>
@@ -143,10 +135,10 @@ it.effect("a catch-up skips a channel whose type this build does not know", () =
       ),
     );
     yield* catchUpGuild(JOINED);
-    const stored = yield* Effect.promise(() =>
+    const stored = yield* query((db) =>
       db.select({ id: channel.id }).from(channel).where(eq(channel.guildId, JOINED)),
     );
 
     expect(stored).toStrictEqual([{ id: "801" }]);
-  }),
+  }).pipe(withDatabase),
 );

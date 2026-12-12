@@ -4,6 +4,7 @@ import { Effect, Option } from "effect";
 
 import { discordUserIdOf, getAuth } from "#/auth/index.server";
 import { MCP_URL } from "#/config";
+import type { Database } from "#/db/index.server";
 import { runTraced } from "#/observability/index.server";
 
 import { buildServer } from "./mcp-tools.server.ts";
@@ -13,7 +14,9 @@ const FORBIDDEN = 403;
 const notLinked = (): Response =>
   new Response("This account is not linked to Discord", { status: FORBIDDEN });
 
-const linkedDiscordUser = (userId: Option.Option<string>): Effect.Effect<Option.Option<string>> =>
+const linkedDiscordUser = (
+  userId: Option.Option<string>,
+): Effect.Effect<Option.Option<string>, never, Database> =>
   Option.match(userId, {
     onNone: () => Effect.succeedNone,
     onSome: discordUserIdOf,

@@ -13,6 +13,7 @@ import {
 
 import { openGuildKey, openMember } from "#/crypto/index.server";
 import { loadRoleField } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import type { StoredMember } from "#/guild-message/index.server";
 import {
@@ -120,7 +121,7 @@ const matchesQuery =
 const viewsOf = (
   { scope }: MemberRequest,
   stored: readonly StoredMember[],
-): Effect.Effect<readonly MemberView[]> =>
+): Effect.Effect<readonly MemberView[], never, Database> =>
   Effect.gen(function* views() {
     const { guildId, wrappedKey } = scope.guild;
     const key = yield* openGuildKey(wrappedKey);
@@ -169,7 +170,9 @@ const storedMembers = ({ scope, input }: MemberRequest): Effect.Effect<readonly 
   ).pipe(Effect.map((members) => Array.sort(members, byJoined)));
 };
 
-const withLinkedAccounts = (members: readonly MemberView[]): Effect.Effect<readonly MemberView[]> =>
+const withLinkedAccounts = (
+  members: readonly MemberView[],
+): Effect.Effect<readonly MemberView[], never, Database> =>
   linkedAccountsOf(
     pipe(
       members,
@@ -188,7 +191,9 @@ const withLinkedAccounts = (members: readonly MemberView[]): Effect.Effect<reado
     ),
   );
 
-const membersOf = (request: MemberRequest): Effect.Effect<typeof ListMembersOutput.Type> =>
+const membersOf = (
+  request: MemberRequest,
+): Effect.Effect<typeof ListMembersOutput.Type, never, Database> =>
   storedMembers(request).pipe(
     Effect.flatMap((sorted) =>
       Option.match(Option.fromUndefinedOr(request.input.query), {

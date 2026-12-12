@@ -2,6 +2,7 @@ import type { DepartJob, MembersJob } from "@repo/ingest-util-gateway-contract";
 import { Clock, DateTime, Effect, Option } from "effect";
 
 import { openGuildKey, sealMember } from "#/crypto/index.server";
+import type { Database } from "#/db/index.server";
 import { listGuildMembers } from "#/discord/index.server";
 import type { DiscordGuildMember, DiscordRequestError } from "#/discord/index.server";
 import { guildStore } from "#/guild-message/index.server";
@@ -55,19 +56,25 @@ const saveWith = (
     );
   });
 
-export const syncMembers = (guildId: string): Effect.Effect<void, DiscordRequestError> =>
+export const syncMembers = (guildId: string): Effect.Effect<void, DiscordRequestError, Database> =>
   whenConsented(guildId)((wrappedKey) =>
     listGuildMembers(guildId).pipe(
       Effect.flatMap((members) => saveWith({ guildId, members, coverage: "complete" }, wrappedKey)),
     ),
   ).pipe(Effect.withSpan("syncMembers", { attributes: { guildId } }));
 
-export const storeGatewayMembers = ({ guildId, members }: MembersJob): Effect.Effect<void> =>
+export const storeGatewayMembers = ({
+  guildId,
+  members,
+}: MembersJob): Effect.Effect<void, never, Database> =>
   whenConsented(guildId)((wrappedKey) =>
     saveWith({ guildId, members, coverage: "partial" }, wrappedKey),
   );
 
-export const departGatewayMembers = ({ guildId, userIds }: DepartJob): Effect.Effect<void> =>
+export const departGatewayMembers = ({
+  guildId,
+  userIds,
+}: DepartJob): Effect.Effect<void, never, Database> =>
   whenConsented(guildId)(() =>
     Clock.currentTimeMillis.pipe(
       Effect.flatMap((now) =>

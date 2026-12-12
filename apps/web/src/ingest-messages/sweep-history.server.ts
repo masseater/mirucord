@@ -1,5 +1,6 @@
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
+import type { Database } from "#/db/index.server";
 import type { DiscordMessage } from "#/discord/index.server";
 import { channelMessagesSince, deleteMessages } from "#/guild-ingest/index.server";
 import type { ChannelRef } from "#/guild-ingest/index.server";
@@ -24,7 +25,7 @@ export const removeDeleted = ({
 }: Readonly<{
   ref: ChannelRef;
   latest: readonly DiscordMessage[];
-}>): Effect.Effect<void> => {
+}>): Effect.Effect<void, never, Database> => {
   const since = Option.some(latest).pipe(
     Option.filter(isFullPage),
     Option.flatMap(oldestTimestamp),

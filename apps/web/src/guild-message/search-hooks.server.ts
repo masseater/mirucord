@@ -1,6 +1,8 @@
 import type { DrizzleSqliteDODatabase } from "drizzle-orm/durable-sqlite";
 import { Clock, Effect, Option, Semaphore } from "effect";
 
+import type { Database } from "#/db/index.server";
+
 import { forgetRows, publishGuild, scheduleSearch } from "./search-alarm.server.ts";
 import type { Alarms } from "./search-alarm.server.ts";
 import { deletePrefix } from "./search-files.server.ts";
@@ -28,14 +30,16 @@ export type SearchHooks = Readonly<{
   forget: (rows: readonly TrackedRow[]) => Effect.Effect<void>;
   flushLater: () => Effect.Effect<void>;
   scheduleAt: (at: number) => Effect.Effect<void>;
-  publish: (flush: Flush) => Effect.Effect<void>;
-  vectors: () => Effect.Effect<void>;
+  publish: (flush: Flush) => Effect.Effect<void, never, Database>;
+  vectors: () => Effect.Effect<void, never, Database>;
   clearFiles: () => Effect.Effect<void>;
 }>;
 
 export const searchHooks = ({ db, alarms, bucket, guildId }: HookTarget): SearchHooks => {
   const publishing = Semaphore.makeUnsafe(ONE_PUBLISH);
-  const named = (run: (id: string) => Effect.Effect<void>): Effect.Effect<void> =>
+  const named = <Requirement>(
+    run: (id: string) => Effect.Effect<void, never, Requirement>,
+  ): Effect.Effect<void, never, Requirement> =>
     Option.match(guildId, {
       onNone: () => Effect.logWarning("Guild store has no name; search is skipped"),
       onSome: run,

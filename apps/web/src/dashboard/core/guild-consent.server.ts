@@ -1,7 +1,8 @@
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
 import { MASCOT_NAME, MCP_URL, PRIVACY_PATH, SITE_ORIGIN } from "#/config";
-import { db, ingestConsent } from "#/db/index.server";
+import { query, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { FORBIDDEN, NOT_FOUND, postChannelMessage } from "#/discord/index.server";
 import type { DiscordRequestError, OutgoingMessage } from "#/discord/index.server";
 import { isNoticeCandidate } from "#/guild-ingest";
@@ -91,7 +92,7 @@ const postNoticeOnce = (
   );
 };
 
-const saveConsent = (request: ConsentRequest): Effect.Effect<void> =>
+const saveConsent = (request: ConsentRequest): Effect.Effect<void, never, Database> =>
   DateTime.now.pipe(
     Effect.flatMap((now) => {
       const values = {
@@ -99,7 +100,7 @@ const saveConsent = (request: ConsentRequest): Effect.Effect<void> =>
         grantedAt: DateTime.toDate(now),
         noticeChannelId: request.noticeChannelId,
       };
-      return Effect.promise(() =>
+      return query((db) =>
         db
           .insert(ingestConsent)
           .values({ ...values, guildId: request.guildId })
@@ -113,7 +114,7 @@ const applyConsent = (
   request: ConsentRequest,
   scope: ConsentScope,
   channels: readonly SettingsChannel[],
-): Effect.Effect<ConsentResult> => {
+): Effect.Effect<ConsentResult, never, Database> => {
   if (!isValidRequest(request, channels)) {
     return Effect.succeed({ status: "invalid" });
   }
@@ -132,7 +133,7 @@ const applyConsent = (
 
 export const grantConsent = (
   request: ConsentRequest,
-): Effect.Effect<ConsentResult, DiscordRequestError> =>
+): Effect.Effect<ConsentResult, DiscordRequestError, Database> =>
   whenManaged({
     membership: request,
     denied: { status: "forbidden" },
@@ -149,7 +150,7 @@ export const grantConsent = (
 
 export const revokeConsent = (
   membership: GuildMembership,
-): Effect.Effect<RevokeResult, DiscordRequestError> =>
+): Effect.Effect<RevokeResult, DiscordRequestError, Database> =>
   whenManaged({
     membership,
     denied: { status: "forbidden" },

@@ -1,14 +1,13 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect, Option } from "effect";
 
-import { db, ingestConsent } from "#/db/index.server";
+import { query, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import type { ConsentDetail } from "./consent-detail.ts";
 
-export const loadConsentDetail = (guildId: string): Effect.Effect<ConsentDetail> =>
-  Effect.promise(() =>
-    db.select().from(ingestConsent).where(eq(ingestConsent.guildId, guildId)),
-  ).pipe(
+export const loadConsentDetail = (guildId: string): Effect.Effect<ConsentDetail, never, Database> =>
+  query((db) => db.select().from(ingestConsent).where(eq(ingestConsent.guildId, guildId))).pipe(
     Effect.map((rows) =>
       Option.match(Array.head(rows), {
         onNone: (): ConsentDetail => ({ status: "awaiting" }),

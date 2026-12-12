@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Array, Effect, pipe, Schema } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { structuredResult, toolRegistration } from "#/mcp";
 import { readableChannels, withScope } from "#/scope/index.server";
 import type { GuildScope } from "#/scope/index.server";
@@ -28,7 +29,7 @@ const readableIds = (scope: GuildScope): readonly string[] =>
     Array.map(({ id }) => id),
   );
 
-const serverOf = (scope: GuildScope): Effect.Effect<typeof GetServerOutput.Type> =>
+const serverOf = (scope: GuildScope): Effect.Effect<typeof GetServerOutput.Type, never, Database> =>
   Effect.all(
     {
       channels: visibleChannels(scope),

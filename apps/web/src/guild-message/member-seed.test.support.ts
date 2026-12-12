@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { Effect, Option, Record, Schema } from "effect";
 
 import { sealMember } from "#/crypto/index.server";
-import { db, role } from "#/db/index.server";
+import { query, role } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import { guildKeys } from "./scenario.test.support.ts";
 import { guildStore } from "./store-stub.server.ts";
@@ -40,7 +41,7 @@ export const seedMembers = ({
   members,
   roleNames,
   updatedAt,
-}: MemberSeed): Effect.Effect<void> =>
+}: MemberSeed): Effect.Effect<void, never, Database> =>
   Effect.gen(function* seed() {
     const { key } = yield* guildKeys(guildId);
     const sealRow = ({
@@ -77,6 +78,6 @@ export const seedMembers = ({
       }),
     );
     for (const [id, name] of Record.toEntries(roleNames)) {
-      yield* Effect.promise(() => db.update(role).set({ name }).where(eq(role.id, id)));
+      yield* query((db) => db.update(role).set({ name }).where(eq(role.id, id)));
     }
   });

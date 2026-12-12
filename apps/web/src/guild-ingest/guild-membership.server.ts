@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { Array, Config, ConfigProvider, Effect, Option, pipe } from "effect";
 
 import { FREE_GUILD_LIMIT } from "#/config";
-import { db, guild, listGuildIds } from "#/db/index.server";
+import { query, guild, listGuildIds } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { getBotUserId, leaveGuild, listBotGuilds } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 
@@ -49,15 +50,15 @@ const leaveOverLimit = (rejected: readonly string[]): Effect.Effect<void> =>
     { concurrency: 1, discard: true },
   );
 
-export const forgetGuild = (guildId: string): Effect.Effect<void> =>
+export const forgetGuild = (guildId: string): Effect.Effect<void, never, Database> =>
   forgetGuildMessages(guildId).pipe(
-    Effect.andThen(Effect.promise(() => db.delete(guild).where(eq(guild.id, guildId)))),
+    Effect.andThen(query((db) => db.delete(guild).where(eq(guild.id, guildId)))),
   );
 
 const removeDepartedGuilds = (
   current: readonly string[],
   stored: readonly string[],
-): Effect.Effect<void> =>
+): Effect.Effect<void, never, Database> =>
   Effect.forEach(
     pipe(
       stored,
@@ -75,8 +76,8 @@ export type Membership = Readonly<{
   known: readonly string[];
 }>;
 
-export const reconcileMembership: Effect.Effect<Membership, DiscordRequestError> = Effect.gen(
-  function* reconcileMembership() {
+export const reconcileMembership: Effect.Effect<Membership, DiscordRequestError, Database> =
+  Effect.gen(function* reconcileMembership() {
     const { botGuilds, stored, botUserId } = yield* Effect.all(
       { botGuilds: listBotGuilds, stored: listGuildIds, botUserId: getBotUserId },
       { concurrency: "unbounded" },
@@ -105,5 +106,4 @@ export const reconcileMembership: Effect.Effect<Membership, DiscordRequestError>
         Array.filter((id) => stored.includes(id)),
       ),
     };
-  },
-);
+  });

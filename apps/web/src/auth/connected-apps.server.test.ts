@@ -3,13 +3,16 @@ import { DateTime, Effect, Option } from "effect";
 import { expect } from "vite-plus/test";
 
 import {
-  db,
+  atomic,
+  query,
   oauthAccessToken,
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
   user,
 } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { disconnectApp, listConnectedApps } from "./connected-apps.server.ts";
 
@@ -27,53 +30,54 @@ const DATES = { connectedAt: CONNECTED_AT.getTime(), updatedAt: REFRESHED_AT.get
 /** @hime5 web.test.shared.auth.connected-apps-server.grant */
 type Grant = Readonly<{ userId: string; clientId: string }>;
 
-const seedUser = (id: string): Effect.Effect<void> =>
-  Effect.promise(() =>
+const seedUser = (id: string): Effect.Effect<void, never, Database> =>
+  query((db) =>
     db.insert(user).values({ id, name: id, email: `${id}@users.discord.invalid` }),
   ).pipe(Effect.asVoid);
 
-const seedClient = (clientId: string, name: Option.Option<string>): Effect.Effect<void> =>
-  Effect.promise(() =>
+const seedClient = (
+  clientId: string,
+  name: Option.Option<string>,
+): Effect.Effect<void, never, Database> =>
+  query((db) =>
     db
       .insert(oauthClient)
       .values({ id: clientId, clientId, name: Option.getOrNull(name), redirectUris: [] }),
   ).pipe(Effect.asVoid);
 
-const seedGrant = ({ userId, clientId }: Grant): Effect.Effect<void> => {
+const seedGrant = ({ userId, clientId }: Grant): Effect.Effect<void, never, Database> => {
   const id = `${userId}-${clientId}`;
-  return Effect.promise(() =>
-    db.batch([
-      db
-        .insert(oauthConsent)
-        .values({ id, clientId, userId, scopes: SCOPES, createdAt: CONNECTED_AT }),
-      db.insert(oauthRefreshToken).values({
-        id: `${id}-old`,
-        token: `refresh-${id}-old`,
-        clientId,
-        userId,
-        scopes: SCOPES,
-        createdAt: OLDER_REFRESH_AT,
-      }),
-      db.insert(oauthRefreshToken).values({
-        id,
-        token: `refresh-${id}`,
-        clientId,
-        userId,
-        scopes: SCOPES,
-        createdAt: REFRESHED_AT,
-      }),
-      db
-        .insert(oauthAccessToken)
-        .values({ id, token: `access-${id}`, clientId, userId, refreshId: id, scopes: SCOPES }),
-    ]),
-  ).pipe(Effect.asVoid);
+  return atomic((db) => [
+    db
+      .insert(oauthConsent)
+      .values({ id, clientId, userId, scopes: SCOPES, createdAt: CONNECTED_AT }),
+    db.insert(oauthRefreshToken).values({
+      id: `${id}-old`,
+      token: `refresh-${id}-old`,
+      clientId,
+      userId,
+      scopes: SCOPES,
+      createdAt: OLDER_REFRESH_AT,
+    }),
+    db.insert(oauthRefreshToken).values({
+      id,
+      token: `refresh-${id}`,
+      clientId,
+      userId,
+      scopes: SCOPES,
+      createdAt: REFRESHED_AT,
+    }),
+    db
+      .insert(oauthAccessToken)
+      .values({ id, token: `access-${id}`, clientId, userId, refreshId: id, scopes: SCOPES }),
+  ]).pipe(Effect.asVoid);
 };
 
 /** @hime5 web.test.shared.auth.connected-apps-server.token-count */
 const tokenCount = Effect.all(
   {
-    refresh: Effect.promise(() => db.select().from(oauthRefreshToken)),
-    access: Effect.promise(() => db.select().from(oauthAccessToken)),
+    refresh: query((db) => db.select().from(oauthRefreshToken)),
+    access: query((db) => db.select().from(oauthAccessToken)),
   },
   { concurrency: 1 },
 ).pipe(Effect.map(({ refresh, access }) => ({ refresh: refresh.length, access: access.length })));
@@ -91,10 +95,10 @@ it.effect("lists the apps a user connected, named by the client", () =>
       { clientId: "claude", name: "Claude", ...DATES },
       { clientId: "nameless", name: "nameless", ...DATES },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
-const seedGrants = (grants: readonly Grant[]): Effect.Effect<void> =>
+const seedGrants = (grants: readonly Grant[]): Effect.Effect<void, never, Database> =>
   Effect.forEach(grants, seedGrant, { concurrency: 1, discard: true });
 
 it.effect("disconnects one app of one user and keeps every other grant", () =>
@@ -122,5 +126,5 @@ it.effect("disconnects one app of one user and keeps every other grant", () =>
       u4: [{ clientId: "claude-2", name: "Claude", ...DATES }],
       tokens: { refresh: 8, access: 4 },
     });
-  }),
+  }).pipe(withDatabase),
 );

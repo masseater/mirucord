@@ -1,4 +1,3 @@
-import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import {
   ChannelType,
   OverwriteType,
@@ -11,7 +10,9 @@ import { Array, DateTime, Effect, Option, pipe, Record } from "effect";
 import { http, HttpResponse } from "msw";
 
 import { createGuildKey, openGuildKeys, sealMessage } from "#/crypto/index.server";
-import { channel, db, guild, ingestConsent, role } from "#/db/index.server";
+import { channel, query, guild, ingestConsent, role } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import { runTraced } from "#/observability/index.server";
 
 import { indexTokens } from "./search-tokens.server.ts";
 import { guildStore } from "./store-stub.server.ts";
@@ -230,11 +231,15 @@ const ingestedProgress = (
   };
 };
 
-const seedConsent = ({ id, consent, channels }: ScenarioGuild): Effect.Effect<void> => {
+const seedConsent = ({
+  id,
+  consent,
+  channels,
+}: ScenarioGuild): Effect.Effect<void, never, Database> => {
   if (consent === "notConsented") {
     return Effect.void;
   }
-  return Effect.promise(() =>
+  return query((db) =>
     db.insert(ingestConsent).values({
       guildId: id,
       state: consent,
@@ -248,10 +253,10 @@ const seedConsent = ({ id, consent, channels }: ScenarioGuild): Effect.Effect<vo
   ).pipe(Effect.asVoid);
 };
 
-const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
+const seedGuild = (seed: ScenarioGuild): Effect.Effect<void, never, Database> =>
   Effect.gen(function* seedRows() {
     const wrappedKey = yield* createGuildKey;
-    yield* Effect.promise(() =>
+    yield* query((db) =>
       db.insert(guild).values({
         id: seed.id,
         name: `guild ${seed.id}`,
@@ -260,7 +265,7 @@ const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
         joinedAt: SEEDED_AT,
       }),
     );
-    yield* Effect.promise(() =>
+    yield* query((db) =>
       db.insert(role).values(
         pipe(
           Record.toEntries(seed.roles),
@@ -272,7 +277,7 @@ const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
         ),
       ),
     );
-    yield* Effect.promise(() =>
+    yield* query((db) =>
       db.insert(channel).values(
         pipe(
           seed.channels,
@@ -297,8 +302,8 @@ const seedGuild = (seed: ScenarioGuild): Effect.Effect<void> =>
 
 export const guildKeys = (
   guildId: string,
-): Effect.Effect<Effect.Success<ReturnType<typeof openGuildKeys>>> =>
-  Effect.promise(() =>
+): Effect.Effect<Effect.Success<ReturnType<typeof openGuildKeys>>, never, Database> =>
+  query((db) =>
     db.select({ wrappedKey: guild.wrappedKey }).from(guild).where(eq(guild.id, guildId)),
   ).pipe(
     Effect.map((rows) => Option.getOrThrow(Array.head(rows))),
@@ -306,4 +311,4 @@ export const guildKeys = (
   );
 
 export const seedScenario = (): Promise<void> =>
-  run(Effect.forEach(GUILDS, seedGuild, { concurrency: 1, discard: true }));
+  runTraced(Effect.forEach(GUILDS, seedGuild, { concurrency: 1, discard: true }));

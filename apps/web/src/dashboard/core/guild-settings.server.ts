@@ -1,5 +1,6 @@
 import { Array, Effect, Option, pipe } from "effect";
 
+import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { SCOPE_OF_CONSENT, guildIngestOf } from "#/guild-ingest";
 import type { GuildIngest } from "#/guild-ingest";
@@ -33,7 +34,9 @@ export type GuildSettings = Readonly<{
 const countMessages = (guildId: string): Effect.Effect<number> =>
   Effect.promise(() => guildStore(guildId).count());
 
-export const loadConsentedChannels = (guildId: string): Effect.Effect<ConsentedChannels> =>
+export const loadConsentedChannels = (
+  guildId: string,
+): Effect.Effect<ConsentedChannels, never, Database> =>
   loadConsentDetail(guildId).pipe(
     Effect.flatMap((consent) =>
       loadChannels({ guildId, scope: SCOPE_OF_CONSENT[consent.status] }).pipe(
@@ -44,7 +47,7 @@ export const loadConsentedChannels = (guildId: string): Effect.Effect<ConsentedC
 
 export const guildSettings = (
   membership: GuildMembership,
-): Effect.Effect<Option.Option<GuildSettings>, DiscordRequestError> =>
+): Effect.Effect<Option.Option<GuildSettings>, DiscordRequestError, Database> =>
   managedGuild(membership).pipe(
     Effect.flatMap(
       Option.match({

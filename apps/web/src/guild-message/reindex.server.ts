@@ -4,6 +4,7 @@ import { Array, Effect, Option } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
 import { wrappedKeyOf } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 
 import { guildMessage } from "./guild-message.schema.ts";
 import { SEQUENTIAL } from "./search-layout.ts";
@@ -61,7 +62,7 @@ const storeTokens = (store: DrizzleSqliteDODatabase, indexed: readonly Reindexed
   }
 };
 
-export const reindexMissing = (reindexing: Reindexing): Effect.Effect<boolean> => {
+export const reindexMissing = (reindexing: Reindexing): Effect.Effect<boolean, never, Database> => {
   const { store, guildId } = reindexing;
   const rows = missingRows(store);
   if (Array.isReadonlyArrayEmpty(rows)) {

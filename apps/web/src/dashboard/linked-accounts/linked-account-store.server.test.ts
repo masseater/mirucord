@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { Effect, Option } from "effect";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { db, linkedAccount } from "#/db/index.server";
+import { query, linkedAccount } from "#/db/index.server";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import {
   ACCESS_TOKEN,
@@ -37,7 +38,7 @@ afterAll(() => {
 });
 
 /** @hime5 web.test.features.dashboard.linked-accounts.api.linked-account-store-server.published-rows */
-const publishedRows = Effect.promise(() =>
+const publishedRows = query((db) =>
   db
     .select({ type: linkedAccount.type, name: linkedAccount.name })
     .from(linkedAccount)
@@ -73,7 +74,7 @@ it.effect("offers only public connections, publishes the chosen ones and lets th
       revoked: [ACCESS_TOKEN],
       after: { status: "idle", published: [{ type: "github", name: "alice", verified: true }] },
     });
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("removes everything when the owner withdraws", () =>
@@ -82,5 +83,5 @@ it.effect("removes everything when the owner withdraws", () =>
     const rows = yield* publishedRows;
 
     expect(rows).toStrictEqual([]);
-  }),
+  }).pipe(withDatabase),
 );

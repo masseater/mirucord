@@ -1,6 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect, Option, Schema, pipe } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { MessageOutput } from "#/guild-message/index.server";
 import { errorResult, Limit, limitOf, structuredResult, toolRegistration } from "#/mcp";
 import { IngestOutput, PendingChannelOutput } from "#/scope";
@@ -50,7 +51,7 @@ type Output = typeof ReadMessagesOutput.Type;
 /** @hime5 web.features.read-messages.api.read-messages-server.reading */
 type Reading = Readonly<{
   channelId: Option.Option<string>;
-  read: (channelIds: readonly string[]) => Effect.Effect<Output["messages"]>;
+  read: (channelIds: readonly string[]) => Effect.Effect<Output["messages"], never, Database>;
   progress: (channelIds: readonly string[]) => Omit<Output, "messages">;
 }>;
 
@@ -65,7 +66,7 @@ type Request = Readonly<{
 const readWithin = (
   scope: GuildScope,
   { channelId, read, progress }: Reading,
-): Effect.Effect<CallToolResult> =>
+): Effect.Effect<CallToolResult, never, Database> =>
   withChannel({ scope, channelId })((channelIds) =>
     read(channelIds).pipe(
       Effect.flatMap((messages) =>

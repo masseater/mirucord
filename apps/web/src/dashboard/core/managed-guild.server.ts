@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
-import { db, guild, ingestConsent, loadRoleField } from "#/db/index.server";
+import { query, guild, ingestConsent, loadRoleField } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { findMember, keepWhereMember } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { guildIngestOf, SCOPE_OF_CONSENT } from "#/guild-ingest";
@@ -26,11 +27,12 @@ export const managedGuild = ({
   userId,
 }: GuildMembership): Effect.Effect<
   Option.Option<Readonly<{ name: string }>>,
-  DiscordRequestError
+  DiscordRequestError,
+  Database
 > =>
   Effect.all(
     {
-      stored: Effect.promise(() =>
+      stored: query((db) =>
         db
           .select({ name: guild.name, ownerId: guild.ownerId })
           .from(guild)
@@ -62,15 +64,18 @@ export const whenManaged = <Value, const Denied, Failure>({
 }: Readonly<{
   membership: GuildMembership;
   denied: Denied;
-  use: (managed: Readonly<{ name: string }>) => Effect.Effect<Value, Failure>;
-}>): Effect.Effect<Value | Denied, Failure | DiscordRequestError> =>
+  use: (managed: Readonly<{ name: string }>) => Effect.Effect<Value, Failure, Database>;
+}>): Effect.Effect<Value | Denied, Failure | DiscordRequestError, Database> =>
   managedGuild(membership).pipe(
-    Effect.flatMap((managed): Effect.Effect<Value | Denied, Failure> =>
+    Effect.flatMap((managed): Effect.Effect<Value | Denied, Failure, Database> =>
       Option.match(managed, { onNone: () => Effect.succeed(denied), onSome: use }),
     ),
   );
 
-const managedIngest = (guildId: string, consent: GuildConsent): Effect.Effect<GuildIngest> =>
+const managedIngest = (
+  guildId: string,
+  consent: GuildConsent,
+): Effect.Effect<GuildIngest, never, Database> =>
   loadChannels({
     guildId,
     scope: SCOPE_OF_CONSENT[consent],
@@ -86,8 +91,10 @@ const managedIngest = (guildId: string, consent: GuildConsent): Effect.Effect<Gu
     ),
   );
 
-export const listManagedGuilds = (userId: string): Effect.Effect<readonly ManagedGuild[]> =>
-  Effect.promise(() =>
+export const listManagedGuilds = (
+  userId: string,
+): Effect.Effect<readonly ManagedGuild[], never, Database> =>
+  query((db) =>
     db
       .select({ id: guild.id, icon: guild.icon, consent: ingestConsent.state })
       .from(guild)

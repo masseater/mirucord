@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { Array, Effect, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { purgeChannel } from "#/guild-ingest/index.server";
 
@@ -17,8 +18,11 @@ export type PurgeResult =
   | Readonly<{ status: "forbidden" }>
   | Readonly<{ status: "notPaused" }>;
 
-const findHidden = ({ guildId, channelId }: PurgeRequest): Effect.Effect<boolean> =>
-  Effect.promise(() =>
+const findHidden = ({
+  guildId,
+  channelId,
+}: PurgeRequest): Effect.Effect<boolean, never, Database> =>
+  query((db) =>
     db
       .select({ id: channel.id })
       .from(channel)
@@ -31,13 +35,13 @@ const findHidden = ({ guildId, channelId }: PurgeRequest): Effect.Effect<boolean
       ),
   ).pipe(Effect.map(Array.isReadonlyArrayNonEmpty));
 
-const purgeIfHidden = (request: PurgeRequest): Effect.Effect<PurgeResult> =>
+const purgeIfHidden = (request: PurgeRequest): Effect.Effect<PurgeResult, never, Database> =>
   findHidden(request).pipe(
     Effect.flatMap((hidden) => {
       if (!hidden) {
         return Effect.succeed<PurgeResult>({ status: "notPaused" });
       }
-      return Effect.promise(() =>
+      return query((db) =>
         db
           .select({ id: channel.id })
           .from(channel)
@@ -67,7 +71,7 @@ const purgeIfHidden = (request: PurgeRequest): Effect.Effect<PurgeResult> =>
 
 export const purgePausedChannel = (
   request: PurgeRequest,
-): Effect.Effect<PurgeResult, DiscordRequestError> =>
+): Effect.Effect<PurgeResult, DiscordRequestError, Database> =>
   whenManaged({
     membership: request,
     denied: { status: "forbidden" },

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { accessOf } from "./bot-access.server.ts";
@@ -13,10 +14,10 @@ import type { ChannelRef } from "./message-rows.server.ts";
 /** @hime5 web.shared.guild-ingest.purge-channel-server.cleared */
 const CLEARED = Option.getOrNull(Option.none<string>());
 
-export const purgeChannel = (ref: ChannelRef): Effect.Effect<void> =>
+export const purgeChannel = (ref: ChannelRef): Effect.Effect<void, never, Database> =>
   forgetChannelMessages(ref).pipe(
     Effect.andThen(
-      Effect.promise(() =>
+      query((db) =>
         db
           .update(channel)
           .set({ newestMessageId: CLEARED, oldestMessageId: CLEARED, backfill: "pending" })
@@ -29,11 +30,11 @@ export const purgeChannel = (ref: ChannelRef): Effect.Effect<void> =>
 export const purgeOutOfScope = ({
   guildId,
   scope,
-}: Readonly<{ guildId: string; scope: ConsentScope }>): Effect.Effect<void> =>
+}: Readonly<{ guildId: string; scope: ConsentScope }>): Effect.Effect<void, never, Database> =>
   Effect.all(
     {
       stored: Effect.promise(() => guildStore(guildId).channels()),
-      channels: Effect.promise(() =>
+      channels: query((db) =>
         db
           .select({
             id: channel.id,

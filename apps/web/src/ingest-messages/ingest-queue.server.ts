@@ -1,5 +1,6 @@
 import { Cause, Effect, Exit, Option, Schema } from "effect";
 
+import type { Database } from "#/db/index.server";
 import { INGEST_MAX_RETRIES, QueueJobSchema } from "#/guild-ingest";
 import type { QueueJob } from "#/guild-ingest";
 import { abandonWithdrawal, withdrawGuild } from "#/guild-ingest/index.server";
@@ -27,7 +28,7 @@ const UNENCODABLE_BODY = "(body is not JSON)";
 /** @hime5 web.features.ingest-messages.api.ingest-queue-server.job-error */
 type JobError = Effect.Error<ReturnType<typeof ingestChannel>> | GuildDataRemainsError;
 
-const runJob = (job: QueueJob): Effect.Effect<void, JobError> => {
+const runJob = (job: QueueJob): Effect.Effect<void, JobError, Database> => {
   if (!("kind" in job)) {
     return ingestChannel(job);
   }
@@ -43,17 +44,20 @@ const runJob = (job: QueueJob): Effect.Effect<void, JobError> => {
   return withdrawGuild(job.guildId);
 };
 
-const undoJob = (job: QueueJob): Effect.Effect<void> => {
+const undoJob = (job: QueueJob): Effect.Effect<void, never, Database> => {
   if ("kind" in job && job.kind === "withdraw") {
     return abandonWithdrawal(job.guildId);
   }
   return Effect.void;
 };
 
-const undoDelivery = (body: unknown): Effect.Effect<void> =>
+const undoDelivery = (body: unknown): Effect.Effect<void, never, Database> =>
   decodeJob(body).pipe(Effect.flatMap(undoJob), Effect.ignore);
 
-const giveUpOrRetry = (delivery: QueueDelivery, cause: Cause.Cause<unknown>): Effect.Effect<void> =>
+const giveUpOrRetry = (
+  delivery: QueueDelivery,
+  cause: Cause.Cause<unknown>,
+): Effect.Effect<void, never, Database> =>
   Option.match(
     Option.liftPredicate(delivery, ({ attempts }) => attempts > INGEST_MAX_RETRIES),
     {
@@ -73,7 +77,7 @@ const giveUpOrRetry = (delivery: QueueDelivery, cause: Cause.Cause<unknown>): Ef
     }),
   );
 
-const processDelivery = (delivery: QueueDelivery): Effect.Effect<void> =>
+const processDelivery = (delivery: QueueDelivery): Effect.Effect<void, never, Database> =>
   decodeJob(delivery.body).pipe(
     Effect.flatMap(runJob),
     Effect.exit,
@@ -95,5 +99,7 @@ const processDelivery = (delivery: QueueDelivery): Effect.Effect<void> =>
     ),
   );
 
-export const ingestDeliveries = (deliveries: readonly QueueDelivery[]): Effect.Effect<void> =>
+export const ingestDeliveries = (
+  deliveries: readonly QueueDelivery[],
+): Effect.Effect<void, never, Database> =>
   Effect.forEach(deliveries, processDelivery, { concurrency: 1, discard: true });

@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
-import { channel, db, guild, ingestConsent, loadRoleField } from "#/db/index.server";
+import { channel, query, guild, ingestConsent, loadRoleField } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { findMember, keepWhereMember } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { visibleChannelIds } from "#/permissions";
@@ -38,8 +39,8 @@ export type GuildScope = Readonly<{
   visible: readonly string[];
 }>;
 
-const loadChannels = (guildId: string): Effect.Effect<readonly StoredChannel[]> =>
-  Effect.promise(() =>
+const loadChannels = (guildId: string): Effect.Effect<readonly StoredChannel[], never, Database> =>
+  query((db) =>
     db
       .select({
         id: channel.id,
@@ -65,7 +66,7 @@ const loadChannels = (guildId: string): Effect.Effect<readonly StoredChannel[]> 
     ),
   );
 
-const loadConsent = (guildId: string): Effect.Effect<Consent> =>
+const loadConsent = (guildId: string): Effect.Effect<Consent, never, Database> =>
   loadConsentDetail(guildId).pipe(
     Effect.map(({ status }): Consent => {
       if (status === "granted") {
@@ -75,8 +76,8 @@ const loadConsent = (guildId: string): Effect.Effect<Consent> =>
     }),
   );
 
-const loadGuild = (guildId: string): Effect.Effect<Option.Option<StoredGuild>> =>
-  Effect.promise(() =>
+const loadGuild = (guildId: string): Effect.Effect<Option.Option<StoredGuild>, never, Database> =>
+  query((db) =>
     db
       .select({
         name: guild.name,
@@ -124,7 +125,8 @@ export const resolveScope = ({
   discordUserId,
 }: Readonly<{ guildId: string; discordUserId: string }>): Effect.Effect<
   Option.Option<GuildScope>,
-  DiscordRequestError
+  DiscordRequestError,
+  Database
 > =>
   loadGuild(guildId).pipe(
     Effect.flatMap(
@@ -143,8 +145,8 @@ const consentOf = (granted: string | null): Consent =>
 
 export const readableGuilds = (
   discordUserId: string,
-): Effect.Effect<readonly ReadableGuild[], DiscordRequestError> =>
-  Effect.promise(() =>
+): Effect.Effect<readonly ReadableGuild[], DiscordRequestError, Database> =>
+  query((db) =>
     db
       .select({
         guildId: guild.id,

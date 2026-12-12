@@ -6,13 +6,15 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import {
   consentedGuild,
   putMessages,
   storedIdsIn,
   storedMessage,
   TEXT_CHANNEL,
+  withDatabase,
 } from "#/test-support/index.test.support";
 
 import { ingestChannel } from "./ingest-channel.server.ts";
@@ -54,9 +56,9 @@ const fullPage = (start: number): readonly unknown[] =>
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.network */
 const network = setupNetwork();
 
-const seed: Effect.Effect<void> = Effect.gen(function* seedChannel() {
+const seed: Effect.Effect<void, never, Database> = Effect.gen(function* seedChannel() {
   yield* consentedGuild({ guildId: GUILD, channelId: CHANNEL });
-  yield* Effect.promise(() =>
+  yield* query((db) =>
     db.insert(channel).values({
       id: CHANNEL,
       guildId: GUILD,
@@ -80,7 +82,7 @@ const storedIds = storedIdsIn({ guildId: GUILD, channelId: CHANNEL }).pipe(
 
 beforeAll(() => {
   network.enable();
-  return Effect.runPromise(seed);
+  return Effect.runPromise(seed.pipe(withDatabase));
 });
 
 afterEach(() => {
@@ -103,7 +105,7 @@ it.effect("forgets a stored message missing from a channel's whole latest histor
 
     expect(stored.has(DELETED)).toBe(false);
     expect(stored.has(KEPT)).toBe(true);
-  }),
+  }).pipe(withDatabase),
 );
 
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.backfilling */
@@ -118,7 +120,7 @@ const BACKFILL_PAGES = 5;
 const STALE_CURSOR = String(OLDER_START - PAGE_SIZE * (BACKFILL_PAGES - UNIT));
 
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.seed-backfilling */
-const seedBackfilling = Effect.promise(() =>
+const seedBackfilling = query((db) =>
   db.insert(channel).values({
     id: BACKFILLING,
     guildId: GUILD,
@@ -146,7 +148,7 @@ const answerHistory = (): void => {
 };
 
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.saved-oldest */
-const savedOldest = Effect.promise(() =>
+const savedOldest = query((db) =>
   db.select({ oldest: channel.oldestMessageId }).from(channel).where(eq(channel.id, BACKFILLING)),
 ).pipe(Effect.map((rows) => Option.flatMapNullishOr(Array.head(rows), ({ oldest }) => oldest)));
 
@@ -168,7 +170,7 @@ it.effect("queues the next run of a channel whose history is still pending", () 
         },
       },
     ]);
-  }),
+  }).pipe(withDatabase),
 );
 
 it.effect("drops a queued run whose history was already advanced by another run", () =>
@@ -181,5 +183,5 @@ it.effect("drops a queued run whose history was already advanced by another run"
 
     expect(oldest).toStrictEqual(before);
     expect(sendBatch).not.toHaveBeenCalled();
-  }),
+  }).pipe(withDatabase),
 );

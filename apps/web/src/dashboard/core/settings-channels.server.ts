@@ -2,7 +2,8 @@ import type { ChannelType } from "discord-api-types/v10";
 import { eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { CATEGORY_TYPES } from "#/discord";
 import type { ChannelKind } from "#/discord";
 import { forumRowOf, ingestOf, kindOf, LISTED_TYPES } from "#/guild-ingest";
@@ -83,8 +84,12 @@ const settingsChannelOf = (
 export const loadChannels = ({
   guildId,
   scope,
-}: Readonly<{ guildId: string; scope: ConsentScope }>): Effect.Effect<SettingsChannels> =>
-  Effect.promise(() =>
+}: Readonly<{ guildId: string; scope: ConsentScope }>): Effect.Effect<
+  SettingsChannels,
+  never,
+  Database
+> =>
+  query((db) =>
     db
       .select({
         id: channel.id,

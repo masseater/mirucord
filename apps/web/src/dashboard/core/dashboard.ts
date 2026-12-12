@@ -1,10 +1,10 @@
-import { run } from "@r_masseater/masseater-utils/workers-tracing/effect";
 import { queryOptions } from "@tanstack/react-query";
 import type { DataTag, UnusedSkipTokenOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { Array, Duration, Option, pipe, Schema } from "effect";
 
 import type { GuildIngest } from "#/guild-ingest";
+import { runTraced } from "#/observability/index.server";
 
 import { disconnectFor, eraseMessagesFor, loadDashboard } from "./dashboard.server.ts";
 import type { Dashboard, DisconnectResult, EraseResult } from "./dashboard.server.ts";
@@ -59,27 +59,27 @@ const ConsentInputSchema = Schema.Struct({
   noticeChannelId: Schema.String,
 });
 
-const getDashboard = createServerFn({ method: "GET" }).handler(() => run(loadDashboard));
+const getDashboard = createServerFn({ method: "GET" }).handler(() => runTraced(loadDashboard));
 
 const getGuildPage = createServerFn({ method: "GET" })
   .validator(Schema.toStandardSchemaV1(GuildInput))
-  .handler(({ data }) => run(loadGuildPage(data.guildId)));
+  .handler(({ data }) => runTraced(loadGuildPage(data.guildId)));
 
 const getForumPosts = createServerFn({ method: "GET" })
   .validator(Schema.toStandardSchemaV1(ChannelInput))
-  .handler(({ data }) => run(loadForumPosts(data)));
+  .handler(({ data }) => runTraced(loadForumPosts(data)));
 
 const postConsent = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(ConsentInputSchema))
-  .handler(({ data }) => run(consentTo(data)));
+  .handler(({ data }) => runTraced(consentTo(data)));
 
 const postRevoke = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(GuildInput))
-  .handler(({ data }) => run(revokeFor(data.guildId)));
+  .handler(({ data }) => runTraced(revokeFor(data.guildId)));
 
 const postPurge = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(ChannelInput))
-  .handler(({ data }) => run(purgeFor(data)));
+  .handler(({ data }) => runTraced(purgeFor(data)));
 
 /** @hime5 web.shared.dashboard.dashboard.dashboard-query */
 export const dashboardQuery = queryOptions({
@@ -123,14 +123,14 @@ export const withdrawConsent = (guildId: string): Promise<RevokeResult | SignedO
 
 const postDisconnect = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(AppInput))
-  .handler(({ data }) => run(disconnectFor(data.clientId)));
+  .handler(({ data }) => runTraced(disconnectFor(data.clientId)));
 
 export const disconnectConnectedApp = (clientId: string): Promise<DisconnectResult> =>
   postDisconnect({ data: { clientId } });
 
 const postEraseMessages = createServerFn({ method: "POST" })
   .validator(Schema.toStandardSchemaV1(GuildInput))
-  .handler(({ data }) => run(eraseMessagesFor(data.guildId)));
+  .handler(({ data }) => runTraced(eraseMessagesFor(data.guildId)));
 
 export const eraseMyMessages = (guildId: string): Promise<EraseResult | SignedOut> =>
   postEraseMessages({ data: { guildId } });

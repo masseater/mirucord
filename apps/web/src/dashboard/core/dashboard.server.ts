@@ -2,6 +2,7 @@ import { Array, Effect, pipe } from "effect";
 
 import { disconnectApp, listConnectedApps } from "#/auth/index.server";
 import type { ConnectedApp } from "#/auth/index.server";
+import type { Database } from "#/db/index.server";
 import { botInviteUrl } from "#/discord/index.server";
 import { readableGuilds } from "#/scope/index.server";
 
@@ -39,7 +40,7 @@ export type Dashboard =
 /** @hime5 web.shared.dashboard.dashboard-server.disconnect-result */
 export type DisconnectResult = SignedOut | Readonly<{ status: "disconnected" }>;
 
-const listReadable = (discordUserId: string): Effect.Effect<GuildListing> =>
+const listReadable = (discordUserId: string): Effect.Effect<GuildListing, never, Database> =>
   readableGuilds(discordUserId).pipe(
     Effect.map((guilds): GuildListing => ({
       status: "ready",
@@ -56,32 +57,35 @@ const listReadable = (discordUserId: string): Effect.Effect<GuildListing> =>
     ),
   );
 
-export const loadDashboard: Effect.Effect<Dashboard> = withSignedInAccount((user) =>
-  Effect.all(
-    {
-      guilds: listManagedGuilds(user.discordUserId),
-      readable: listReadable(user.discordUserId),
-      apps: listConnectedApps(user.userId),
-    },
-    { concurrency: "unbounded" },
-  ).pipe(
-    Effect.map((parts): Dashboard => ({
-      status: "ready",
-      name: user.name,
-      inviteUrl: botInviteUrl(),
-      ...parts,
-    })),
-  ),
+export const loadDashboard: Effect.Effect<Dashboard, never, Database> = withSignedInAccount(
+  (user) =>
+    Effect.all(
+      {
+        guilds: listManagedGuilds(user.discordUserId),
+        readable: listReadable(user.discordUserId),
+        apps: listConnectedApps(user.userId),
+      },
+      { concurrency: "unbounded" },
+    ).pipe(
+      Effect.map((parts): Dashboard => ({
+        status: "ready",
+        name: user.name,
+        inviteUrl: botInviteUrl(),
+        ...parts,
+      })),
+    ),
 );
 
-export const disconnectFor = (clientId: string): Effect.Effect<DisconnectResult> =>
+export const disconnectFor = (clientId: string): Effect.Effect<DisconnectResult, never, Database> =>
   withSignedInAccount(({ userId }) =>
     disconnectApp({ userId, clientId }).pipe(
       Effect.as<DisconnectResult>({ status: "disconnected" }),
     ),
   );
 
-export const eraseMessagesFor = (guildId: string): Effect.Effect<EraseResult | SignedOut> =>
+export const eraseMessagesFor = (
+  guildId: string,
+): Effect.Effect<EraseResult | SignedOut, never, Database> =>
   withSignedInUser((authorId) => eraseOwnMessages({ guildId, authorId }));
 
 export type { EraseResult } from "./erase-own-messages.server.ts";

@@ -20,6 +20,7 @@ import {
 } from "#/guild-message/index.test.support";
 import type { ToolOutcome } from "#/mcp/index.test.support";
 import { resolveScope } from "#/scope/index.test.support";
+import { withDatabase } from "#/test-support/index.test.support";
 
 import { registerReadMessages } from "./read-messages.server.ts";
 import { readMessages } from "./stored-messages.server.ts";
@@ -84,6 +85,7 @@ const readPastChannelCheck = (
       ),
     ),
     Effect.orDie,
+    withDatabase,
   );
 
 it.effect("keeps unreadable and foreign messages out of a read past the channel check", () =>

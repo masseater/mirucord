@@ -3,8 +3,8 @@ import type { SQL } from "drizzle-orm";
 import { Array, Boolean, DateTime, Effect, Number, Option } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
-import { BACKFILL, channel, db, guild, ingestConsent } from "#/db/index.server";
-import type { Backfill } from "#/db/index.server";
+import { BACKFILL, channel, query, guild, ingestConsent } from "#/db/index.server";
+import type { Backfill, Database } from "#/db/index.server";
 import { FORBIDDEN } from "#/discord/index.server";
 import type { DiscordMessage } from "#/discord/index.server";
 import type { IngestJob } from "#/guild-ingest";
@@ -43,8 +43,10 @@ type ChannelProgress = Readonly<{
 const backfillAfter = (page: readonly DiscordMessage[]): Backfill =>
   Boolean.match(isFullPage(page), { onTrue: () => "pending", onFalse: () => "done" });
 
-const loadProgress = (job: IngestJob): Effect.Effect<Option.Option<ChannelProgress>> =>
-  Effect.promise(() =>
+const loadProgress = (
+  job: IngestJob,
+): Effect.Effect<Option.Option<ChannelProgress>, never, Database> =>
+  query((db) =>
     db
       .select({
         wrappedKey: guild.wrappedKey,
@@ -68,7 +70,7 @@ const pageForward = (
   target: StoreTarget,
   stopAt: string,
   { cursor, remaining }: Cursor,
-): Effect.Effect<Option.Option<string>, IngestError> =>
+): Effect.Effect<Option.Option<string>, IngestError, Database> =>
   fetchAndStore({ target, request: { direction: "after", cursor } }).pipe(
     Effect.flatMap((page) => {
       const next = Option.getOrElse(newestId(idsOf(page)), () => cursor);
@@ -86,7 +88,7 @@ const catchUp = (
   target: StoreTarget,
   frontier: string,
   latest: readonly DiscordMessage[],
-): Effect.Effect<string, IngestError> => {
+): Effect.Effect<string, IngestError, Database> => {
   const closed = Option.getOrElse(newestId(idsOf(latest)), () => frontier);
   const gapStart = oldestId(idsOf(latest)).pipe(
     Option.filter((oldest) => isFullPage(latest) && isNewerThan(oldest, frontier)),
@@ -103,7 +105,7 @@ const catchUp = (
 const pageBackward = (
   target: StoreTarget,
   { cursor, remaining }: Cursor,
-): Effect.Effect<History, IngestError> =>
+): Effect.Effect<History, IngestError, Database> =>
   fetchAndStore({ target, request: { direction: "before", cursor } }).pipe(
     Effect.flatMap((page) => {
       const history = {
@@ -124,7 +126,7 @@ const advanceNewest = (
   target: StoreTarget,
   progress: ChannelProgress,
   latest: readonly DiscordMessage[],
-): Effect.Effect<Option.Option<string>, IngestError> =>
+): Effect.Effect<Option.Option<string>, IngestError, Database> =>
   Option.match(Option.fromNullOr(progress.newest), {
     onNone: () => Effect.succeed(newestId(idsOf(latest))),
     onSome: (frontier) => Effect.asSome(catchUp(target, frontier, latest)),
@@ -134,7 +136,7 @@ const advanceOldest = (
   target: StoreTarget,
   progress: ChannelProgress,
   latest: readonly DiscordMessage[],
-): Effect.Effect<History, IngestError> => {
+): Effect.Effect<History, IngestError, Database> => {
   const oldest = Option.fromNullOr(progress.oldest);
   if (progress.backfill === BACKFILL.done) {
     return Effect.succeed({ oldest, backfill: BACKFILL.done });
@@ -165,8 +167,8 @@ const saveProgress = (
   job: IngestJob,
   previous: ChannelProgress,
   { newest, history }: Progress,
-): Effect.Effect<Saved> =>
-  Effect.promise(() =>
+): Effect.Effect<Saved, never, Database> =>
+  query((db) =>
     db
       .update(channel)
       .set({
@@ -199,7 +201,10 @@ const continueBackfill = (job: IngestJob, history: History): Effect.Effect<void>
   });
 };
 
-const ingestWith = (job: IngestJob, progress: ChannelProgress): Effect.Effect<void, IngestError> =>
+const ingestWith = (
+  job: IngestJob,
+  progress: ChannelProgress,
+): Effect.Effect<void, IngestError, Database> =>
   Effect.gen(function* ingest() {
     const target = { ...(yield* openGuildKeys(progress.wrappedKey)), job };
     const latest = yield* fetchAndStore({ target, request: { direction: "latest" } });
@@ -219,10 +224,10 @@ const isSuperseded = (job: IngestJob, progress: ChannelProgress): boolean =>
     ),
   );
 
-const pauseHidden = (job: IngestJob): Effect.Effect<void> =>
+const pauseHidden = (job: IngestJob): Effect.Effect<void, never, Database> =>
   DateTime.now.pipe(
     Effect.flatMap((now) =>
-      Effect.promise(() =>
+      query((db) =>
         db
           .update(channel)
           .set(columnsOf({ status: "hidden", since: now }))
@@ -233,10 +238,12 @@ const pauseHidden = (job: IngestJob): Effect.Effect<void> =>
     Effect.annotateLogs({ guildId: job.guildId, channelId: job.channelId }),
   );
 
-export const loadChannelKey = (job: IngestJob): Effect.Effect<Option.Option<string>> =>
+export const loadChannelKey = (
+  job: IngestJob,
+): Effect.Effect<Option.Option<string>, never, Database> =>
   loadProgress(job).pipe(Effect.map(Option.map(({ wrappedKey }) => wrappedKey)));
 
-export const ingestChannel = (job: IngestJob): Effect.Effect<void, IngestError> =>
+export const ingestChannel = (job: IngestJob): Effect.Effect<void, IngestError, Database> =>
   loadProgress(job).pipe(
     Effect.flatMap(
       Option.match({

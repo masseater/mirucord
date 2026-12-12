@@ -1,10 +1,10 @@
 import { asc, eq } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
 import { connectionsTokenOf, forgetConnectionsToken } from "#/auth/index.server";
 import type { TokenOwner } from "#/auth/index.server";
-import { db, linkedAccount } from "#/db/index.server";
+import { atomic, query, linkedAccount } from "#/db/index.server";
+import type { Batched, Database, DrizzleDatabase } from "#/db/index.server";
 import { listPublicConnections, revokeUserToken } from "#/discord/index.server";
 import type { PublicConnection } from "#/discord/index.server";
 
@@ -41,8 +41,10 @@ const isAmong =
   (key: ConnectionKey): boolean =>
     pipe(keys, Array.some(sameKey(key)));
 
-const readPublished = (userId: string): Effect.Effect<readonly PublicConnection[]> =>
-  Effect.promise(() =>
+const readPublished = (
+  userId: string,
+): Effect.Effect<readonly PublicConnection[], never, Database> =>
+  query((db) =>
     db
       .select({
         type: linkedAccount.type,
@@ -56,7 +58,7 @@ const readPublished = (userId: string): Effect.Effect<readonly PublicConnection[
 
 const discardToken =
   (owner: TokenOwner) =>
-  (accessToken: string): Effect.Effect<void> =>
+  (accessToken: string): Effect.Effect<void, never, Database> =>
     revokeUserToken(accessToken).pipe(
       Effect.catchTag("DiscordRequestError", () =>
         Effect.logWarning("Could not revoke connections token"),
@@ -78,7 +80,7 @@ const choicesOf =
 const choosingOf =
   (owner: TokenOwner) =>
   (published: readonly PublicConnection[]) =>
-  (accessToken: string): Effect.Effect<LinkedAccounts> =>
+  (accessToken: string): Effect.Effect<LinkedAccounts, never, Database> =>
     listPublicConnections(accessToken).pipe(
       Effect.map((available): LinkedAccounts => ({
         status: "choosing",
@@ -93,7 +95,9 @@ const choosingOf =
       ),
     );
 
-export const loadLinkedAccounts = (owner: TokenOwner): Effect.Effect<LinkedAccounts> =>
+export const loadLinkedAccounts = (
+  owner: TokenOwner,
+): Effect.Effect<LinkedAccounts, never, Database> =>
   Effect.all([readPublished(owner.userId), connectionsTokenOf(owner)], { concurrency: 1 }).pipe(
     Effect.flatMap(([published, token]) =>
       Option.match(token, {
@@ -105,9 +109,8 @@ export const loadLinkedAccounts = (owner: TokenOwner): Effect.Effect<LinkedAccou
   );
 
 const insertOf =
-  ({ userId, discordUserId }: TokenOwner) =>
-  (now: DateTime.Utc) =>
-  (connection: PublicConnection): BatchItem<"sqlite"> =>
+  (db: DrizzleDatabase, { userId, discordUserId }: TokenOwner, now: DateTime.Utc) =>
+  (connection: PublicConnection): Batched =>
     db
       .insert(linkedAccount)
       .values({ ...connection, userId, discordUserId, publishedAt: DateTime.toEpochMillis(now) });
@@ -115,19 +118,15 @@ const insertOf =
 const writeRows =
   (owner: TokenOwner) =>
   (connections: readonly PublicConnection[]) =>
-  (now: DateTime.Utc): Effect.Effect<void> => {
-    const inserts = pipe(connections, Array.map(insertOf(owner)(now)));
-    return Effect.promise(() =>
-      db.batch([
-        db.delete(linkedAccount).where(eq(linkedAccount.userId, owner.userId)),
-        ...inserts,
-      ]),
-    ).pipe(Effect.asVoid);
-  };
+  (now: DateTime.Utc): Effect.Effect<void, never, Database> =>
+    atomic((db) => [
+      db.delete(linkedAccount).where(eq(linkedAccount.userId, owner.userId)),
+      ...pipe(connections, Array.map(insertOf(db, owner, now))),
+    ]).pipe(Effect.asVoid);
 
 const replaceRows =
   (owner: TokenOwner) =>
-  (connections: readonly PublicConnection[]): Effect.Effect<void> =>
+  (connections: readonly PublicConnection[]): Effect.Effect<void, never, Database> =>
     DateTime.now.pipe(Effect.flatMap(writeRows(owner)(connections)));
 
 const keepSelected =
@@ -140,7 +139,7 @@ const logPublished = (count: number): Effect.Effect<void> =>
 
 const publishWith =
   ({ owner, selected }: PublishInput) =>
-  (accessToken: string): Effect.Effect<PublishResult> =>
+  (accessToken: string): Effect.Effect<PublishResult, never, Database> =>
     listPublicConnections(accessToken).pipe(
       Effect.map(keepSelected(selected)),
       Effect.tap(replaceRows(owner)),
@@ -154,13 +153,15 @@ const publishWith =
 
 const publishOrExpire = (
   input: PublishInput,
-): ((token: Option.Option<string>) => Effect.Effect<PublishResult>) =>
+): ((token: Option.Option<string>) => Effect.Effect<PublishResult, never, Database>) =>
   Option.match({
     onNone: () => Effect.succeed<PublishResult>({ status: "expired" }),
     onSome: publishWith(input),
   });
 
-export const publishLinkedAccounts = (input: PublishInput): Effect.Effect<PublishResult> =>
+export const publishLinkedAccounts = (
+  input: PublishInput,
+): Effect.Effect<PublishResult, never, Database> =>
   connectionsTokenOf(input.owner).pipe(
     Effect.flatMap(publishOrExpire(input)),
     Effect.withSpan("publishLinkedAccounts"),
@@ -168,16 +169,18 @@ export const publishLinkedAccounts = (input: PublishInput): Effect.Effect<Publis
 
 const discardOrForget = (
   owner: TokenOwner,
-): ((token: Option.Option<string>) => Effect.Effect<void>) =>
+): ((token: Option.Option<string>) => Effect.Effect<void, never, Database>) =>
   Option.match({ onNone: () => forgetConnectionsToken(owner), onSome: discardToken(owner) });
 
-export const discardLinkedAccountsDraft = (owner: TokenOwner): Effect.Effect<void> =>
+export const discardLinkedAccountsDraft = (
+  owner: TokenOwner,
+): Effect.Effect<void, never, Database> =>
   connectionsTokenOf(owner).pipe(
     Effect.flatMap(discardOrForget(owner)),
     Effect.withSpan("discardLinkedAccountsDraft"),
   );
 
-export const withdrawLinkedAccounts = (owner: TokenOwner): Effect.Effect<void> =>
+export const withdrawLinkedAccounts = (owner: TokenOwner): Effect.Effect<void, never, Database> =>
   replaceRows(owner)([]).pipe(
     Effect.andThen(discardLinkedAccountsDraft(owner)),
     Effect.andThen(Effect.logInfo("Linked accounts withdrawn")),

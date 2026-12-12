@@ -2,7 +2,8 @@ import { ChannelType } from "discord-api-types/v10";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { db, guild, ingestConsent } from "#/db/index.server";
+import { atomic, guild, ingestConsent } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import { guildStore, queryTokens, searchMessages } from "#/guild-message/index.server";
 import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
 
@@ -101,26 +102,42 @@ export const candidateIds = ({
     ),
   );
 
-export const consentedGuild = ({ guildId, channelId }: GuildChannel): Effect.Effect<void> =>
+export const namedGuild = (guildId: string): Effect.Effect<void, never, Database> =>
   createGuildKey.pipe(
     Effect.flatMap((wrappedKey) =>
-      Effect.promise(() =>
-        db.batch([
-          db.insert(guild).values({
-            id: guildId,
-            name: "guild",
-            ownerId: OWNER,
-            wrappedKey,
-            joinedAt: DateTime.toDate(SEEDED),
-          }),
-          db.insert(ingestConsent).values({
-            guildId,
-            grantedBy: OWNER,
-            grantedAt: DateTime.toDate(SEEDED),
-            noticeChannelId: channelId,
-          }),
-        ]),
-      ),
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: `guild ${guildId}`,
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+      ]),
+    ),
+  );
+
+export const consentedGuild = ({
+  guildId,
+  channelId,
+}: GuildChannel): Effect.Effect<void, never, Database> =>
+  createGuildKey.pipe(
+    Effect.flatMap((wrappedKey) =>
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: "guild",
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+        db.insert(ingestConsent).values({
+          guildId,
+          grantedBy: OWNER,
+          grantedAt: DateTime.toDate(SEEDED),
+          noticeChannelId: channelId,
+        }),
+      ]),
     ),
     Effect.asVoid,
   );

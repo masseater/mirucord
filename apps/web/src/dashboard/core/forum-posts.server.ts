@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { Array, Effect, Order, pipe } from "effect";
 
-import { channel, db } from "#/db/index.server";
+import { channel, query } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { ingestOf } from "#/guild-ingest";
 import type { ChannelIngest } from "#/guild-ingest";
@@ -37,11 +38,11 @@ const NewestFirst: Order.Order<ForumPost> = Order.flip(
 const loadForumPosts = ({
   guildId,
   channelId,
-}: Omit<ForumPostsRequest, "userId">): Effect.Effect<readonly ForumPost[]> =>
+}: Omit<ForumPostsRequest, "userId">): Effect.Effect<readonly ForumPost[], never, Database> =>
   Effect.all(
     {
       scope: loadScope(guildId),
-      rows: Effect.promise(() =>
+      rows: query((db) =>
         db
           .select({
             id: channel.id,
@@ -86,7 +87,7 @@ const loadForumPosts = ({
 
 export const forumPosts = (
   request: ForumPostsRequest,
-): Effect.Effect<ForumPostsResult, DiscordRequestError> =>
+): Effect.Effect<ForumPostsResult, DiscordRequestError, Database> =>
   whenManaged({
     membership: request,
     denied: { status: "forbidden" },

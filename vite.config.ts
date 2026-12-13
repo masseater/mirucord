@@ -104,7 +104,7 @@ export default defineConfig({
       ],
     },
     "cloudflare/skills": {
-      commit: "ff191de7d903788eceaf516a514ae7d3b56b924a",
+      commit: "a1a43d22585ad23bc4e51dc45dd70be030315939",
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
@@ -118,11 +118,11 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "feature-sliced/skills": {
-      commit: "5e95aaebb84541742686e56352b7569acf4306f1",
+      commit: "0707f9e409bffaec0a1e8ae7ed7e629b03b981c0",
       skills: ["feature-sliced-design"],
     },
     "GoogleChrome/modern-web-guidance": {
-      commit: "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      commit: "583b65a74d801452949eee62242c1e432b804b1e",
       root: "skills",
       skills: ["modern-web-guidance"],
     },
@@ -132,12 +132,12 @@ export default defineConfig({
       skills: ["typescript-discriminated-unions", "typescript-variables"],
     },
     "obra/superpowers": {
-      commit: "22f0b463e7a5e579904dd6211a520321035526f7",
+      commit: "522986dabe61efd8bee711a6ffe30df679cf6195",
       root: "skills",
       skills: ["systematic-debugging", "verification-before-completion"],
     },
     "philtzjp/skills": {
-      commit: "c564444ab816e9f1eb69f6625831ceb3a4bcadad",
+      commit: "7d64caaaf4249db95c1813c5c889ed2d154e0761",
       root: ".agents/skills",
       skills: [
         "analytics",
@@ -150,7 +150,7 @@ export default defineConfig({
       ],
     },
     "shadcn-ui/ui": {
-      commit: "c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7",
+      commit: "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
       root: "skills",
       skills: ["shadcn"],
     },

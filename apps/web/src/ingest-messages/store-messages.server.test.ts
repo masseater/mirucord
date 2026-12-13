@@ -130,7 +130,7 @@ const REPLIED = "769";
 const REPLY_MESSAGE = 19;
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.mentioned */
 const MENTIONED = "902";
-/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seeded-at */
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 const discordMessage = (id: string): unknown => ({

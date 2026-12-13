@@ -172,7 +172,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.features.list-members.api.linked-accounts-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: "granted" | "withdrawing" | "notConsented";
+  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -635,10 +635,10 @@ const LINKS = [
   linkOf(BOB, "github", "bob"),
 ];
 
-/** @hime5 web.test.features.list-members.api.linked-accounts-server.seeded-at */
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toEpochMillis(PUBLISHED);
 
-/** @hime5 web.test.features.list-members.api.linked-accounts-server.seeded */
+/** @hime5 web.test.features.list-members.api.linked-accounts-server.seeded-scenario */
 const seeded = Effect.promise(seedScenario).pipe(
   Effect.andThen(
     seedMembers({

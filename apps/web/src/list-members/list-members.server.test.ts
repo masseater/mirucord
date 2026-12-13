@@ -172,7 +172,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.features.list-members.api.list-members-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: "granted" | "withdrawing" | "notConsented";
+  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -614,7 +614,7 @@ const listMembers = (args: Readonly<Record<string, unknown>>): Effect.Effect<typ
     Effect.orDie,
   );
 
-/** @hime5 web.test.features.list-members.api.list-members-server.seeded */
+/** @hime5 web.test.features.list-members.api.list-members-server.seeded-members */
 const seeded = seedMembers({
   guildId: GUILD_A,
   members: [

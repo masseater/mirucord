@@ -92,10 +92,10 @@ const UNKNOWN_MESSAGE = 10_008;
 const DEFAULT_TYPE = 0;
 /** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.edited-never */
 const EDITED_NEVER: string | null = Option.getOrNull(Option.none<string>());
-/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.seeded-at */
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
-/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.seeded */
+/** @hime5 web.test.features.ingest-messages.api.gateway-jobs-server.s-e-e-d-e-d */
 const SEEDED = [
   { id: FORGOTTEN, channelId: CHANNEL },
   { id: VANISHED, channelId: CHANNEL },

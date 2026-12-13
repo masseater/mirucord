@@ -186,7 +186,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.features.search-messages.api.similar-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: "granted" | "withdrawing" | "notConsented";
+  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -581,7 +581,7 @@ const RAMEN = "81";
 const CAT = "82";
 /** @hime5 web.test.features.search-messages.api.similar-server.staff-ramen */
 const STAFF_RAMEN = "83";
-/** @hime5 web.test.features.search-messages.api.similar-server.nothing */
+/** @hime5 web.test.features.search-messages.api.similar-server.n-o-t-h-i-n-g */
 const NOTHING = 0;
 /** @hime5 web.test.features.search-messages.api.similar-server.similar-page */
 const SimilarPage = Schema.Struct({

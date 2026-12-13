@@ -68,7 +68,7 @@ const TEXT = "604";
 const TEXT_THREAD = "605";
 /** @hime5 web.test.shared.dashboard.forum-posts-server.discord */
 const DISCORD = "https://discord.com/api/v10";
-/** @hime5 web.test.shared.dashboard.forum-posts-server.seeded-at */
+/** @hime5 web.test.shared.dashboard.forum-posts-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 /** @hime5 web.test.shared.dashboard.forum-posts-server.lively-messages */

@@ -159,7 +159,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.features.search-messages.api.search-messages-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: "granted" | "withdrawing" | "notConsented";
+  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -485,7 +485,7 @@ const callTool = userToolCaller([registerSearchMessages]);
 
 /** @hime5 web.test.features.search-messages.api.search-messages-server.once */
 const ONCE = 1;
-/** @hime5 web.test.features.search-messages.api.search-messages-server.nothing */
+/** @hime5 web.test.features.search-messages.api.search-messages-server.n-o-t-h-i-n-g */
 const NOTHING = 0;
 /** @hime5 web.test.features.search-messages.api.search-messages-server.second-page */
 const SECOND_PAGE = "eyJvZmZzZXQiOjF9";

@@ -186,7 +186,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.features.search-messages.api.similar-budget-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: "granted" | "withdrawing" | "notConsented";
+  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -535,7 +535,7 @@ const ALLOWANCE_BITS = 48;
 const HIGHEST_BIT = 15;
 /** @hime5 web.test.features.search-messages.api.similar-budget-server.binary */
 const BINARY = 2;
-/** @hime5 web.test.features.search-messages.api.similar-budget-server.nothing */
+/** @hime5 web.test.features.search-messages.api.similar-budget-server.n-o-t-h-i-n-g */
 const NOTHING = 0;
 /** @hime5 web.test.features.search-messages.api.similar-budget-server.spend-whole-allowance */
 const spendWholeAllowance = Effect.forEach(

@@ -107,7 +107,7 @@ const UNIT = 1;
 const PAGE_SIZE = 100;
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.default-type */
 const DEFAULT_TYPE = 0;
-/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.seeded-at */
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2015-01-01T00:00:00Z"));
 
 const discordMessage = (id: string): unknown => ({

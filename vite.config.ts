@@ -7,7 +7,7 @@ export default defineConfig({
     usage: { endpoint: "https://telemetry.masseater.dev" },
     fallow: {
       production: true,
-      ignoreDependencies: ["@effect/language-service", "@r_masseater/workers-tracing"],
+      ignoreDependencies: ["@effect/language-service"],
       duplicates: { ignore: ["**/generated/**"] },
       health: { ignore: ["**/generated/**"] },
       framework: [

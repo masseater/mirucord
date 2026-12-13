@@ -40,9 +40,9 @@ const basePermissions = (reader: ReaderContext): bigint =>
     ...pipe(
       [reader.guildId, ...reader.memberRoleIds],
       Array.map((roleId) =>
-        Option.getOrElse(
-          Option.map(Record.get(reader.rolePermissions, roleId), BigInt),
-          () => Permissions.zero,
+        Record.get(reader.rolePermissions, roleId).pipe(
+          Option.map(BigInt),
+          Option.getOrElse(() => Permissions.zero),
         ),
       ),
     ),

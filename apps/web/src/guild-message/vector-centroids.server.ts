@@ -85,8 +85,9 @@ const liveThrough: InGuild<ReadonlyMap<string, number>> = searchLedger.segments.
         pipe(
           segments,
           Array.flatMap((segment) =>
-            Option.toArray(
-              Option.map(clusteredThrough(segment), (through) => [segment.name, through] as const),
+            clusteredThrough(segment).pipe(
+              Option.map((through) => [segment.name, through] as const),
+              Option.toArray,
             ),
           ),
         ),

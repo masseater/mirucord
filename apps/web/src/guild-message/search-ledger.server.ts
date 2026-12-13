@@ -69,7 +69,10 @@ export const uncoveredCondition = (sealed: readonly Segment[]): Option.Option<SQ
   });
 
 export const uncoveredFrom = (sealed: readonly Segment[]): number =>
-  Option.getOrElse(Option.flatten(coveredUpTo(sealed)), () => EARLIEST);
+  coveredUpTo(sealed).pipe(
+    Option.flatten,
+    Option.getOrElse(() => EARLIEST),
+  );
 
 export const staleCondition = (segment: Segment): SQL =>
   and(inRange(rangeOf(segment)), gt(guildMessage.version, segment.builtThrough)) ??
@@ -117,9 +120,9 @@ const latestVersionWhere = (condition: Option.Option<SQL>): InGuild<number> =>
     });
   }).pipe(
     Effect.map((found) =>
-      Option.getOrElse(
-        Option.flatMap(Option.fromUndefinedOr(found), ({ latest }) => Option.fromNullOr(latest)),
-        () => NO_VERSION,
+      Option.fromUndefinedOr(found).pipe(
+        Option.flatMap(({ latest }) => Option.fromNullOr(latest)),
+        Option.getOrElse(() => NO_VERSION),
       ),
     ),
   );
@@ -145,11 +148,12 @@ const positionsIn = (
   return pipe(
     rows,
     Array.flatMap((row) =>
-      Option.toArray(
-        Option.match(homeOf(sealed, row), {
+      homeOf(sealed, row).pipe(
+        Option.match({
           onSome: (segment) => ordinalIn(segment, row.id),
           onNone: () => recent.pipe(Option.flatMap((segment) => ordinalIn(segment, row.id))),
         }),
+        Option.toArray,
       ),
     ),
   );

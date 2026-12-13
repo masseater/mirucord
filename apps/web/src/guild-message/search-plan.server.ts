@@ -114,9 +114,9 @@ const splitPieces = (range: Range, rows: readonly PieceRow[]): readonly PieceSpe
     Option.match({
       onNone: (): readonly PieceSpec[] => [{ range, rows }],
       onSome: (cut): readonly PieceSpec[] => {
-        const boundary = Option.getOrElse(
-          Option.map(Option.fromUndefinedOr(oldestFirst[cut]), ({ createdAt }) => createdAt),
-          () => range.from,
+        const boundary = Option.fromUndefinedOr(oldestFirst[cut]).pipe(
+          Option.map(({ createdAt }) => createdAt),
+          Option.getOrElse(() => range.from),
         );
         return [
           {

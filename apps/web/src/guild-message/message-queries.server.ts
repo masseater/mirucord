@@ -116,8 +116,9 @@ export const oldestByChannel = (channelIds: readonly string[]): InGuild<readonly
   ).pipe(
     Effect.map(
       Array.flatMap(({ channelId, oldest }) =>
-        Option.toArray(
-          Option.map(Option.fromNullOr(oldest), (createdAt) => ({ channelId, oldest: createdAt })),
+        Option.fromNullOr(oldest).pipe(
+          Option.map((createdAt) => ({ channelId, oldest: createdAt })),
+          Option.toArray,
         ),
       ),
     ),

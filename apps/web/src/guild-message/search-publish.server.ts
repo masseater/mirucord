@@ -1,4 +1,4 @@
-import { Array, Effect, Option, pipe } from "effect";
+import { Array, Effect, Number, Option, pipe } from "effect";
 
 import type { InGuild } from "./guild-database.server.ts";
 import { archiveStep } from "./search-archive.server.ts";
@@ -105,7 +105,7 @@ const rebuildRecent = (publisher: Publisher, sealedChanged: boolean): InGuild<re
 const earliestOf = (times: readonly number[]): Option.Option<number> =>
   Array.match(times, {
     onEmpty: () => Option.none(),
-    onNonEmpty: (found) => Option.some(Math.min(...found)),
+    onNonEmpty: (found) => Option.some(Array.min(found, Number.Order)),
   });
 
 const purgeAt = (invalid: Option.Option<number>): readonly number[] =>

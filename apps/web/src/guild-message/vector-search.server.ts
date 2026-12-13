@@ -143,8 +143,9 @@ const vectorSegments = (head: SearchHead): readonly VectorSegment[] =>
   pipe(
     head.segments,
     Array.flatMap((entry) =>
-      Option.toArray(
-        Option.map(Option.fromUndefinedOr(entry.vectors), (vectors) => ({ entry, vectors })),
+      Option.fromUndefinedOr(entry.vectors).pipe(
+        Option.map((vectors) => ({ entry, vectors })),
+        Option.toArray,
       ),
     ),
   );
@@ -179,11 +180,12 @@ const nearestProbes = (
       limit: probeCount(totalClusters),
     }),
     Array.flatMap(({ row }) =>
-      Option.toArray(
-        Option.map(segmentAt(row), (segment) => ({
+      segmentAt(row).pipe(
+        Option.map((segment) => ({
           segment,
           cluster: block.ordinals[row] ?? FIRST_CLUSTER,
         })),
+        Option.toArray,
       ),
     ),
   );

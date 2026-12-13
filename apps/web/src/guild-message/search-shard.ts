@@ -181,9 +181,9 @@ type RangeSearch<Piece extends Placed> = Readonly<{
 const findRange = <Piece extends Placed>(search: RangeSearch<Piece>): Option.Option<Piece> => {
   const { pieces, ordinal, low, high } = search;
   const middle = Math.floor((low + high) / HALF);
-  return Option.flatMap(
-    Option.filter(Option.fromUndefinedOr(pieces[middle]), () => low <= high),
-    (piece) => {
+  return Option.fromUndefinedOr(pieces[middle]).pipe(
+    Option.filter(() => low <= high),
+    Option.flatMap((piece) => {
       if (ordinal < piece.offset) {
         return findRange({ ...search, high: middle - NEXT });
       }
@@ -191,7 +191,7 @@ const findRange = <Piece extends Placed>(search: RangeSearch<Piece>): Option.Opt
         return findRange({ ...search, low: middle + NEXT });
       }
       return Option.some(piece);
-    },
+    }),
   );
 };
 

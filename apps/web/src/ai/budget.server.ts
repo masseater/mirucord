@@ -49,6 +49,6 @@ export const settleNeurons = Effect.fn("settleNeurons")(function* settleNeurons(
 /** @hime5 web.shared.ai.budget-server.next-budget-day */
 export const nextBudgetDay = DateTime.now.pipe(
   Effect.map((now) =>
-    DateTime.toEpochMillis(DateTime.add(DateTime.startOf(now, "day"), { days: ONE_DAY })),
+    now.pipe(DateTime.startOf("day"), DateTime.add({ days: ONE_DAY }), DateTime.toEpochMillis),
   ),
 );

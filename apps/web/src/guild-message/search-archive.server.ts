@@ -75,14 +75,13 @@ const oldArchiveSources = ({
     Option.toArray(old),
     Array.flatMap((archive) => {
       const remap: Remap = (ordinal) =>
-        Option.getOrElse(
-          Option.flatMap(rangeAt({ pieces: archive.pieces, ordinal }), (piece) =>
-            Option.map(
-              Option.fromUndefinedOr(placed.get(piece.name)),
-              (offset) => offset + ordinal - piece.offset,
+        rangeAt({ pieces: archive.pieces, ordinal }).pipe(
+          Option.flatMap((piece) =>
+            Option.fromUndefinedOr(placed.get(piece.name)).pipe(
+              Option.map((offset) => offset + ordinal - piece.offset),
             ),
           ),
-          () => DROPPED,
+          Option.getOrElse(() => DROPPED),
         );
       return feedingSources({
         from: archive.shards,

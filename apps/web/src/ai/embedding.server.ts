@@ -1,6 +1,6 @@
 import { runWorkersAi, WorkersAiError } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
 import { env } from "cloudflare:workers";
-import { Array, Effect, Option, pipe, Schedule, Schema, String as Str } from "effect";
+import { Array, Effect, Number, Option, pipe, Schedule, Schema, String as Str } from "effect";
 
 import { SERVICE_NAME } from "#/config";
 
@@ -48,11 +48,10 @@ const clip = (text: string): string => pipe(text, Str.slice(CLIP_START, MAX_CHAR
 
 const estimateNeurons = (texts: Array.NonEmptyReadonlyArray<string>): number =>
   (texts.length *
-    (Math.max(
-      ...pipe(
-        texts,
-        Array.map((text) => clip(text).length),
-      ),
+    (pipe(
+      texts,
+      Array.map((text) => clip(text).length),
+      Array.max(Number.Order),
     ) +
       SPECIAL_TOKENS) *
     NEURONS_PER_MILLION_TOKENS) /

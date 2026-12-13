@@ -266,9 +266,11 @@ export abstract class MessageStore extends TracedDurableObject {
   }
 
   public read(channelId: string, { before, limit }: ReadPage): Promise<readonly SealedMessage[]> {
-    const olderThan = Effect.transposeOption(
-      Option.map(Option.fromNullOr(before), (id) => createdAtOf(channelId, id)),
-    ).pipe(Effect.map(Option.flatten));
+    const olderThan = Option.fromNullOr(before).pipe(
+      Option.map((id) => createdAtOf(channelId, id)),
+      Effect.transposeOption,
+      Effect.map(Option.flatten),
+    );
     const page = olderThan.pipe(
       Effect.flatMap((createdAt) => {
         const older = createdAt.pipe(Option.map((at) => lt(guildMessage.createdAt, at)));

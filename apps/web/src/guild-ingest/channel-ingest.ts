@@ -41,10 +41,13 @@ export type IngestRow = Readonly<{
 }>;
 
 const ingestOfDataFirst = (scope: ConsentScope, row: IngestRow): ChannelIngest => {
-  const holding = Boolean.match(Option.isSome(Option.fromNullOr(row.newest)), {
-    onTrue: () => "stored" as const,
-    onFalse: () => "empty" as const,
-  });
+  const holding = Option.fromNullOr(row.newest).pipe(
+    Option.isSome,
+    Boolean.match({
+      onTrue: () => "stored" as const,
+      onFalse: () => "empty" as const,
+    }),
+  );
   if (row.botAccess === BOT_ACCESS.hidden) {
     return HIDDEN_INGEST[scope.status][holding];
   }

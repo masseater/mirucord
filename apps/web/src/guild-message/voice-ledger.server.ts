@@ -72,12 +72,14 @@ const changeOf = ({ userId, channelId, at }: VoiceChangeWrite): InGuild<void> =>
         return Effect.void;
       }
       const exact = { at, precision: "exact" } as const;
-      const closed = Effect.forEach(Option.toArray(open), (session) => closeOf(session.id, exact), {
+      const leaving = Option.toArray(open);
+      const joining = Option.fromNullOr(channelId).pipe(Option.toArray);
+      const closed = Effect.forEach(leaving, (session) => closeOf(session.id, exact), {
         concurrency: 1,
         discard: true,
       });
       const opened = Effect.forEach(
-        Option.toArray(Option.fromNullOr(channelId)),
+        joining,
         (joined) => openAt({ userId, channelId: joined }, exact),
         { concurrency: 1, discard: true },
       );

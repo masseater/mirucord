@@ -408,6 +408,9 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   glob@<=14.0.5: ^14.0.6
 
+patchedDependencies:
+  ml-kmeans@7.0.1: 75f7c6e17dcc5dbedcd20e457e54decd6403daec811b293eb9df922eab60d081
+
 importers:
 
   .:
@@ -601,7 +604,7 @@ importers:
         version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
       ml-kmeans:
         specifier: 'catalog:'
-        version: 7.0.1
+        version: 7.0.1(patch_hash=75f7c6e17dcc5dbedcd20e457e54decd6403daec811b293eb9df922eab60d081)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -14209,7 +14212,7 @@ snapshots:
 
   ml-distance-euclidean@3.0.1: {}
 
-  ml-kmeans@7.0.1:
+  ml-kmeans@7.0.1(patch_hash=75f7c6e17dcc5dbedcd20e457e54decd6403daec811b293eb9df922eab60d081):
     dependencies:
       ml-distance-euclidean: 3.0.1
       ml-matrix: 6.15.0

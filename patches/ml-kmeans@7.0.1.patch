@@ -1,0 +1,47 @@
+diff --git a/lib/initialization.js b/lib/initialization.js
+index 0a70afad2d2a757704c9e232d577e3f60e2fff65..02844321891406d9548880f4c8a42241aa679d84 100644
+--- a/lib/initialization.js
++++ b/lib/initialization.js
+@@ -77,6 +77,7 @@ export function mostDistant(data, K, distanceMatrix, seed) {
+  */
+ export function kmeanspp(X, K, options = {}) {
+     const m = new Matrix(X);
++    const rows = m.to2DArray();
+     const nSamples = m.rows;
+     const random = new Random(options.seed);
+     // Set the number of trials
+@@ -88,7 +89,7 @@ export function kmeanspp(X, K, options = {}) {
+     // Init closest distances
+     let closestDistSquared = new Matrix(1, m.rows);
+     for (let i = 0; i < m.rows; i++) {
+-        closestDistSquared.set(0, i, squaredEuclidean(m.getRow(i), centers[0]));
++        closestDistSquared.set(0, i, squaredEuclidean(rows[i], centers[0]));
+     }
+     let probabilities = Matrix.mul(closestDistSquared, 1 / xSum(closestDistSquared.getRow(0)));
+     // Iterate over the remaining centers
+@@ -98,8 +99,8 @@ export function kmeanspp(X, K, options = {}) {
+             size: localTrials,
+             probabilities: probabilities.getRow(0),
+         });
+-        const candidates = m.subMatrixRow(candidateIdx);
+-        const distanceToCandidates = euclideanDistances(candidates, m);
++        const candidates = candidateIdx.map((index) => rows[index]);
++        const distanceToCandidates = euclideanDistances(candidates, rows);
+         let bestCandidate = Infinity;
+         let bestPot = Infinity;
+         let bestDistSquared = closestDistSquared;
+@@ -121,10 +122,10 @@ export function kmeanspp(X, K, options = {}) {
+     return centers;
+ }
+ function euclideanDistances(A, B) {
+-    const result = new Matrix(A.rows, B.rows);
+-    for (let i = 0; i < A.rows; i++) {
+-        for (let j = 0; j < B.rows; j++) {
+-            result.set(i, j, squaredEuclidean(A.getRow(i), B.getRow(j)));
++    const result = new Matrix(A.length, B.length);
++    for (let i = 0; i < A.length; i++) {
++        for (let j = 0; j < B.length; j++) {
++            result.set(i, j, squaredEuclidean(A[i], B[j]));
+         }
+     }
+     return result;

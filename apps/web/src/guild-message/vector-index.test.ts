@@ -4,7 +4,13 @@ import { describe, expect } from "vite-plus/test";
 
 import { DIMENSIONS, quantize } from "#/ai";
 
-import { groupEntries } from "./clusters.ts";
+import {
+  groupByCluster,
+  nearestCluster,
+  samplePositions,
+  staysFlat,
+  trainCentroids,
+} from "./clusters.ts";
 import { nearestRows } from "./nearest.ts";
 import { blockOf, decodeBlock, encodeBlock, entriesOf } from "./vector-block.ts";
 import type { VectorEntry } from "./vector-block.ts";
@@ -42,6 +48,8 @@ const MEMBER_SPREAD = 90;
 const AXES_PER_GROUP = 2;
 /** @hime5 web.test.shared.guild-message.lib.vector-index.large-index-timeout */
 const LARGE_INDEX_TIMEOUT = 60_000;
+/** @hime5 web.test.shared.guild-message.lib.vector-index.flat-edge */
+const FLAT_EDGE = 4096;
 /** @hime5 web.test.shared.guild-message.lib.vector-index.nothing */
 const NOTHING = 0;
 
@@ -153,11 +161,24 @@ const ordinalsIn = (clusters: readonly Cluster[]): readonly number[] =>
     Array.map(({ ordinal }) => ordinal),
   );
 
+const clustered = (entries: readonly VectorEntry[]): ReturnType<typeof groupByCluster> => {
+  const centroids = trainCentroids({
+    sample: pipe(
+      samplePositions(entries.length),
+      Array.flatMap((position) => Option.toArray(Array.get(entries, position))),
+      Array.map(({ vector }) => vector),
+    ),
+    vectors: entries.length,
+  });
+  const clusterOf = nearestCluster(blockOf(centroids));
+  return groupByCluster({ centroids, entries, clusterOf: ({ vector }) => clusterOf(vector) });
+};
+
 describe("clusters", () => {
   it(
     "splits a large index into about square-root clusters that each stay inside one group",
     () => {
-      const { centroids, clusters } = groupEntries({ flat: false, entries: largeIndex });
+      const { centroids, clusters } = clustered(largeIndex);
       const expected = Math.round(Math.sqrt(largeIndex.length));
       const ordinals = ordinalsIn(clusters);
 
@@ -180,10 +201,8 @@ describe("clusters", () => {
     LARGE_INDEX_TIMEOUT,
   );
 
-  it("keeps a flat index as one cluster without centroids", () => {
-    const { centroids, clusters } = groupEntries({ flat: true, entries: largeIndex });
-
-    expect(Option.isNone(centroids)).toBe(true);
-    expect(clusters).toStrictEqual([largeIndex]);
+  it("keeps an index of up to 4096 vectors flat", () => {
+    expect(staysFlat(FLAT_EDGE)).toBe(true);
+    expect(staysFlat(FLAT_EDGE + ONE)).toBe(false);
   });
 });

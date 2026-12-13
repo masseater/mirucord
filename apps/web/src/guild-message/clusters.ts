@@ -5,7 +5,6 @@ import { dequantize, quantize } from "#/ai";
 import type { Quantized } from "#/ai";
 
 import { nearestRows } from "./nearest.ts";
-import { blockOf } from "./vector-block.ts";
 import type { VectorBlock, VectorEntry } from "./vector-block.ts";
 
 /** @hime5 web.shared.guild-message.lib.clusters.max-iterations */
@@ -30,42 +29,44 @@ const clusterCountFor = (vectors: number): number => {
   return Math.min(MAX_CLUSTERS, Math.max(MIN_CLUSTERS, rootCount));
 };
 
-const trainCentroids = ({
+export const staysFlat = (vectors: number): boolean => vectors <= FLAT_LIMIT;
+
+export const samplePositions = (positions: number): readonly number[] => {
+  const stride = Math.max(NEAREST, Math.floor(positions / SAMPLE_SIZE));
+  return pipe(
+    Array.makeBy(positions, (position) => position),
+    Array.filter((position) => position % stride === FIRST),
+  ).slice(FIRST, SAMPLE_SIZE);
+};
+
+export const trainCentroids = ({
   sample,
-  clusters,
-}: Readonly<{ sample: readonly Quantized[]; clusters: number }>): readonly Quantized[] => {
+  vectors,
+}: Readonly<{ sample: readonly Quantized[]; vectors: number }>): readonly VectorEntry[] => {
   const points = pipe(
     sample,
     Array.map((vector) => [...dequantize(vector)]),
   );
-  const { centroids } = kmeans(points, Math.min(clusters, sample.length), {
+  const { centroids } = kmeans(points, Math.min(clusterCountFor(vectors), sample.length), {
     initialization: "kmeans++",
     seed: SEED,
     maxIterations: MAX_ITERATIONS,
   });
   return pipe(
     centroids,
-    Array.map((centroid) => quantize(centroid)),
+    Array.map((centroid, ordinal) => ({ ordinal, channelId: "", vector: quantize(centroid) })),
   );
 };
 
-const centroidBlockOf = (centroids: readonly Quantized[]): VectorBlock =>
-  blockOf(
-    pipe(
-      centroids,
-      Array.map((vector, ordinal) => ({ ordinal, channelId: "", vector })),
-    ),
-  );
-
-const nearestCentroids = ({
-  vector,
-  centroids,
-  count,
-}: Readonly<{ vector: Quantized; centroids: VectorBlock; count: number }>): readonly number[] =>
-  pipe(
-    nearestRows({ query: vector, block: centroids, keep: () => true, limit: count }),
-    Array.map(({ row }) => row),
-  );
+export const nearestCluster =
+  (centroids: VectorBlock): ((vector: Quantized) => number) =>
+  (vector: Quantized): number =>
+    Array.head(
+      nearestRows({ query: vector, block: centroids, keep: () => true, limit: NEAREST }),
+    ).pipe(
+      Option.map(({ row }) => row),
+      Option.getOrElse(() => FIRST),
+    );
 
 /** @hime5 web.shared.guild-message.lib.clusters.grouped */
 export type Grouped = Readonly<{
@@ -73,47 +74,27 @@ export type Grouped = Readonly<{
   clusters: readonly (readonly VectorEntry[])[];
 }>;
 
-const sampleOf = (entries: readonly VectorEntry[]): readonly Quantized[] => {
-  const stride = Math.max(NEAREST, Math.floor(entries.length / SAMPLE_SIZE));
-  return pipe(
-    pipe(
-      entries,
-      Array.filter((_entry, index) => index % stride === FIRST),
-    ).slice(FIRST, SAMPLE_SIZE),
-    Array.map(({ vector }) => vector),
-  );
-};
+export const flatGroup = (entries: readonly VectorEntry[]): Grouped => ({
+  centroids: Option.none(),
+  clusters: [entries],
+});
 
-export const groupEntries = ({
-  flat,
+export const groupByCluster = ({
+  centroids,
   entries,
-}: Readonly<{ flat: boolean; entries: readonly VectorEntry[] }>): Grouped => {
-  if (flat || entries.length <= FLAT_LIMIT) {
-    return { centroids: Option.none(), clusters: [entries] };
-  }
-  const centroids = trainCentroids({
-    sample: sampleOf(entries),
-    clusters: clusterCountFor(entries.length),
-  });
-  const block = centroidBlockOf(centroids);
-  const byCluster = Array.groupBy(entries, ({ vector }) =>
-    String(
-      Array.head(nearestCentroids({ vector, centroids: block, count: NEAREST })).pipe(
-        Option.getOrElse(() => FIRST),
-      ),
-    ),
-  );
+  clusterOf,
+}: Readonly<{
+  centroids: readonly VectorEntry[];
+  entries: readonly VectorEntry[];
+  clusterOf: (entry: VectorEntry) => number;
+}>): Grouped => {
+  const byCluster = Array.groupBy(entries, (entry) => String(clusterOf(entry)));
   return {
-    centroids: Option.some(
-      pipe(
-        centroids,
-        Array.map((vector, ordinal) => ({ ordinal, channelId: "", vector })),
-      ),
-    ),
+    centroids: Option.some(centroids),
     clusters: pipe(
       centroids,
-      Array.map((_centroid, cluster): readonly VectorEntry[] =>
-        Option.getOrElse(Record.get(byCluster, String(cluster)), () => []),
+      Array.map(({ ordinal }): readonly VectorEntry[] =>
+        Option.getOrElse(Record.get(byCluster, String(ordinal)), () => []),
       ),
     ),
   };

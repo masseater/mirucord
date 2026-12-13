@@ -1,30 +1,95 @@
-import { it } from "@effect/vitest";
+import { it, afterAll, afterEach, beforeAll, expect } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
+import { ChannelType } from "discord-api-types/v10";
 import { eq } from "drizzle-orm";
-import { Array, DateTime, Effect, Option, pipe } from "effect";
+import { Array, DateTime, Effect, Option, pipe, Layer } from "effect";
 import { http, HttpResponse } from "msw";
-import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
 import type { MessageBody } from "#/crypto/index.server";
-import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
-import {
-  putMessages,
-  sealedIn,
-  storedIdsIn,
-  storedMessage,
-  TEXT_CHANNEL,
-  withDatabase,
-} from "#/test-support/index.test.support";
+import { atomic, channel, query, guild, ingestConsent, databaseLayer } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
+import { guildStore } from "#/guild-message/index.server";
 
 import { ingestChannel } from "./ingest-channel.server.ts";
+
+const putMessages = ({
+  guildId,
+  messages,
+}: Readonly<{ guildId: string; messages: readonly IndexedMessage[] }>): Effect.Effect<void> =>
+  Effect.promise(() => guildStore(guildId).write(messages, "overwrite"));
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.guild-channel */
+type GuildChannel = Readonly<{ guildId: string; channelId: string }>;
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.newest */
+const NEWEST = Option.getOrNull(Option.none<string>());
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.read-limit */
+const READ_LIMIT = 200;
+
+const sealedIn = ({ guildId, channelId }: GuildChannel): Effect.Effect<readonly string[]> =>
+  Effect.promise(() =>
+    guildStore(guildId).read(channelId, { before: NEWEST, limit: READ_LIMIT }),
+  ).pipe(
+    Effect.map((rows) =>
+      pipe(
+        rows,
+        Array.map(({ sealed }) => sealed),
+      ),
+    ),
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.unbounded */
+const UNBOUNDED = Option.getOrNull(Option.none<number>());
+
+const storedIdsIn = ({ guildId, channelId }: GuildChannel): Effect.Effect<readonly string[]> =>
+  Effect.promise(() =>
+    guildStore(guildId).idsBetween(channelId, { from: UNBOUNDED, upTo: UNBOUNDED }),
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.owner */
+const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seeded */
+const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seeded-at */
+const GUILD_MESSAGES_SEEDED_AT = DateTime.toEpochMillis(SEEDED);
+
+const storedMessage = (
+  row: Pick<StoredRow, "id" | "channelId"> & Partial<StoredRow>,
+): IndexedMessage => ({
+  row: {
+    authorId: OWNER,
+    sealed: "sealed",
+    createdAt: GUILD_MESSAGES_SEEDED_AT,
+    editedAt: Option.getOrNull(Option.none<number>()),
+    describedWith: Option.getOrNull(Option.none<string>()),
+    ...row,
+  },
+  tokens: [],
+  phrases: { status: "pending" },
+});
+
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.text-channel */
+const TEXT_CHANNEL = ChannelType.GuildText;
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.default-message */
 const DEFAULT_MESSAGE = 0;
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.described-with */
 const DESCRIBED_WITH = "test-model";
-/** @hime5 web.test.features.ingest-messages.api.store-messages-server.owner */
-const OWNER = "901";
+
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.guild */
 const GUILD = "700";
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.stored-channel */
@@ -65,7 +130,7 @@ const REPLIED = "769";
 const REPLY_MESSAGE = 19;
 /** @hime5 web.test.features.ingest-messages.api.store-messages-server.mentioned */
 const MENTIONED = "902";
-/** @hime5 web.test.features.ingest-messages.api.store-messages-server.seeded-at */
+/** @hime5 web.test.features.ingest-messages.api.store-messages-server.s-e-e-d-e-d-a-t */
 const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
 
 const discordMessage = (id: string): unknown => ({

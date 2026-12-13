@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { StandardSchemaWithJSON, ToolCallback } from "@modelcontextprotocol/server";
 
 import { SERVICE_NAME, SITE_ORIGIN } from "#/config";
@@ -50,3 +50,8 @@ export const toolRegistration =
     const { name, handler, ...config } = definition;
     server.registerTool(name, { ...TOOL_BASE, ...config }, handler(discordUserId));
   };
+
+export const answerMcp =
+  (serverOf: (discordUserId: string) => McpServer) =>
+  (discordUserId: string, request: Request): Promise<Response> =>
+    createMcpHandler(() => serverOf(discordUserId)).fetch(request);

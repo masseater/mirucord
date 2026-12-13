@@ -22,7 +22,7 @@
           "@effect/sql-d1/D1Client",
           "@effect/sql-sqlite-do/SqliteClient",
           "@effect/atom-react/RegistryContext#RegistryProvider",
-          "@effect/vitest#it",
+          "@effect/vitest",
           "effect/http/FetchHttpClient#layer",
           "effect/http/HttpClient#HttpClient",
           "effect/http/HttpClient#execute",

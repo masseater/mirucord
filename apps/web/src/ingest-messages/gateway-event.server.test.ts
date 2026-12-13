@@ -2,20 +2,87 @@ import { it } from "@effect/vitest";
 import { GatewayJobSchema, signGatewayEvent } from "@repo/ingest-util-gateway-contract";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { DateTime, Effect, Schema } from "effect";
+import { DateTime, Effect, Schema, Option, Layer } from "effect";
 import type { Duration } from "effect";
 import { beforeEach, expect, vi } from "vite-plus/test";
 
-import { query, guild } from "#/db/index.server";
-import {
-  consentedGuild,
-  putMessages,
-  storedCount,
-  storedMessage,
-  withDatabase,
-} from "#/test-support/index.test.support";
+import { createGuildKey } from "#/crypto/index.server";
+import { query, guild, atomic, ingestConsent, databaseLayer } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
+import { guildStore } from "#/guild-message/index.server";
 
 import { receiveGatewayEvent } from "./gateway-event.server.ts";
+
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.guild-channel */
+type GuildChannel = Readonly<{ guildId: string; channelId: string }>;
+
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.owner */
+const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.seeded */
+const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+
+const consentedGuild = ({
+  guildId,
+  channelId,
+}: GuildChannel): Effect.Effect<void, never, Database> =>
+  createGuildKey.pipe(
+    Effect.flatMap((wrappedKey) =>
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: "guild",
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+        db.insert(ingestConsent).values({
+          guildId,
+          grantedBy: OWNER,
+          grantedAt: DateTime.toDate(SEEDED),
+          noticeChannelId: channelId,
+        }),
+      ]),
+    ),
+    Effect.asVoid,
+  );
+
+const putMessages = ({
+  guildId,
+  messages,
+}: Readonly<{ guildId: string; messages: readonly IndexedMessage[] }>): Effect.Effect<void> =>
+  Effect.promise(() => guildStore(guildId).write(messages, "overwrite"));
+
+const storedCount = (guildId: string): Effect.Effect<number> =>
+  Effect.promise(() => guildStore(guildId).count());
+
+/** @hime5 web.test.features.ingest-messages.api.gateway-event-server.seeded-at */
+const SEEDED_AT = DateTime.toEpochMillis(SEEDED);
+
+const storedMessage = (
+  row: Pick<StoredRow, "id" | "channelId"> & Partial<StoredRow>,
+): IndexedMessage => ({
+  row: {
+    authorId: OWNER,
+    sealed: "sealed",
+    createdAt: SEEDED_AT,
+    editedAt: Option.getOrNull(Option.none<number>()),
+    describedWith: Option.getOrNull(Option.none<string>()),
+    ...row,
+  },
+  tokens: [],
+  phrases: { status: "pending" },
+});
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.features.ingest-messages.api.gateway-event-server.gateway-event */
 type GatewayEvent = Readonly<{ body: string; headers: Readonly<Record<string, string>> }>;

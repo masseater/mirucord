@@ -6,18 +6,82 @@ import { expect } from "vite-plus/test";
 import { guildStore } from "./index.server.ts";
 import type { IndexedMessage } from "./index.server.ts";
 import { readHead } from "./search-files.server.ts";
-import {
-  BATCH,
-  CHANNEL,
-  FIRST,
-  FIRST_AT,
-  PAGE,
-  WORD,
-  find,
-  idOf,
-  messageAt,
-  totalOf,
-} from "./search-publish.test.support.ts";
+import { searchMessages } from "./search-messages.server.ts";
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.batch */
+const BATCH = 500;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.channel */
+const CHANNEL = "600";
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.first */
+const FIRST = 1;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.first-at */
+const FIRST_AT = 1_790_000_000_000;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.page */
+const PAGE = 5;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.word */
+const WORD = 7;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.first-page */
+const FIRST_PAGE = 0;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.query */
+type Query = Readonly<{
+  guildId: string;
+  tokens: readonly number[];
+  offset?: number;
+  limit?: number;
+  channelIds?: readonly string[];
+}>;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.found */
+type Found = Readonly<{ total: number; ids: readonly string[] }>;
+
+const find = ({
+  guildId,
+  tokens,
+  offset = FIRST_PAGE,
+  limit = PAGE,
+  channelIds = [CHANNEL],
+}: Query): Effect.Effect<Found> =>
+  searchMessages({ guildId, tokens, channelIds, offset, limit }).pipe(
+    Effect.map(({ total, entries }) => ({
+      total,
+      ids: pipe(
+        entries,
+        Array.map(({ id }) => id),
+      ),
+    })),
+  );
+
+const idOf = (index: number): string => `${FIRST_AT + index}`;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.seed */
+type Seed = Readonly<{ index: number; tokens: readonly number[]; channelId?: string }>;
+
+/** @hime5 web.test.shared.guild-message.api.search-publish-server.author */
+const AUTHOR = "701";
+
+const messageAt = ({ index, tokens, channelId = CHANNEL }: Seed): IndexedMessage => ({
+  row: {
+    id: `${FIRST_AT + index}`,
+    channelId,
+    authorId: AUTHOR,
+    sealed: `sealed-${index}`,
+    createdAt: FIRST_AT + index,
+    editedAt: Option.getOrNull(Option.none<number>()),
+    describedWith: Option.getOrNull(Option.none<string>()),
+  },
+  tokens,
+  phrases: { status: "pending" },
+});
+
+const totalOf = (query: Query): Effect.Effect<number> =>
+  find(query).pipe(Effect.map(({ total }) => total));
 
 /** @hime5 web.test.shared.guild-message.api.search-publish-server.other-channel */
 const OTHER_CHANNEL = "601";

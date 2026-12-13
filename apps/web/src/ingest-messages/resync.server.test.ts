@@ -2,20 +2,49 @@ import { it } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
-import { Array, Effect, pipe } from "effect";
+import { Array, Effect, pipe, DateTime, Layer } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
-import { channel, query, guild } from "#/db/index.server";
+import { createGuildKey } from "#/crypto/index.server";
+import { channel, query, guild, atomic, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import { namedGuild, withDatabase } from "#/test-support/index.test.support";
 
 import { catchUpGuild, resyncGuilds } from "./resync.server.ts";
 
-/** @hime5 web.test.features.ingest-messages.api.resync-server.bot */
-const BOT = "900";
 /** @hime5 web.test.features.ingest-messages.api.resync-server.owner */
 const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.resync-server.seeded */
+const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+
+const namedGuild = (guildId: string): Effect.Effect<void, never, Database> =>
+  createGuildKey.pipe(
+    Effect.flatMap((wrappedKey) =>
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: `guild ${guildId}`,
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+      ]),
+    ),
+  );
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.resync-server.bot */
+const BOT = "900";
+
 /** @hime5 web.test.features.ingest-messages.api.resync-server.kept */
 const KEPT = "700";
 /** @hime5 web.test.features.ingest-messages.api.resync-server.joined */

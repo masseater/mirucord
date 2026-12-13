@@ -1,10 +1,10 @@
 import { requireMcpAuth } from "@better-auth/mcp";
-import { createMcpHandler } from "@modelcontextprotocol/server";
 import { Effect, Option } from "effect";
 
 import { discordUserIdOf, getAuth } from "#/auth/index.server";
 import { MCP_URL } from "#/config";
 import type { Database } from "#/db/index.server";
+import { answerMcp } from "#/mcp";
 import { runTraced } from "#/observability/index.server";
 
 import { buildServer } from "./mcp-tools.server.ts";
@@ -25,8 +25,7 @@ const linkedDiscordUser = (
 const respond = (request: Request, discordUserId: Option.Option<string>): Effect.Effect<Response> =>
   Option.match(discordUserId, {
     onNone: () => Effect.succeed(notLinked()),
-    onSome: (linked) =>
-      Effect.promise(() => createMcpHandler(() => buildServer(linked)).fetch(request)),
+    onSome: (linked) => Effect.promise(() => answerMcp(buildServer)(linked, request)),
   });
 
 export const serveMcp = (request: Request): Promise<Response> =>

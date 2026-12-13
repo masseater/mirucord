@@ -84,14 +84,14 @@ export const databaseLayer: Layer.Layer<Database> = Layer.unwrap(
   Effect.sync(() => connectedOf(env.DB)),
 );
 
-export const query = Effect.fn("db.query")(function* query<Row>(
+export const query = Effect.fnUntraced(function* query<Row>(
   run: (db: DrizzleDatabase) => Effect.Effect<Row, EffectDrizzleQueryError>,
 ) {
   const { db } = yield* Database;
   return yield* run(db).pipe(Effect.orDie);
 });
 
-export const atomic = Effect.fn("db.atomic")(function* atomic(
+export const atomic = Effect.fnUntraced(function* atomic(
   build: (db: DrizzleDatabase) => Arr.NonEmptyReadonlyArray<Batched>,
 ) {
   const { db, atomically } = yield* Database;

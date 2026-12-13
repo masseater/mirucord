@@ -29,7 +29,7 @@ export default defineConfig({
       "deploy:production": {
         command: [
           "alchemy deploy --stage prod --yes --no-input",
-          `workers-traces --request https://mirucord.masseater.dev/ --expect "GET /" --expect db.query --wait 300`,
+          `workers-traces --request https://mirucord.masseater.dev/ --expect "GET /" --expect sqlite --wait 300`,
         ],
         cache: false,
       },

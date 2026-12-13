@@ -130,3 +130,5 @@ minimumReleaseAgeExclude:
   - "@effect/*"
   - alchemy
   - "@alchemy.run/*"
+patchedDependencies:
+  ml-kmeans@7.0.1: patches/ml-kmeans@7.0.1.patch # exit: npm:ml-kmeans@>7.0.1

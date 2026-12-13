@@ -1,13 +1,50 @@
 import { it } from "@effect/vitest";
 import { runInDurableObject } from "cloudflare:test";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Schema, DateTime, Layer } from "effect";
 import { beforeAll, expect } from "vite-plus/test";
 
+import { createGuildKey } from "#/crypto/index.server.ts";
+import type { Database } from "#/db/index.server.ts";
+import { query, guild, ingestConsent, databaseLayer } from "#/db/index.server.ts";
 import { guildStore } from "#/guild-message/index.server";
-import { withDatabase } from "#/test-support/index.test.support";
 
 import { storeGatewayVoice, storeVoiceSnapshot } from "./store-activity.server.ts";
-import { seedMemberGuild } from "./stored-members.test.support.ts";
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.seeded-guild */
+type SeededGuild = Readonly<{ id: string; noticeChannelId: string | null }>;
+
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.owner */
+const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.store-activity-server.seeded-at */
+const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
+
+const seedMemberGuild = ({
+  id,
+  noticeChannelId,
+}: SeededGuild): Effect.Effect<void, never, Database> =>
+  Effect.gen(function* seed() {
+    const wrappedKey = yield* createGuildKey;
+    yield* query((db) =>
+      db.insert(guild).values({ id, name: id, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+    );
+    if (noticeChannelId !== null) {
+      yield* query((db) =>
+        db
+          .insert(ingestConsent)
+          .values({ guildId: id, grantedBy: OWNER, grantedAt: SEEDED_AT, noticeChannelId }),
+      );
+    }
+  });
 
 /** @hime5 web.test.features.ingest-messages.api.store-activity-server.moving-guild */
 const MOVING_GUILD = "830";

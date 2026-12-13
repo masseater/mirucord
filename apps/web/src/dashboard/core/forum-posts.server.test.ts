@@ -1,18 +1,57 @@
 import { it } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { ChannelType } from "discord-api-types/v10";
-import { Array, DateTime, Effect, pipe } from "effect";
+import { Array, DateTime, Effect, pipe, Option, Layer } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { atomic, channel, guild, ingestConsent } from "#/db/index.server";
-import { putMessages, storedMessage, withDatabase } from "#/test-support/index.test.support";
+import { atomic, channel, guild, ingestConsent, databaseLayer } from "#/db/index.server";
+import type { Database } from "#/db/index.server";
+import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
+import { guildStore } from "#/guild-message/index.server";
 
 import { forumPosts } from "./forum-posts.server.ts";
 
+const putMessages = ({
+  guildId,
+  messages,
+}: Readonly<{ guildId: string; messages: readonly IndexedMessage[] }>): Effect.Effect<void> =>
+  Effect.promise(() => guildStore(guildId).write(messages, "overwrite"));
+
 /** @hime5 web.test.shared.dashboard.forum-posts-server.owner */
 const OWNER = "901";
+
+/** @hime5 web.test.shared.dashboard.forum-posts-server.seeded */
+const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+
+/** @hime5 web.test.shared.dashboard.forum-posts-server.seeded-at */
+const GUILD_MESSAGES_SEEDED_AT = DateTime.toEpochMillis(SEEDED);
+
+const storedMessage = (
+  row: Pick<StoredRow, "id" | "channelId"> & Partial<StoredRow>,
+): IndexedMessage => ({
+  row: {
+    authorId: OWNER,
+    sealed: "sealed",
+    createdAt: GUILD_MESSAGES_SEEDED_AT,
+    editedAt: Option.getOrNull(Option.none<number>()),
+    describedWith: Option.getOrNull(Option.none<string>()),
+    ...row,
+  },
+  tokens: [],
+  phrases: { status: "pending" },
+});
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
+
 /** @hime5 web.test.shared.dashboard.forum-posts-server.stranger */
 const STRANGER = "902";
 /** @hime5 web.test.shared.dashboard.forum-posts-server.guild */

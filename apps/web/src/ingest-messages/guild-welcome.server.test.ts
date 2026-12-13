@@ -6,16 +6,24 @@ import type {
   RESTPostAPICurrentUserCreateDMChannelJSONBody,
 } from "discord-api-types/v10";
 import { eq } from "drizzle-orm";
-import { Array, Effect, pipe } from "effect";
+import { Array, Effect, pipe, Layer } from "effect";
 import { http, HttpResponse } from "msw";
 import type { PathParams } from "msw";
 import { afterAll, afterEach, beforeAll, expect } from "vite-plus/test";
 
-import { query, guild } from "#/db/index.server";
+import { query, guild, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import { withDatabase } from "#/test-support/index.test.support";
 
 import { syncJoinedGuild } from "./sync-guilds.server.ts";
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.features.ingest-messages.api.guild-welcome-server.bot */
 const BOT = "900";

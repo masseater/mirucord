@@ -1,14 +1,86 @@
 import { it } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
-import { Array, DateTime, Effect, Option, pipe } from "effect";
+import { runInDurableObject } from "cloudflare:test";
+import { Array, DateTime, Effect, Option, pipe, Schema, Layer } from "effect";
 import { http, HttpResponse } from "msw";
 import { afterAll, beforeAll, expect } from "vite-plus/test";
 
-import { withDatabase } from "#/test-support/index.test.support";
+import { createGuildKey } from "#/crypto/index.server.ts";
+import type { Database } from "#/db/index.server.ts";
+import { query, guild, ingestConsent, databaseLayer } from "#/db/index.server.ts";
+import { guildStore } from "#/guild-message/index.server.ts";
 
 import { departGatewayMembers, storeGatewayMembers, syncMembers } from "./store-members.server.ts";
-import { seedMemberGuild, storedMembers } from "./stored-members.test.support.ts";
-import type { StoredRow } from "./stored-members.test.support.ts";
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.seeded-guild */
+type SeededGuild = Readonly<{ id: string; noticeChannelId: string | null }>;
+
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.owner */
+const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.seeded-at */
+const SEEDED_AT = DateTime.toDate(DateTime.makeUnsafe("2026-10-01T00:00:00Z"));
+
+const seedMemberGuild = ({
+  id,
+  noticeChannelId,
+}: SeededGuild): Effect.Effect<void, never, Database> =>
+  Effect.gen(function* seed() {
+    const wrappedKey = yield* createGuildKey;
+    yield* query((db) =>
+      db.insert(guild).values({ id, name: id, ownerId: OWNER, wrappedKey, joinedAt: SEEDED_AT }),
+    );
+    if (noticeChannelId !== null) {
+      yield* query((db) =>
+        db
+          .insert(ingestConsent)
+          .values({ guildId: id, grantedBy: OWNER, grantedAt: SEEDED_AT, noticeChannelId }),
+      );
+    }
+  });
+
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.stored-row-schema */
+const StoredRowSchema = Schema.Struct({
+  userId: Schema.String,
+  roles: Schema.String.pipe(Schema.Array, Schema.fromJsonString),
+  joinedAt: Schema.NullOr(Schema.Finite),
+  leftAt: Schema.NullOr(Schema.Finite),
+});
+
+type StoredRow = typeof StoredRowSchema.Type;
+
+/** @hime5 web.test.features.ingest-messages.api.store-members-server.select-members */
+const SELECT_MEMBERS = "SELECT userId, roles, joinedAt, leftAt FROM member";
+
+const decodeRows = Schema.decodeUnknownEffect(Schema.Array(StoredRowSchema));
+
+const storedMembers = ({
+  guildId,
+  includeLeft,
+}: Readonly<{ guildId: string; includeLeft: boolean }>): Effect.Effect<readonly StoredRow[]> =>
+  Effect.promise(() =>
+    runInDurableObject(guildStore(guildId), (_store, state) =>
+      state.storage.sql.exec(SELECT_MEMBERS).toArray(),
+    ),
+  ).pipe(
+    Effect.flatMap(decodeRows),
+    Effect.orDie,
+    Effect.map((rows) =>
+      pipe(
+        rows,
+        Array.filter(({ leftAt }) => includeLeft || leftAt === null),
+      ),
+    ),
+  );
 
 /** @hime5 web.test.features.ingest-messages.api.store-members-server.guild */
 const GUILD = "800";

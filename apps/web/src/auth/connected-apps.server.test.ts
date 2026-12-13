@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest";
-import { DateTime, Effect, Option } from "effect";
+import { DateTime, Effect, Option, Layer } from "effect";
 import { expect } from "vite-plus/test";
 
 import {
@@ -10,11 +10,20 @@ import {
   oauthConsent,
   oauthRefreshToken,
   user,
+  databaseLayer,
 } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import { withDatabase } from "#/test-support/index.test.support";
 
 import { disconnectApp, listConnectedApps } from "./connected-apps.server.ts";
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.shared.auth.connected-apps-server.scopes */
 const SCOPES = ["openid"];

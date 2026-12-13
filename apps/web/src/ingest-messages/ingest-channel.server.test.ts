@@ -1,26 +1,96 @@
-import { it } from "@effect/vitest";
+import { it, afterAll, afterEach, beforeAll, expect, vi } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { env } from "cloudflare:workers";
-import { eq } from "drizzle-orm";
-import { Array, DateTime, Effect, Option, pipe } from "effect";
+import { ChannelType } from "discord-api-types/v10";
+import { Array, DateTime, Effect, Option, pipe, Layer } from "effect";
 import { http, HttpResponse } from "msw";
-import { afterAll, afterEach, beforeAll, expect, vi } from "vite-plus/test";
 
-import { channel, query } from "#/db/index.server";
+import { createGuildKey } from "#/crypto/index.server";
+import { channel, query, atomic, guild, ingestConsent, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import {
-  consentedGuild,
-  putMessages,
-  storedIdsIn,
-  storedMessage,
-  TEXT_CHANNEL,
-  withDatabase,
-} from "#/test-support/index.test.support";
+import type { IndexedMessage, StoredRow } from "#/guild-message/index.server";
+import { guildStore } from "#/guild-message/index.server";
 
 import { ingestChannel } from "./ingest-channel.server.ts";
 
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.guild-channel */
+type GuildChannel = Readonly<{ guildId: string; channelId: string }>;
+
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.owner */
 const OWNER = "901";
+
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.seeded */
+const SEEDED = DateTime.makeUnsafe("2026-10-01T00:00:00Z");
+
+const consentedGuild = ({
+  guildId,
+  channelId,
+}: GuildChannel): Effect.Effect<void, never, Database> =>
+  createGuildKey.pipe(
+    Effect.flatMap((wrappedKey) =>
+      atomic((db) => [
+        db.insert(guild).values({
+          id: guildId,
+          name: "guild",
+          ownerId: OWNER,
+          wrappedKey,
+          joinedAt: DateTime.toDate(SEEDED),
+        }),
+        db.insert(ingestConsent).values({
+          guildId,
+          grantedBy: OWNER,
+          grantedAt: DateTime.toDate(SEEDED),
+          noticeChannelId: channelId,
+        }),
+      ]),
+    ),
+    Effect.asVoid,
+  );
+
+const putMessages = ({
+  guildId,
+  messages,
+}: Readonly<{ guildId: string; messages: readonly IndexedMessage[] }>): Effect.Effect<void> =>
+  Effect.promise(() => guildStore(guildId).write(messages, "overwrite"));
+
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.unbounded */
+const UNBOUNDED = Option.getOrNull(Option.none<number>());
+
+const storedIdsIn = ({ guildId, channelId }: GuildChannel): Effect.Effect<readonly string[]> =>
+  Effect.promise(() =>
+    guildStore(guildId).idsBetween(channelId, { from: UNBOUNDED, upTo: UNBOUNDED }),
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.seeded-at */
+const GUILD_MESSAGES_SEEDED_AT = DateTime.toEpochMillis(SEEDED);
+
+const storedMessage = (
+  row: Pick<StoredRow, "id" | "channelId"> & Partial<StoredRow>,
+): IndexedMessage => ({
+  row: {
+    authorId: OWNER,
+    sealed: "sealed",
+    createdAt: GUILD_MESSAGES_SEEDED_AT,
+    editedAt: Option.getOrNull(Option.none<number>()),
+    describedWith: Option.getOrNull(Option.none<string>()),
+    ...row,
+  },
+  tokens: [],
+  phrases: { status: "pending" },
+});
+
+/** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.text-channel */
+const TEXT_CHANNEL = ChannelType.GuildText;
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
+
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.guild */
 const GUILD = "700";
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.channel */
@@ -149,8 +219,15 @@ const answerHistory = (): void => {
 
 /** @hime5 web.test.features.ingest-messages.api.ingest-channel-server.saved-oldest */
 const savedOldest = query((db) =>
-  db.select({ oldest: channel.oldestMessageId }).from(channel).where(eq(channel.id, BACKFILLING)),
-).pipe(Effect.map((rows) => Option.flatMapNullishOr(Array.head(rows), ({ oldest }) => oldest)));
+  db.select({ id: channel.id, oldest: channel.oldestMessageId }).from(channel),
+).pipe(
+  Effect.map((rows) =>
+    Option.flatMapNullishOr(
+      Array.findFirst(rows, ({ id }) => id === BACKFILLING),
+      ({ oldest }) => oldest,
+    ),
+  ),
+);
 
 it.effect("queues the next run of a channel whose history is still pending", () =>
   Effect.gen(function* chainBackfill() {

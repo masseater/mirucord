@@ -14,4 +14,4 @@ export {
   offsetOfCursor,
 } from "./paging.ts";
 export { errorResult, structuredResult } from "./result.ts";
-export { serverWith, toolRegistration } from "./server.ts";
+export { answerMcp, serverWith, toolRegistration } from "./server.ts";

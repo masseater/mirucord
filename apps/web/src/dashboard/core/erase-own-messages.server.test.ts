@@ -1,15 +1,23 @@
 import { it } from "@effect/vitest";
-import { DateTime, Effect, Option } from "effect";
+import { DateTime, Effect, Option, Layer } from "effect";
 import { expect } from "vite-plus/test";
 
 import { createGuildKey } from "#/crypto/index.server";
-import { query, guild } from "#/db/index.server";
+import { query, guild, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
-import { withDatabase } from "#/test-support/index.test.support";
 
 import { eraseOwnMessages } from "./erase-own-messages.server.ts";
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.shared.dashboard.erase-own-messages-server.owner */
 const OWNER = "901";

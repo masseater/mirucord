@@ -1,22 +1,86 @@
-import { it } from "@effect/vitest";
+import { it, afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
 import { env } from "cloudflare:workers";
-import { Array, DateTime, Effect, Option, pipe, Schema } from "effect";
+import { ChannelType } from "discord-api-types/v10";
+import { Array, DateTime, Effect, Option, pipe, Schema, Layer } from "effect";
 import { http, HttpResponse } from "msw";
-import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vite-plus/test";
 
 import { createGuildKey, openGuildKeys, openMessage } from "#/crypto/index.server";
-import { atomic, channel, query, guild, ingestConsent } from "#/db/index.server";
+import { atomic, channel, query, guild, ingestConsent, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import {
-  candidateIds,
-  describedWithOf,
-  sealedIn,
-  TEXT_CHANNEL,
-  withDatabase,
-} from "#/test-support/index.test.support";
+import { guildStore, queryTokens, searchMessages } from "#/guild-message/index.server";
 
 import { ingestChannel } from "./ingest-channel.server.ts";
+
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.guild-channel */
+type GuildChannel = Readonly<{ guildId: string; channelId: string }>;
+
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.search-limit */
+const SEARCH_LIMIT = 200;
+
+const candidateIds = ({
+  guildId,
+  channelId,
+  searchKey,
+  query: words,
+}: GuildChannel & Readonly<{ searchKey: CryptoKey; query: string }>): Effect.Effect<
+  readonly string[]
+> =>
+  Effect.promise(() => guildStore(guildId).publish()).pipe(
+    Effect.andThen(queryTokens({ key: searchKey, query: words })),
+    Effect.flatMap((tokens) =>
+      searchMessages({ guildId, tokens, channelIds: [channelId], offset: 0, limit: SEARCH_LIMIT }),
+    ),
+    Effect.map(({ entries }) =>
+      pipe(
+        entries,
+        Array.map(({ id }) => id),
+      ),
+    ),
+  );
+
+const describedWithOf = ({
+  guildId,
+  id,
+}: Readonly<{ guildId: string; id: string }>): Effect.Effect<readonly (string | null)[]> =>
+  Effect.promise(() => guildStore(guildId).stored([id])).pipe(
+    Effect.map((rows) =>
+      pipe(
+        rows,
+        Array.map(({ describedWith }) => describedWith),
+      ),
+    ),
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.newest */
+const NEWEST = Option.getOrNull(Option.none<string>());
+
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.read-limit */
+const READ_LIMIT = 200;
+
+const sealedIn = ({ guildId, channelId }: GuildChannel): Effect.Effect<readonly string[]> =>
+  Effect.promise(() =>
+    guildStore(guildId).read(channelId, { before: NEWEST, limit: READ_LIMIT }),
+  ).pipe(
+    Effect.map((rows) =>
+      pipe(
+        rows,
+        Array.map(({ sealed }) => sealed),
+      ),
+    ),
+  );
+
+/** @hime5 web.test.features.ingest-messages.api.describe-images-server.text-channel */
+const TEXT_CHANNEL = ChannelType.GuildText;
+
+const withDatabase = <Success, Failure, Requirement>(
+  effect: Effect.Effect<Success, Failure, Requirement>,
+): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
+  databaseLayer.pipe(
+    Layer.build,
+    Effect.flatMap((context) => Effect.provideContext(effect, context)),
+    Effect.scoped,
+  );
 
 /** @hime5 web.test.features.ingest-messages.api.describe-images-server.default-message */
 const DEFAULT_MESSAGE = 0;

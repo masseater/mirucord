@@ -405,7 +405,6 @@ overrides:
   capnp-es>typescript: '-'
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
   minimatch@<11.0.1: ^11.0.1
-  ws@>=8.0.0 <8.23.0: ^8.23.0
   glob@<=14.0.5: ^14.0.6
 
 patchedDependencies:
@@ -4810,7 +4809,7 @@ packages:
       '@effect/platform-node': ~4.2.0
       effect: ~4.2.0
       vite: ^7.0.0 || ^8.0.0
-      ws: ^8.23.0
+      ws: ^8.21.0
     peerDependenciesMeta:
       '@alchemy.run/frontend-frameworks':
         optional: true

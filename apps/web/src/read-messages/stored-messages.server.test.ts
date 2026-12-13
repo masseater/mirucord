@@ -1,13 +1,13 @@
 import { it, beforeAll, expect, beforeEach } from "@effect/vitest";
 import { Routes, ChannelType, PermissionFlagsBits, OverwriteType } from "discord-api-types/v10";
-import { Array, Effect, Option, pipe, Record, DateTime, Layer } from "effect";
+import { Array, Effect, Option, pipe, Record, DateTime } from "effect";
 
 import { createGuildKey, openGuildKeys, sealMessage } from "#/crypto/index.server";
 import { channel, query, guild, role, ingestConsent, databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
 import { indexTokens, guildStore } from "#/guild-message/index.server";
-import { resolveScope } from "#/scope/scope.server";
+import { withScope } from "#/scope/index.server";
 
 import { readMessages } from "./stored-messages.server.ts";
 
@@ -313,15 +313,6 @@ const seedScenario = (): Promise<void> =>
     ),
   );
 
-const withDatabase = <Success, Failure, Requirement>(
-  effect: Effect.Effect<Success, Failure, Requirement>,
-): Effect.Effect<Success, Failure, Exclude<Requirement, Database>> =>
-  databaseLayer.pipe(
-    Layer.build,
-    Effect.flatMap((context) => Effect.provideContext(effect, context)),
-    Effect.scoped,
-  );
-
 /** @hime5 web.test.features.read-messages.api.stored-messages-server.read-limit */
 const READ_LIMIT = 50;
 
@@ -333,24 +324,23 @@ beforeEach(({ discord }) => {
   }
 });
 
-const readPastChannelCheck = (
-  channelId: string,
-  guildId = GUILD_A,
-): Effect.Effect<readonly string[]> =>
-  resolveScope({ guildId, discordUserId: USER }).pipe(
-    Effect.map(Option.getOrThrow),
-    Effect.flatMap((scope) =>
-      readMessages({ scope, channelId, before: Option.none(), limit: READ_LIMIT }),
-    ),
-    Effect.map((views) =>
-      pipe(
-        views,
-        Array.map(({ id }) => id),
+const readPastChannelCheck = (channelId: string, guildId = GUILD_A): Effect.Effect<unknown> =>
+  Effect.promise(() =>
+    withScope({ guildId, discordUserId: USER })((scope) =>
+      readMessages({ scope, channelId, before: Option.none(), limit: READ_LIMIT }).pipe(
+        Effect.map((views) => ({
+          content: [],
+          structuredContent: {
+            ids: pipe(
+              views,
+              Array.map(({ id }) => id),
+            ),
+          },
+        })),
+        Effect.orDie,
       ),
     ),
-    Effect.orDie,
-    withDatabase,
-  );
+  ).pipe(Effect.map(({ structuredContent }) => structuredContent));
 
 it.effect("keeps unreadable and foreign messages out of a read past the channel check", () =>
   Effect.gen(function* readPastCheck() {
@@ -366,6 +356,13 @@ it.effect("keeps unreadable and foreign messages out of a read past the channel 
       { concurrency: 1 },
     );
 
-    expect(reads).toStrictEqual([[A_OPEN_MESSAGE], [], [], [], [], []]);
+    expect(reads).toStrictEqual([
+      { ids: [A_OPEN_MESSAGE] },
+      { ids: [] },
+      { ids: [] },
+      { ids: [] },
+      { ids: [] },
+      { ids: [] },
+    ]);
   }),
 );

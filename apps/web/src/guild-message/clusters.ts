@@ -1,4 +1,4 @@
-import { Array, Option, pipe, Record } from "effect";
+import { Array, Number, Option, pipe, Record } from "effect";
 import { kmeans } from "ml-kmeans";
 
 import { dequantize, quantize } from "#/ai";
@@ -26,7 +26,7 @@ const NEAREST = 1;
 
 const clusterCountFor = (vectors: number): number => {
   const rootCount = Math.round(Math.sqrt(vectors));
-  return Math.min(MAX_CLUSTERS, Math.max(MIN_CLUSTERS, rootCount));
+  return Number.clamp(rootCount, { minimum: MIN_CLUSTERS, maximum: MAX_CLUSTERS });
 };
 
 export const staysFlat = (vectors: number): boolean => vectors <= FLAT_LIMIT;

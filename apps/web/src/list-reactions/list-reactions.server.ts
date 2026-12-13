@@ -170,8 +170,9 @@ const storedOf = (request: ReactionRequest): Effect.Effect<Omit<Output, "live">>
   const { scope, input } = request;
   const lookup = {
     channelIds: channelsOf(request),
-    messageId: Option.getOrNull(
-      Option.map(Option.fromUndefinedOr(input.message), ({ messageId }) => messageId),
+    messageId: Option.fromUndefinedOr(input.message).pipe(
+      Option.map(({ messageId }) => messageId),
+      Option.getOrNull,
     ),
     ...spanLookupOf(input),
     authorIds: Option.getOrNull(Option.fromUndefinedOr(input.authorIds)),

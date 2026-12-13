@@ -83,7 +83,7 @@ const clearChangeOf = (data: typeof ClearEvent.Encoded, now: number): Option.Opt
       jobOf(now)(event, (base) => ({
         kind: "clear",
         ...base,
-        emoji: Option.getOrNull(Option.map(Option.fromUndefinedOr(event.emoji), emojiKeyOf)),
+        emoji: Option.fromUndefinedOr(event.emoji).pipe(Option.map(emojiKeyOf), Option.getOrNull),
       })),
     ),
   );

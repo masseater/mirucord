@@ -202,8 +202,8 @@ const sampleAround = (messageId: string): InGuild<Option.Option<NoteSample>> =>
     db.select(SEALED_COLUMNS).from(guildMessage).where(eq(guildMessage.id, messageId)).get(),
   ).pipe(
     Effect.flatMap((found) =>
-      Effect.transposeOption(
-        Option.map(Option.fromUndefinedOr(found), (use) =>
+      Option.fromUndefinedOr(found).pipe(
+        Option.map((use) =>
           Effect.all(
             { before: neighbours(use, "before"), after: neighbours(use, "after") },
             { concurrency: 1 },
@@ -211,6 +211,7 @@ const sampleAround = (messageId: string): InGuild<Option.Option<NoteSample>> =>
             Effect.map(({ before, after }) => ({ before: Array.reverse(before), use, after })),
           ),
         ),
+        Effect.transposeOption,
       ),
     ),
   );

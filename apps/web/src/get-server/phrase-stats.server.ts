@@ -82,9 +82,9 @@ const guildsWithPhrases: Effect.Effect<number, never, Database> = query((db) =>
   db.select({ guilds: countDistinct(commonPhrase.guildId) }).from(commonPhrase),
 ).pipe(
   Effect.map((rows) =>
-    Option.getOrElse(
-      Option.map(Array.head(rows), ({ guilds }) => guilds),
-      () => NO_GUILDS,
+    Array.head(rows).pipe(
+      Option.map(({ guilds }) => guilds),
+      Option.getOrElse(() => NO_GUILDS),
     ),
   ),
 );

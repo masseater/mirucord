@@ -39,8 +39,9 @@ const loadBatch: Effect.Effect<readonly LegacyRow[], never, Database> = query((d
       Array.map(({ createdAt, editedAt, ...row }) => ({
         ...row,
         createdAt: createdAt.getTime(),
-        editedAt: Option.getOrNull(
-          Option.map(Option.fromNullOr(editedAt), (date) => date.getTime()),
+        editedAt: Option.fromNullOr(editedAt).pipe(
+          Option.map((date) => date.getTime()),
+          Option.getOrNull,
         ),
       })),
     ),

@@ -79,9 +79,9 @@ export const recentPlan = (check: PlanCheck): InGuild<RecentPlan> =>
         Effect.flatMap((waiting) => {
           const plan = (rebuild: boolean): RecentPlan => ({
             rebuild,
-            waitUntil: Option.map(
-              Option.liftPredicate(recent, () => waiting),
-              () => dueAt(recent),
+            waitUntil: recent.pipe(
+              Option.liftPredicate(() => waiting),
+              Option.map(() => dueAt(recent)),
             ),
           });
           if (waiting) {

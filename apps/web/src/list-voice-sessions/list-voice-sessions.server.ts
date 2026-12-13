@@ -96,7 +96,7 @@ const sessionsOf = (request: VoiceRequest): Effect.Effect<typeof ListVoiceSessio
             () => session.channelId,
           ),
           joined: momentOf(session.joined),
-          left: Option.getOrNull(Option.map(Option.fromNullOr(session.left), momentOf)),
+          left: Option.fromNullOr(session.left).pipe(Option.map(momentOf), Option.getOrNull),
         })),
       ),
     })),

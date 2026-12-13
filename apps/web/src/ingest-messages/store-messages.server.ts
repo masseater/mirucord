@@ -202,7 +202,7 @@ const toIndexed = (
         sealed,
         describedWith,
         createdAt: DateTime.toEpochMillis(incoming.timestamp),
-        editedAt: Option.getOrNull(Option.map(editedAtOf(incoming), DateTime.toEpochMillis)),
+        editedAt: editedAtOf(incoming).pipe(Option.map(DateTime.toEpochMillis), Option.getOrNull),
       },
       tokens,
       phrases,

@@ -40,7 +40,7 @@ export type SpanLookup = Readonly<{
 }>;
 
 const millisOf = (at: DateTime.Utc | undefined): number | null =>
-  Option.getOrNull(Option.map(Option.fromUndefinedOr(at), DateTime.toEpochMillis));
+  Option.fromUndefinedOr(at).pipe(Option.map(DateTime.toEpochMillis), Option.getOrNull);
 
 const offsetOf = (input: SpanInput): number =>
   Option.fromUndefinedOr(input.cursor).pipe(

@@ -84,10 +84,10 @@ export const byAuthor = (
         });
       }),
     );
-  const start = Effect.transposeOption(
-    Option.map(Option.fromNullOr(request.before), (id) =>
-      authoredAt({ authorId: request.authorId, id }),
-    ),
-  ).pipe(Effect.map(Option.flatten));
+  const start = Option.fromNullOr(request.before).pipe(
+    Option.map((id) => authoredAt({ authorId: request.authorId, id })),
+    Effect.transposeOption,
+    Effect.map(Option.flatten),
+  );
   return start.pipe(Effect.flatMap((olderThan) => collect({ olderThan, found: [] })));
 };

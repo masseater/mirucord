@@ -54,13 +54,13 @@ export const listConnectedApps = (
         Array.map(({ clientId, name, connectedAt, consentUpdatedAt, refreshedAt }) => ({
           clientId,
           name: Option.getOrElse(Option.fromNullOr(name), () => clientId),
-          connectedAt: Option.getOrNull(
-            Option.map(Option.fromNullOr(connectedAt), (date) => date.getTime()),
+          connectedAt: Option.fromNullOr(connectedAt).pipe(
+            Option.map((date) => date.getTime()),
+            Option.getOrNull,
           ),
-          updatedAt: Option.getOrNull(
-            Option.map(Option.fromNullOr(refreshedAt ?? consentUpdatedAt), (date) =>
-              date.getTime(),
-            ),
+          updatedAt: Option.fromNullOr(refreshedAt ?? consentUpdatedAt).pipe(
+            Option.map((date) => date.getTime()),
+            Option.getOrNull,
           ),
         })),
       ),

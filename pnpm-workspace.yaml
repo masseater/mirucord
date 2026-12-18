@@ -20,7 +20,6 @@ catalog:
   "@tanstack/react-query-devtools": 5.108.7
   "@vitejs/plugin-react": 6.3.1
   "@vitejs/plugin-rsc": 0.5.41
-  "@tanstack/intent": 0.5.7
   "@modelcontextprotocol/server": 2.5.0
   "@sapphire/bitfield": 2.0.0
   discord-api-types: 0.38.62

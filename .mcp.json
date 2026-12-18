@@ -7,11 +7,8 @@
     },
     "flyctl": {
       "type": "stdio",
-      "command": "flyctl",
-      "args": ["mcp", "server"],
-      "env": {
-        "PATH": "${HOME}/.fly/bin:${PATH}"
-      }
+      "command": "vp",
+      "args": ["exec", "flyctl", "mcp", "server"]
     }
   }
 }

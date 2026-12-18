@@ -234,9 +234,6 @@ catalogs:
     '@tanstack/devtools-vite':
       specifier: 0.8.7
       version: 0.8.7
-    '@tanstack/intent':
-      specifier: 0.5.7
-      version: 0.5.7
     '@tanstack/react-devtools':
       specifier: 0.10.15
       version: 0.10.15
@@ -424,9 +421,6 @@ importers:
       '@r_masseater/msch':
         specifier: 'catalog:'
         version: 0.173.0(8a0661b4fd90efc0200e863b314f2ee8)
-      '@tanstack/intent':
-        specifier: 'catalog:'
-        version: 0.5.7
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

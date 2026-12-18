@@ -5,6 +5,19 @@ export default defineConfig({
   ...(await repositoryConfig({
     root: import.meta.dirname,
     usage: { endpoint: "https://telemetry.masseater.dev" },
+    tools: {
+      "superfly/flyctl": {
+        version: "0.4.123",
+        bin: ["flyctl"],
+        assets: {
+          "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
+          "linux-arm64": "flyctl_{version}_Linux_arm64.tar.gz",
+          "darwin-x64": "flyctl_{version}_macOS_x86_64.tar.gz",
+          "darwin-arm64": "flyctl_{version}_macOS_arm64.tar.gz",
+          "win32-x64": "flyctl_{version}_Windows_x86_64.zip",
+        },
+      },
+    },
     fallow: {
       production: true,
       ignoreDependencies: ["@effect/language-service"],

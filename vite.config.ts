@@ -149,11 +149,6 @@ export default defineConfig({
       root: "skills",
       skills: ["systematic-debugging", "verification-before-completion"],
     },
-    "philtzjp/skills": {
-      commit: "7d64caaaf4249db95c1813c5c889ed2d154e0761",
-      root: ".agents/skills",
-      skills: ["analytics", "db", "e2e", "errorpage", "japanese", "m4l-project"],
-    },
     "shadcn-ui/ui": {
       commit: "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
       root: "skills",

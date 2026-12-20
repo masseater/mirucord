@@ -128,6 +128,19 @@ minimumReleaseAgeExclude:
   - "@effect/*"
   - alchemy
   - "@alchemy.run/*"
+  - vite-plus
+  - oxlint
+  - oxlint-plugin-eslint
+  - oxfmt
+  - tsrs
+  - vitest
+  - "@distilled.cloud/*"
+  - "@voidzero-dev/*"
+  - "@oxlint/*"
+  - "@oxfmt/*"
+  - "@oxc-project/*"
+  - "@tsrs/*"
+  - "@vitest/*"
 patchedDependencies:
   fallow-type-aware@^3.56.0: patches/fallow-type-aware.patch # exit: npm:fallow-type-aware@>3.57.0
   ml-kmeans@7.0.1: patches/ml-kmeans@7.0.1.patch # exit: npm:ml-kmeans@>7.0.1

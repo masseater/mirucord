@@ -49,7 +49,6 @@ jobs:
       contents: read
     concurrency:
       group: deploy-production
-      cancel-in-progress: false
     steps:
       - id: head
         uses: masseater/ecosystems/.github/shared-actions/latest-verified@a385d6cb165e3a4921da75dad11e7aca91e037cd

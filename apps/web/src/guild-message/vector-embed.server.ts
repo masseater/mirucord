@@ -130,10 +130,7 @@ const storeVectors = Effect.fnUntraced(function* storeVectors(
   });
 });
 
-const embedChunk = Effect.fn("vectors.embedChunk")(function* embedChunk(
-  batch: Batch,
-  chunk: readonly Embedding[],
-) {
+const embedChunk = Effect.fn(function* embedChunk(batch: Batch, chunk: readonly Embedding[]) {
   const result = yield* embedTexts({
     priority: "background",
     texts: pipe(
@@ -177,7 +174,7 @@ const runOutcome = (rows: number): EmbedOutcome =>
     onFalse: () => ({ status: "more" }),
   });
 
-export const embedPending = Effect.fn("vectors.embedPending")(function* embedPending(batch: Batch) {
+export const embedPending = Effect.fn(function* embedPending(batch: Batch) {
   const rows = yield* pendingRows(RUN_SIZE);
   const worded = yield* wordedTexts(batch, rows);
   for (const chunk of Array.chunksOf(worded, EMBED_BATCH)) {

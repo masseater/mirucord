@@ -29,7 +29,7 @@ type Resource =
 /** @hime5 util-app-name.test.check-app-prefix.repo */
 const REPO = { owner: "owner", repository: "repo" };
 
-const flySecret = Effect.fn("flySecret")(function* flySecret(name: string) {
+const flySecret = Effect.fn(function* flySecret(name: string) {
   const app = yield* App("App", { name: `${PREFIX}app` });
   return yield* Secret("Secret", { app, name, value: Redacted.make("value") });
 });

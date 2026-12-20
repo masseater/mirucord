@@ -38,10 +38,7 @@ type Example = Readonly<{ message: MessageBody; context: readonly MessageBody[] 
 /** @hime5 web.features.get-server.api.phrases-server.labelled */
 type Labelled = Readonly<{ view: Omit<PhraseView, "note">; input: NoteSubject }>;
 
-const openExamples = Effect.fn("openPhraseExamples")(function* open(
-  scope: GuildScope,
-  stats: StoredStats,
-) {
+const openExamples = Effect.fn(function* open(scope: GuildScope, stats: StoredStats) {
   const { guildId, wrappedKey } = scope.guild;
   const key = yield* openGuildKey(wrappedKey);
   const contexts = yield* Effect.promise(() =>
@@ -160,7 +157,7 @@ const noteView = (note: Option.Option<Note>): Option.Option<string | null> =>
     },
   });
 
-const viewsOf = Effect.fn("phraseViews")(function* views(
+const viewsOf = Effect.fn(function* views(
   { scope, channelIds }: PhrasesRequest,
   stats: StoredStats,
 ) {

@@ -48,9 +48,7 @@ type ObservedObservability = typeof Observability.Type;
 const issuesEnabled = ({ issues }: ObservedObservability): boolean =>
   Option.fromNullishOr(issues).pipe(Option.exists(({ enabled }) => enabled));
 
-const scriptSettingsTarget = Effect.fn("scriptSettingsTarget")(function* scriptSettingsTarget(
-  workerName: string,
-) {
+const scriptSettingsTarget = Effect.fn(function* scriptSettingsTarget(workerName: string) {
   const { accountId } = yield* yield* CloudflareEnvironment;
   const credentials = yield* yield* Credentials;
   const script = encodeURIComponent(workerName);
@@ -60,7 +58,7 @@ const scriptSettingsTarget = Effect.fn("scriptSettingsTarget")(function* scriptS
   };
 });
 
-const sendScriptSettings = Effect.fn("sendScriptSettings")(function* sendScriptSettings(
+const sendScriptSettings = Effect.fn(function* sendScriptSettings(
   workerName: string,
   build: (url: string) => HttpClientRequest.HttpClientRequest,
 ) {

@@ -31,17 +31,14 @@ const spendOn = (spending: Spending): Effect.Effect<boolean> =>
 /** @hime5 web.shared.ai.budget-server.today */
 const today = DateTime.now.pipe(Effect.map(DateTime.formatIsoDateUtc));
 
-export const spendNeurons = Effect.fn("spendNeurons")(function* spendNeurons(
-  priority: Priority,
-  neurons: number,
-) {
+export const spendNeurons = Effect.fn(function* spendNeurons(priority: Priority, neurons: number) {
   const day = yield* today;
   const granted = yield* spendOn({ status: "capped", day, neurons, limit: LIMITS[priority] });
   yield* Effect.annotateCurrentSpan({ priority, neurons, granted });
   return granted;
 });
 
-export const settleNeurons = Effect.fn("settleNeurons")(function* settleNeurons(neurons: number) {
+export const settleNeurons = Effect.fn(function* settleNeurons(neurons: number) {
   const day = yield* today;
   yield* spendOn({ status: "settled", day, neurons });
 });

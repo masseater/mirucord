@@ -172,9 +172,7 @@ const dropMerged = (target: CentroidTarget): InGuild<void> =>
     ),
   );
 
-const publishCentroids = Effect.fn("vectors.publishCentroids")(function* publishCentroids(
-  target: CentroidTarget,
-) {
+const publishCentroids = Effect.fn(function* publishCentroids(target: CentroidTarget) {
   const entries = yield* mergedEntries(target);
   yield* Effect.annotateCurrentSpan({ centroids: entries.length });
   if (Array.isReadonlyArrayNonEmpty(entries)) {

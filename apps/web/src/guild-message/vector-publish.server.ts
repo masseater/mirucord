@@ -46,17 +46,14 @@ const entriesAt = (
 const everyPosition = (segment: Segment): readonly number[] =>
   Array.makeBy(segment.ids.length, (position) => position);
 
-const publishFlat = Effect.fn("vectors.publishFlat")(function* publishFlat(
-  publisher: VectorPublisher,
-  segment: Segment,
-) {
+const publishFlat = Effect.fn(function* publishFlat(publisher: VectorPublisher, segment: Segment) {
   const through = yield* vectorLedger.latestVectorAt;
   const entries = yield* entriesAt(publisher.keys, segment, everyPosition(segment));
   yield* writeSegment(publisher, { segment, through, grouped: flatGroup(entries) });
   return BUILT;
 });
 
-const trainSegment = Effect.fn("vectors.train")(function* trainSegment(
+const trainSegment = Effect.fn(function* trainSegment(
   publisher: VectorPublisher,
   segment: Segment,
 ) {
@@ -86,7 +83,7 @@ const trainSegment = Effect.fn("vectors.train")(function* trainSegment(
   return PARTIAL;
 });
 
-const assignSegment = Effect.fn("vectors.assign")(function* assignSegment(
+const assignSegment = Effect.fn(function* assignSegment(
   publisher: VectorPublisher,
   segment: Segment,
   build: VectorBuildState,
@@ -104,7 +101,7 @@ const assignSegment = Effect.fn("vectors.assign")(function* assignSegment(
   return PARTIAL;
 });
 
-const finishSegment = Effect.fn("vectors.finish")(function* finishSegment(
+const finishSegment = Effect.fn(function* finishSegment(
   publisher: VectorPublisher,
   segment: Segment,
   build: VectorBuildState,
@@ -146,9 +143,7 @@ const stepSegment = (publisher: VectorPublisher, segment: Segment): InGuild<Step
   );
 };
 
-export const publishVectors = Effect.fn("vectors.publish")(function* publishVectors(
-  publisher: VectorPublisher,
-) {
+export const publishVectors = Effect.fn(function* publishVectors(publisher: VectorPublisher) {
   const stale = yield* vectorLedger.staleSegments;
   const next = Array.head(stale);
   if (Option.isNone(next)) {

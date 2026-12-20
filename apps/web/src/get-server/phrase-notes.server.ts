@@ -81,7 +81,7 @@ const storedOf = (
 
 const isSettled = (note: Note): note is Settled => note.status !== "unknown";
 
-const generateAll = Effect.fn("generatePhraseNotes")(function* generateAll(
+const generateAll = Effect.fn(function* generateAll(
   request: NotesRequest,
   claimed: readonly NoteSubject[],
   now: number,
@@ -125,7 +125,7 @@ const generateAll = Effect.fn("generatePhraseNotes")(function* generateAll(
   );
 });
 
-export const phraseNotesOf = Effect.fn("phraseNotes")(function* phraseNotes(request: NotesRequest) {
+export const phraseNotesOf = Effect.fn(function* phraseNotes(request: NotesRequest) {
   const store = guildStore(request.guildId);
   const phrases = pipe(
     request.subjects,

@@ -45,7 +45,7 @@ const sampleOpener = ({
     );
 };
 
-export const preparedOf = Effect.fn("preparePhraseSamples")(function* prepare({
+export const preparedOf = Effect.fn(function* prepare({
   guildId,
   key,
   channelIds,

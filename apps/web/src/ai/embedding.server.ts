@@ -104,7 +104,7 @@ const runModel = (
     }),
   );
 
-const embedWithin = Effect.fn("embedTexts")(function* embedWithin(
+const embedWithin = Effect.fn(function* embedWithin(
   priority: Priority,
   texts: Array.NonEmptyReadonlyArray<string>,
 ) {

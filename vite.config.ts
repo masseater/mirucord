@@ -21,8 +21,6 @@ export default defineConfig({
     fallow: {
       production: true,
       ignoreDependencies: ["@effect/language-service"],
-      duplicates: { ignore: ["**/generated/**"] },
-      health: { ignore: ["**/generated/**"] },
       framework: [
         {
           name: "tanstack-start",

@@ -45,9 +45,7 @@ const extractPhrases = (
     { concurrency: 1 },
   );
 
-export const backfillPhrases = Effect.fn("backfillPhrases")(function* backfill(
-  target: BackfillTarget,
-) {
+export const backfillPhrases = Effect.fn(function* backfill(target: BackfillTarget) {
   const wrappedKey = yield* wrappedKeyOf(target.guildId);
   if (Option.isNone(wrappedKey)) {
     return;

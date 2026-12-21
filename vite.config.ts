@@ -90,6 +90,7 @@ export default defineConfig({
         },
       ],
       rules: { "coverage-gaps": "off" },
+      typeAware: { apiEntryPoints: ["vite.config.ts"] },
     },
     comments: {
       allow: [{ files: ["**/drizzle*/**/migration.sql"], text: "> statement-breakpoint" }],

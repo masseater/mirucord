@@ -110,11 +110,6 @@ allowBuilds:
   "@r_masseater/vite-plus-adopt": true
   esbuild: true
   workerd: true
-  protobufjs: false
-  core-js-pure: false
-  dtrace-provider: false
-  re2: true
-  "@openrouter/sdk": false
 audit:
   ignorePrune: true
 minimumReleaseAgeExcludePrune: true

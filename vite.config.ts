@@ -154,5 +154,4 @@ export default defineConfig({
       skills: ["shadcn"],
     },
   },
-  msch: {},
 });

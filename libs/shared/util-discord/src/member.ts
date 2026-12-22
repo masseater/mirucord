@@ -10,4 +10,4 @@ export const Member = Schema.Struct({
   joined_at: Schema.DateTimeUtcFromString.pipe(Schema.NullOr, Schema.optional),
 });
 
-export type DiscordMember = typeof Member.Type;
+export const discordMemberSchema = (): typeof Member => Member;

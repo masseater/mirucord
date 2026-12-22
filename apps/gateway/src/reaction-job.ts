@@ -1,10 +1,14 @@
-import type { GatewayJob, ReactionChange, ReactionsJob } from "@repo/ingest-util-gateway-contract";
-import { DiscordEmojiSchema as Emoji, emojiKeyOf } from "@repo/shared-util-discord";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
+import { discordEmojiSchema, emojiKeyOf } from "@repo/shared-util-discord";
 import { Discord } from "dfx";
 import type { GatewayMessagePollVoteDispatchData } from "discord-api-types/v10";
 import { Array, Match, Option, Schema } from "effect";
 
 import { mergeByGuild } from "./guild-batch.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
+type ReactionsJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "reactions" }>;
+type ReactionChange = ReactionsJob["changes"][number];
 
 /** @hime5 gateway.app.reaction-job.target */
 const Target = {
@@ -18,12 +22,12 @@ const ReactionEvent = Schema.Struct({
   ...Target,
   user_id: Schema.String,
   message_author_id: Schema.optional(Schema.String),
-  emoji: Emoji,
+  emoji: discordEmojiSchema(),
   burst: Schema.optional(Schema.Boolean),
 });
 
 /** @hime5 gateway.app.reaction-job.clear-event */
-const ClearEvent = Schema.Struct({ ...Target, emoji: Schema.optional(Emoji) });
+const ClearEvent = Schema.Struct({ ...Target, emoji: Schema.optional(discordEmojiSchema()) });
 
 const VoteEvent = Schema.Struct({
   ...Target,

@@ -1,5 +1,5 @@
 import {
-  GatewayJobSchema,
+  gatewayJobSchema,
   subjectOf,
   verifyGatewayEvent,
 } from "@repo/ingest-util-gateway-contract";
@@ -19,7 +19,7 @@ const BAD_REQUEST = 400;
 /** @hime5 web.features.ingest-messages.api.gateway-event-server.unauthorized */
 const UNAUTHORIZED = 401;
 
-const decodeJob = Schema.decodeOption(Schema.fromJsonString(GatewayJobSchema));
+const decodeJob = Schema.decodeOption(Schema.fromJsonString(gatewayJobSchema()));
 
 const processEvent = (body: string): Effect.Effect<Response, never, Database> =>
   Option.match(decodeJob(body), {

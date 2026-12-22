@@ -1,4 +1,4 @@
-import { DiscordMemberSchema, DiscordMessageSchema } from "@repo/shared-util-discord";
+import { discordMemberSchema, discordMessageSchema } from "@repo/shared-util-discord";
 import { Schema } from "effect";
 
 /** @hime5 util-gateway-contract.gateway-job-schema.message-ids-schema */
@@ -25,7 +25,7 @@ const StoreJobSchema = Schema.Struct({
   kind: Schema.Literal("store"),
   guildId: Schema.String,
   channelId: Schema.String,
-  messages: Schema.NonEmptyArray(DiscordMessageSchema),
+  messages: Schema.NonEmptyArray(discordMessageSchema()),
 });
 
 /** @hime5 util-gateway-contract.gateway-job-schema.join-job-schema */
@@ -50,7 +50,7 @@ const LeaveJobSchema = Schema.Struct({
 const MembersJobSchema = Schema.Struct({
   kind: Schema.Literal("members"),
   guildId: Schema.String,
-  members: Schema.NonEmptyArray(DiscordMemberSchema),
+  members: Schema.NonEmptyArray(discordMemberSchema()),
 });
 
 /** @hime5 util-gateway-contract.gateway-job-schema.depart-job-schema */
@@ -145,24 +145,6 @@ export const GatewayJobSchema = Schema.Union([
   ResyncJobSchema,
 ]);
 
+export const gatewayJobSchema = (): typeof GatewayJobSchema => GatewayJobSchema;
+
 export type GatewayJob = typeof GatewayJobSchema.Type;
-
-export type RefreshJob = typeof RefreshJobSchema.Type;
-
-export type ForgetJob = typeof ForgetJobSchema.Type;
-
-export type StoreJob = typeof StoreJobSchema.Type;
-
-export type MembersJob = typeof MembersJobSchema.Type;
-
-export type DepartJob = typeof DepartJobSchema.Type;
-
-export type VoiceJob = typeof VoiceJobSchema.Type;
-
-export type VoiceSnapshotJob = typeof VoiceSnapshotJobSchema.Type;
-
-export type VoiceChange = typeof VoiceChangeSchema.Type;
-
-export type ReactionsJob = typeof ReactionsJobSchema.Type;
-
-export type ReactionChange = typeof ReactionChangeSchema.Type;

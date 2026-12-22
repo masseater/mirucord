@@ -1,10 +1,17 @@
-import type { ReactionsJob, VoiceJob, VoiceSnapshotJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Effect } from "effect";
 
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
 import { whenConsented } from "./consented.server.ts";
+
+type ReactionsJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "reactions" }>;
+type VoiceJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "voice" }>;
+type VoiceSnapshotJob = Extract<
+  Parameters<typeof isGuildJob>[0],
+  { readonly kind: "voiceSnapshot" }
+>;
 
 const logged = ({
   guildId,

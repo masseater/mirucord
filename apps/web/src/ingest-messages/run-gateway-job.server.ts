@@ -1,4 +1,4 @@
-import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Match } from "effect";
 import type { Effect } from "effect";
 
@@ -15,6 +15,8 @@ import {
 } from "./store-activity.server.ts";
 import { departGatewayMembers, storeGatewayMembers } from "./store-members.server.ts";
 import { syncJoinedGuild, syncKnownGuild } from "./sync-guilds.server.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
 
 export const runGatewayJob: (job: GatewayJob) => Effect.Effect<void, IngestError, Database> =
   Match.type<GatewayJob>().pipe(

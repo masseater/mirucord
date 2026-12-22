@@ -1,3 +1,5 @@
+import type { discordMemberSchema, discordMessageSchema } from "@repo/shared-util-discord";
+
 export { DiscordRequestError } from "./client.server.ts";
 export {
   FORBIDDEN,
@@ -15,10 +17,8 @@ export {
   PAGE_SIZE,
 } from "./discord.server.ts";
 export type { DiscordChannel, DiscordGuild, MessagePage, MessageSide } from "./discord.server.ts";
-export type {
-  DiscordMember as DiscordGuildMember,
-  DiscordMessage,
-} from "@repo/shared-util-discord";
+export type DiscordGuildMember = ReturnType<typeof discordMemberSchema>["Type"];
+export type DiscordMessage = ReturnType<typeof discordMessageSchema>["Type"];
 export { keepWhereMember } from "./member-checks.server.ts";
 export { listGuildMembers } from "./members.server.ts";
 export {

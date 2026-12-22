@@ -1,4 +1,4 @@
-import type { ReactionChange } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { and, eq, inArray } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { Array, Effect, Match, Option, Order, pipe } from "effect";
@@ -9,6 +9,11 @@ import type { GuildDatabase, InGuild } from "./guild-database.server.ts";
 import type { ReactionLookup, ReactionPage, StoredReaction, StoredVote } from "./reaction-types.ts";
 import { pollVote, reaction } from "./reaction.schema.ts";
 import { unlessErased } from "./unless-erased.ts";
+
+type ReactionChange = Extract<
+  Parameters<typeof isGuildJob>[0],
+  { readonly kind: "reactions" }
+>["changes"][number];
 
 /** @hime5 web.shared.guild-message.api.reaction-ledger-server.reaction-ledger */
 export type ReactionLedger = Readonly<{

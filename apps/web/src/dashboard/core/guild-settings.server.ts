@@ -78,4 +78,4 @@ export const guildSettings = (
     ),
   );
 
-export type { SettingsCategory, SettingsChannel } from "./settings-channels.server.ts";
+export type { SettingsChannel } from "./settings-channels.server.ts";

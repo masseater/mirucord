@@ -1,6 +1,8 @@
-import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import type { Discord } from "dfx";
 import { Option, Schema } from "effect";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
 
 /** @hime5 gateway.app.guild-job.guild-event */
 const GuildEvent = Schema.Struct({ id: Schema.String });

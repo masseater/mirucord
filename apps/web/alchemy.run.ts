@@ -12,7 +12,7 @@ import {
 } from "@alchemy.run/cloudflare";
 import type { InferEnv } from "@alchemy.run/cloudflare";
 import { withWorkersTracing } from "@r_masseater/workers-otel/workers-tracing/alchemy";
-import { APP_NAME, PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
+import { appName, prefix, requireAppPrefix } from "@repo/shared-util-app-name";
 import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
 import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
@@ -27,6 +27,12 @@ import {
 } from "./src/config/index.ts";
 import { INGEST_MAX_RETRIES } from "./src/guild-ingest/index.ts";
 import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
+
+/** @hime5 web.alchemy-run.prefix */
+const PREFIX = prefix();
+
+/** @hime5 web.alchemy-run.app-name */
+const APP_NAME = appName();
 
 /** @hime5 web.alchemy-run.production-stage */
 const PRODUCTION_STAGE = "prod";

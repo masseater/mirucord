@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest";
-import { GatewayJobSchema, signGatewayEvent } from "@repo/ingest-util-gateway-contract";
+import { gatewayJobSchema, signGatewayEvent } from "@repo/ingest-util-gateway-contract";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { DateTime, Effect, Schema, Option, Layer } from "effect";
@@ -97,7 +97,7 @@ const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
 const STALE_BY: Duration.Input = "10 minutes";
 
-const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(GatewayJobSchema));
+const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(gatewayJobSchema()));
 
 /** @hime5 web.test.features.ingest-messages.api.gateway-event-server.job */
 const JOB = { kind: "forget", guildId: "700", channelId: "710", messageIds: ["711"] } as const;

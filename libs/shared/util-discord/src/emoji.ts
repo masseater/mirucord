@@ -9,6 +9,8 @@ export const Emoji = Schema.Struct({
   name: Schema.NullOr(Schema.String),
 });
 
+export const discordEmojiSchema = (): typeof Emoji => Emoji;
+
 export type EmojiData = typeof Emoji.Type;
 
 export const emojiKeyOf = ({ id, name }: EmojiData): string => {

@@ -1,4 +1,4 @@
-import { DiscordEmojiSchema, emojiKeyOf } from "@repo/shared-util-discord";
+import { discordEmojiSchema, emojiKeyOf } from "@repo/shared-util-discord";
 import { Discord } from "dfx";
 import { Array, Effect, Match, Option, pipe, Schema } from "effect";
 
@@ -17,7 +17,7 @@ const NO_REACTIONS = 0;
 const CountDetails = Schema.Struct({ burst: Schema.Finite, normal: Schema.Finite });
 
 /** @hime5 web.shared.discord.reactions-server.reaction */
-const Reaction = Schema.Struct({ emoji: DiscordEmojiSchema, count_details: CountDetails });
+const Reaction = Schema.Struct({ emoji: discordEmojiSchema(), count_details: CountDetails });
 
 /** @hime5 web.shared.discord.reactions-server.poll-media */
 const PollMedia = Schema.Struct({ text: Schema.optional(Schema.String) });

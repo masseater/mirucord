@@ -1,11 +1,12 @@
-import { DiscordMessageSchema } from "@repo/shared-util-discord";
-import type { DiscordMessage } from "@repo/shared-util-discord";
+import { discordMessageSchema } from "@repo/shared-util-discord";
 import { ChannelType, OverwriteType } from "discord-api-types/v10";
 import type { APIOverwrite, APIRole } from "discord-api-types/v10";
 import { Array, Effect, Function, Option, pipe, Schema } from "effect";
 
 import { decodeBody, withDiscord } from "./client.server.ts";
 import type { DiscordRequestError } from "./client.server.ts";
+
+type DiscordMessage = ReturnType<typeof discordMessageSchema>["Type"];
 
 /** @hime5 web.shared.discord.discord-server.data-first-arity */
 const DATA_FIRST_ARITY = 2;
@@ -111,11 +112,11 @@ const decodeThreadList = decodeBody(ThreadList);
 
 const decodeArchivedThreadList = decodeBody(ArchivedThreadList);
 
-const decodeMessages = decodeList(DiscordMessageSchema);
+const decodeMessages = decodeList(discordMessageSchema());
 
 const decodeMember = decodeBody(Member);
 
-const decodeMessage = decodeBody(DiscordMessageSchema);
+const decodeMessage = decodeBody(discordMessageSchema());
 
 export const listBotGuilds: Effect.Effect<
   readonly Readonly<{ id: string }>[],

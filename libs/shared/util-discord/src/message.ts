@@ -95,4 +95,4 @@ export const Message = Schema.Struct({
   poll: Schema.optional(Poll),
 });
 
-export type DiscordMessage = typeof Message.Type;
+export const discordMessageSchema = (): typeof Message => Message;

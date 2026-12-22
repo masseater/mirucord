@@ -1,10 +1,10 @@
 import {
-  GATEWAY_PATH,
-  GatewayJobSchema,
+  gatewayPath,
+  gatewayJobSchema,
   signGatewayEvent,
   subjectOf,
 } from "@repo/ingest-util-gateway-contract";
-import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { DateTime, Effect, Layer, Schedule, Schema } from "effect";
 import type { Scope } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
@@ -12,14 +12,16 @@ import type { HttpClientError } from "effect/http";
 
 import { jobKeyOf } from "./gateway-job.ts";
 
+type GatewayJob = Parameters<typeof isGuildJob>[0];
+
 /** @hime5 gateway.app.deliver.gateway-endpoint */
-const GATEWAY_ENDPOINT = `https://mirucord.masseater.dev${GATEWAY_PATH}`;
+const GATEWAY_ENDPOINT = `https://mirucord.masseater.dev${gatewayPath()}`;
 /** @hime5 gateway.app.deliver.retry-times */
 const RETRY_TIMES = 5;
 /** @hime5 gateway.app.deliver.retry-base */
 const RETRY_BASE = "1 second";
 
-const encodeJob = Schema.encodeEffect(Schema.fromJsonString(GatewayJobSchema));
+const encodeJob = Schema.encodeEffect(Schema.fromJsonString(gatewayJobSchema()));
 
 const signedRequest = (
   botToken: string,

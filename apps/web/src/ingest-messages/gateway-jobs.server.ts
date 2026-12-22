@@ -1,4 +1,4 @@
-import type { ForgetJob, RefreshJob, StoreJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Array, Effect, Option, pipe } from "effect";
 
 import { openGuildKeys } from "#/crypto/index.server";
@@ -11,6 +11,10 @@ import type { ChannelRef } from "#/guild-ingest/index.server";
 import { loadChannelKey } from "./ingest-channel.server.ts";
 import { oldestId, storeConsented } from "./message-page.server.ts";
 import type { IngestError } from "./message-page.server.ts";
+
+type ForgetJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "forget" }>;
+type RefreshJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "refresh" }>;
+type StoreJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "store" }>;
 
 /** @hime5 web.features.ingest-messages.api.gateway-jobs-server.snowflake-step */
 const SNOWFLAKE_STEP = 1n;

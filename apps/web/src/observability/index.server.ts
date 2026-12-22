@@ -2,12 +2,11 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import {
   CurrentTailSampleBuffer,
-  TRACE_VERIFY_HEADER,
   runner,
+  verifyMarkerIn,
   withTailSampling,
 } from "@r_masseater/workers-otel/workers-tracing/effect";
-import type { Run, TailSampleBuffer } from "@r_masseater/workers-otel/workers-tracing/effect";
-import { PREFIX } from "@repo/shared-util-app-name/app-name";
+import { prefix } from "@repo/shared-util-app-name/app-name";
 import { DurableObject } from "cloudflare:workers";
 import { Effect, Layer, Option, References, Tracer, pipe } from "effect";
 import type { Logger } from "effect";
@@ -15,8 +14,12 @@ import type { Logger } from "effect";
 import { databaseLayer } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 
+type Run<Services> = ReturnType<typeof runner<Services, never>>;
+
+type TailSampleBuffer = Option.Option.Value<Effect.Success<typeof CurrentTailSampleBuffer>>;
+
 /** @hime5 web.shared.observability.index-server.worker-service */
-const WORKER_SERVICE = `${PREFIX}web`;
+const WORKER_SERVICE = `${prefix()}web`;
 
 /** @hime5 web.shared.observability.index-server.active-tail-sample */
 interface ActiveTailSample {
@@ -68,7 +71,7 @@ export const runSampledRequest = (
   respond: Effect.Effect<Response, never, Database>,
 ): Promise<Response> => {
   const { pathname } = new URL(request.url);
-  const verifyMarker = request.headers.get(TRACE_VERIFY_HEADER);
+  const verifyMarker = verifyMarkerIn((name) => request.headers.get(name));
   const sampled = Effect.gen(function* sampledRequest() {
     const tracer = yield* Effect.tracer;
     const buffer = yield* CurrentTailSampleBuffer;

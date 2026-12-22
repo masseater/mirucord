@@ -1,3 +1,4 @@
+import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { alchemyTasks } from "@repo/shared-util-app-name/run-tasks";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
@@ -7,11 +8,11 @@ import rsc from "@vitejs/plugin-rsc";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  test: { isolate: true },
   resolve: { tsconfigPaths: true },
   run: {
     tasks: {
       dev: { command: "alchemy dev", cache: false },
+      test: { command: "vp test run", cache: LOCKED },
       "db:generate": {
         command: ["drizzle-kit generate", "drizzle-kit generate --config drizzle.guild.config.ts"],
       },

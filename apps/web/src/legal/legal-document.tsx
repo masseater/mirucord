@@ -1,7 +1,6 @@
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
-import { REPOSITORY_URL } from "#/config";
 import { AppFrame } from "#/ui";
 
 import { LegalSection } from "./legal-section.tsx";
@@ -11,7 +10,7 @@ const REVISED = "2026 年 10 月 10 日 制定、2026 年 10 月 13 日 改定";
 /** @hime5 web.features.legal.ui.legal-document.contact */
 const CONTACT = "本サービスに関するお問い合わせは、GitHub の Issues にて受け付ける。";
 /** @hime5 web.features.legal.ui.legal-document.issues-url */
-const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+const ISSUES_URL = "https://github.com/masseater/masseater.dev/issues";
 
 /** @hime5 web.features.legal.ui.legal-document.section */
 export type Section = Readonly<{ heading: string; paragraphs: readonly string[] }>;

@@ -20,7 +20,7 @@
     "@modelcontextprotocol/server": "catalog:",
     "@openfeature/core": "catalog:",
     "@openfeature/server-sdk": "catalog:stack",
-    "@r_masseater/masseater-utils": "catalog:",
+    "@r_masseater/react-ui": "catalog:",
     "@r_masseater/workers-otel": "catalog:",
     "@repo/ingest-util-gateway-contract": "workspace:*",
     "@repo/shared-util-app-name": "workspace:*",

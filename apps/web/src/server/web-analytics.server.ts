@@ -1,4 +1,4 @@
-import { beaconHtml } from "@r_masseater/masseater-utils/ui/web-analytics";
+import { beaconHtml } from "@r_masseater/react-ui/web-analytics";
 import { env } from "cloudflare:workers";
 import { Effect, Option, String as Str, pipe } from "effect";
 

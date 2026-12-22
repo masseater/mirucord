@@ -1,4 +1,4 @@
-import { securedResponse } from "@r_masseater/masseater-utils/security-headers/response";
+import { securedResponse } from "@r_masseater/workers-otel/security-headers/response";
 import { Array as Arr, Effect, Option, pipe, Record, String as Str } from "effect";
 
 import { MCP_URL, RESPONSE_HEADERS } from "#/config";

@@ -2,7 +2,7 @@ import {
   SECURITY_HEADERS_CREDENTIALLESS,
   assetHeaders,
   contentSecurityPolicy,
-} from "@r_masseater/masseater-utils/security-headers";
+} from "@r_masseater/workers-otel/security-headers";
 import { RouteBases } from "discord-api-types/v10";
 
 /** @hime5 web.shared.config.security.page-headers */

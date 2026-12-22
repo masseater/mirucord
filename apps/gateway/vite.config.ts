@@ -4,7 +4,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   run: {
     tasks: {
-      ...alchemyTasks,
+      ...alchemyTasks(),
       "deploy:production": {
         command: `[ -z "$FLY_API_TOKEN" ] || alchemy deploy --stage prod --yes --no-input`,
         cache: false,

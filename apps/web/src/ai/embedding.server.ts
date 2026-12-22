@@ -1,4 +1,4 @@
-import { runWorkersAi, WorkersAiError } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
+import { runWorkersAi } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
 import { env } from "cloudflare:workers";
 import { Array, Effect, Number, Option, pipe, Schedule, Schema, String as Str } from "effect";
 
@@ -32,6 +32,7 @@ class EmbeddingError extends taggedError<EmbeddingError, { readonly brand: uniqu
   "EmbeddingError",
   {
     cause: Schema.Unknown,
+    outOfCapacity: Schema.Boolean,
   },
 ) {}
 
@@ -39,10 +40,6 @@ class EmbeddingError extends taggedError<EmbeddingError, { readonly brand: uniqu
 export type Embedded =
   | Readonly<{ status: "embedded"; vectors: readonly Quantized[] }>
   | Readonly<{ status: "over-budget" }>;
-
-const isWorkersAiError = Schema.is(WorkersAiError);
-
-const isOutOfCapacity = (cause: unknown): boolean => isWorkersAiError(cause) && cause.outOfCapacity;
 
 const clip = (text: string): string => pipe(text, Str.slice(CLIP_START, MAX_CHARS));
 
@@ -56,6 +53,12 @@ const estimateNeurons = (texts: Array.NonEmptyReadonlyArray<string>): number =>
       SPECIAL_TOKENS) *
     NEURONS_PER_MILLION_TOKENS) /
   MILLION;
+
+const hasDimensions = (vectors: readonly (readonly number[])[]): boolean =>
+  pipe(
+    vectors,
+    Array.every((vector) => vector.length === DIMENSIONS),
+  );
 
 const runModel = (
   texts: Array.NonEmptyReadonlyArray<string>,
@@ -80,27 +83,25 @@ const runModel = (
             }
             return Option.none();
           }),
-          Option.filter(
-            (data) =>
-              data.length === texts.length &&
-              pipe(
-                data,
-                Array.every((vector) => vector.length === DIMENSIONS),
-              ),
-          ),
+          Option.filter((data) => data.length === texts.length && hasDimensions(data)),
         ),
       ),
     ),
-    Effect.mapError((cause) => {
-      if (isWorkersAiError(cause)) {
-        return EmbeddingError.make({ cause });
-      }
-      return EmbeddingError.make({ cause: `${EMBED_MODEL} returned no embeddings` });
+    Effect.catchTags({
+      WorkersAiError: (cause) =>
+        Effect.fail(EmbeddingError.make({ cause, outOfCapacity: cause.outOfCapacity })),
+      NoSuchElementError: () =>
+        Effect.fail(
+          EmbeddingError.make({
+            cause: `${EMBED_MODEL} returned no embeddings`,
+            outOfCapacity: false,
+          }),
+        ),
     }),
     Effect.retry({
       schedule: Schedule.exponential(RETRY_BASE),
       times: RETRY_TIMES,
-      while: ({ cause }) => !isOutOfCapacity(cause),
+      while: ({ outOfCapacity }) => !outOfCapacity,
     }),
   );
 

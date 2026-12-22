@@ -1,7 +1,5 @@
 import { isGuildJob, isGuildWideJob } from "@repo/ingest-util-gateway-contract";
-import type { GatewayJob, GuildJob } from "@repo/ingest-util-gateway-contract";
-import { DiscordMessageSchema } from "@repo/shared-util-discord";
-import type { DiscordMessage } from "@repo/shared-util-discord";
+import { discordMessageSchema } from "@repo/shared-util-discord";
 import { Discord } from "dfx";
 import type { GatewayMessageDeleteDispatchData } from "discord-api-types/v10";
 import { Array, Match, Option, pipe, Schema } from "effect";
@@ -11,6 +9,9 @@ import { latestBy, mergeGrouped } from "./guild-batch.ts";
 import { guildUpdateJob, joinJob, leaveJob, resyncJob, syncJob, syncJobOf } from "./guild-job.ts";
 import { guildWideKeyOf } from "./guild-wide-key.ts";
 import { departJob, membersJob, mergeMemberJobs } from "./member-job.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
+type DiscordMessage = ReturnType<typeof discordMessageSchema>["Type"];
 
 /** @hime5 gateway.app.gateway-job.gateway-payload */
 export type GatewayPayload = Readonly<{ op: Discord.GatewayOpcodes }>;
@@ -38,7 +39,7 @@ const BulkDeleteEvent = Schema.Struct({
 });
 
 const decodeMessage = Schema.decodeOption(MessageEvent);
-const decodeFullMessage = Schema.decodeOption(DiscordMessageSchema);
+const decodeFullMessage = Schema.decodeOption(discordMessageSchema());
 const decodeBulkDelete = Schema.decodeOption(BulkDeleteEvent);
 
 const isDispatch = (payload: GatewayPayload): payload is Discord.GatewayDispatchPayload =>
@@ -57,7 +58,7 @@ const placeOf = ({ channel_id, guild_id }: PlaceSource): Option.Option<Place> =>
   );
 
 const storeOrRefreshJob = (
-  data: typeof MessageEvent.Encoded & typeof DiscordMessageSchema.Encoded,
+  data: typeof MessageEvent.Encoded & ReturnType<typeof discordMessageSchema>["Encoded"],
 ): Option.Option<GatewayJob> =>
   decodeMessage(data).pipe(
     Option.flatMap((event) =>
@@ -152,7 +153,8 @@ export const toGatewayJobs = ({ payload, now }: Received): readonly GatewayJob[]
     ],
   });
 
-type Membership = Extract<GuildJob["kind"], "join" | "leave">;
+/** @hime5 gateway.app.gateway-job.membership */
+type Membership = "join" | "leave";
 
 export const jobKeyOf = (job: GatewayJob): string => {
   if (job.kind === "resync") {

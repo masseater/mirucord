@@ -1,14 +1,17 @@
 import { isVoiceJob } from "@repo/ingest-util-gateway-contract";
-import type {
-  GatewayJob,
-  VoiceChange,
-  VoiceJob,
-  VoiceSnapshotJob,
-} from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Discord } from "dfx";
 import { Array, Match, Option, pipe, Schema } from "effect";
 
 import { mergeGrouped } from "./guild-batch.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
+type VoiceJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "voice" }>;
+type VoiceSnapshotJob = Extract<
+  Parameters<typeof isGuildJob>[0],
+  { readonly kind: "voiceSnapshot" }
+>;
+type VoiceChange = VoiceJob["changes"][number];
 
 /** @hime5 gateway.app.voice-job.changes-per-job */
 const CHANGES_PER_JOB = 100;

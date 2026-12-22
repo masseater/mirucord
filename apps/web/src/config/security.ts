@@ -1,12 +1,12 @@
 import {
-  SECURITY_HEADERS_CREDENTIALLESS,
   assetHeaders,
   contentSecurityPolicy,
+  securityHeaders,
 } from "@r_masseater/workers-otel/security-headers";
 import { RouteBases } from "discord-api-types/v10";
 
 /** @hime5 web.shared.config.security.page-headers */
-export const PAGE_HEADERS = SECURITY_HEADERS_CREDENTIALLESS;
+export const PAGE_HEADERS = securityHeaders({ credentialless: true });
 
 export const pagePolicy = (nonce: string): string =>
   contentSecurityPolicy({

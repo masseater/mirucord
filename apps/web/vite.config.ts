@@ -1,4 +1,4 @@
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { alchemyTasks } from "@repo/shared-util-app-name/run-tasks";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
@@ -12,7 +12,7 @@ export default defineConfig({
   run: {
     tasks: {
       dev: { command: "alchemy dev", cache: false },
-      test: { command: "vp test run", cache: LOCKED },
+      test: { command: "vp test run", cache: lockedCache() },
       "db:generate": {
         command: ["drizzle-kit generate", "drizzle-kit generate --config drizzle.guild.config.ts"],
       },
@@ -26,7 +26,7 @@ export default defineConfig({
         "drizzle-kit check --config drizzle.guild.config.ts",
         `drizzle-kit generate --config drizzle.guild.config.ts --explain --output json | grep -q '"status":"no_changes"'`,
       ],
-      ...alchemyTasks,
+      ...alchemyTasks(),
       "deploy:production": {
         command: [
           "alchemy deploy --stage prod --yes --no-input",

@@ -1,4 +1,4 @@
-import type { DepartJob, MembersJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Clock, DateTime, Effect, Option } from "effect";
 
 import { openGuildKey, sealMember } from "#/crypto/index.server";
@@ -9,6 +9,9 @@ import { guildStore } from "#/guild-message/index.server";
 import type { MemberWrite } from "#/guild-message/index.server";
 
 import { whenConsented } from "./consented.server.ts";
+
+type DepartJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "depart" }>;
+type MembersJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "members" }>;
 
 type StoredMemberRow = MemberWrite["members"][number];
 

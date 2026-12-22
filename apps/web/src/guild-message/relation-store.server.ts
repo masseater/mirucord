@@ -1,4 +1,4 @@
-import type { ReactionChange } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Array, Effect } from "effect";
 
 import { erasedAuthorIds } from "./erased-authors.server.ts";
@@ -15,6 +15,11 @@ import type {
   VoicePage,
   VoiceSnapshotWrite,
 } from "./voice-types.ts";
+
+type ReactionChange = Extract<
+  Parameters<typeof isGuildJob>[0],
+  { readonly kind: "reactions" }
+>["changes"][number];
 
 const withErased = <Success>(
   run: (erased: readonly string[]) => InGuild<Success>,

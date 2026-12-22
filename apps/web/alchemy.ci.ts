@@ -1,12 +1,15 @@
 import { ApiToken, CloudflareEnvironment, Zone, providers, state } from "@alchemy.run/cloudflare";
 import { Variables, providers as gitHubProviders } from "@alchemy.run/github";
-import { PREFIX, requireAppPrefix } from "@repo/shared-util-app-name";
+import { prefix, requireAppPrefix } from "@repo/shared-util-app-name";
 import { Stack } from "alchemy";
 import type { CompiledStack } from "alchemy";
 import { Config, Effect, Layer } from "effect";
 import type { ConfigError } from "effect/Config";
 
 import { FREE_GUILD_LIMIT, SITE_HOST } from "./src/config/index.ts";
+
+/** @hime5 web.alchemy-ci.prefix */
+const PREFIX = prefix();
 
 /** @hime5 web.alchemy-ci.repo */
 const repo = { owner: "masseater", repository: "mirucord" };

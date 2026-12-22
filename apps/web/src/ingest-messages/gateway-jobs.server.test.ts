@@ -1,6 +1,6 @@
 import { it, afterAll, afterEach, beforeAll, beforeEach, expect } from "@effect/vitest";
 import { setupNetwork } from "@msw/cloudflare";
-import { DiscordMessageSchema } from "@repo/shared-util-discord";
+import { discordMessageSchema } from "@repo/shared-util-discord";
 import { ChannelType } from "discord-api-types/v10";
 import { Array, DateTime, Effect, Option, pipe, Schema, Layer } from "effect";
 import { http, HttpResponse } from "msw";
@@ -227,7 +227,7 @@ it.effect("stores a refreshed message and forgets one Discord no longer has", ()
 
 it.effect("stores a message delivered with its body without asking Discord again", () =>
   Effect.gen(function* store() {
-    const message = yield* Schema.decodeEffect(DiscordMessageSchema)({
+    const message = yield* Schema.decodeEffect(discordMessageSchema())({
       ...POSTED_MESSAGE,
       id: DELIVERED,
       content: `message ${DELIVERED}`,

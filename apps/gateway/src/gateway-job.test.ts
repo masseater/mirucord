@@ -1,10 +1,12 @@
-import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Discord } from "dfx";
 import { Array, Option, pipe, Record } from "effect";
 import { expect, it } from "vite-plus/test";
 
 import { mergeJobs, toGatewayJobs } from "./gateway-job.ts";
 import type { Received } from "./gateway-job.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
 
 /** @hime5 gateway.test.app.gateway-job.burst */
 const BURST = 150;

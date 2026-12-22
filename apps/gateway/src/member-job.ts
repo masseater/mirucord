@@ -1,16 +1,19 @@
 import { isMemberJob } from "@repo/ingest-util-gateway-contract";
-import type { GatewayJob, MemberJob } from "@repo/ingest-util-gateway-contract";
-import { DiscordMemberSchema } from "@repo/shared-util-discord";
-import type { DiscordMember } from "@repo/shared-util-discord";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
+import { discordMemberSchema } from "@repo/shared-util-discord";
 import { Array, Option, pipe, Schema } from "effect";
 
 import { latestBy, mergeGrouped } from "./guild-batch.ts";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
+type MemberJob = Extract<GatewayJob, { readonly kind: "members" | "depart" }>;
+type DiscordMember = ReturnType<typeof discordMemberSchema>["Type"];
 
 /** @hime5 gateway.app.member-job.members-per-job */
 const MEMBERS_PER_JOB = 100;
 
 /** @hime5 gateway.app.member-job.member-event */
-const MemberEvent = Schema.Struct({ ...DiscordMemberSchema.fields, guild_id: Schema.String });
+const MemberEvent = Schema.Struct({ ...discordMemberSchema().fields, guild_id: Schema.String });
 
 /** @hime5 gateway.app.member-job.depart-event */
 const DepartEvent = Schema.Struct({

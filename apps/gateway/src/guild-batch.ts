@@ -1,5 +1,7 @@
-import type { GatewayJob } from "@repo/ingest-util-gateway-contract";
+import type { isGuildJob } from "@repo/ingest-util-gateway-contract";
 import { Array, Function, pipe, Record } from "effect";
+
+type GatewayJob = Parameters<typeof isGuildJob>[0];
 
 /** @hime5 gateway.app.guild-batch.changes-per-job */
 const CHANGES_PER_JOB = 100;

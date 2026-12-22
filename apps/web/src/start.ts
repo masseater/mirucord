@@ -30,6 +30,6 @@ const pageHeaders = createMiddleware().server(({ next }) =>
 
 /** @hime5 web.app.start.start-instance */
 export const startInstance = createStart(() => ({
-  requestMiddleware: [requestSpan, pageHeaders],
-  functionMiddleware: [serverFnSpan],
+  requestMiddleware: [requestSpan(), pageHeaders],
+  functionMiddleware: [serverFnSpan()],
 }));

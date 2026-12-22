@@ -1,106 +1,98 @@
-import { repositoryConfig } from "@r_masseater/msch/config";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/msch";
 
 export default defineConfig({
-  ...(await repositoryConfig({
-    root: import.meta.dirname,
+  msch: {
     usage: { endpoint: "https://telemetry.masseater.dev" },
-    tools: {
-      "superfly/flyctl": {
-        version: "0.4.123",
-        bin: ["flyctl"],
-        assets: {
-          "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
-          "linux-arm64": "flyctl_{version}_Linux_arm64.tar.gz",
-          "darwin-x64": "flyctl_{version}_macOS_x86_64.tar.gz",
-          "darwin-arm64": "flyctl_{version}_macOS_arm64.tar.gz",
-          "win32-x64": "flyctl_{version}_Windows_x86_64.zip",
-        },
-      },
-    },
-    fallow: {
-      production: true,
-      ignoreDependencies: ["@effect/language-service"],
-      framework: [
-        {
-          name: "tanstack-start",
-          enablers: ["@tanstack/react-start"],
-          entryPointRole: "runtime",
-          entryPoints: ["src/{router,start,client,server}.{ts,tsx}", "src/routes/**/*.{ts,tsx}"],
-          alwaysUsed: ["src/routeTree.gen.ts"],
-        },
-        {
-          name: "alchemy-entries",
-          enablers: ["alchemy"],
-          entryPoints: ["alchemy.run.ts", "alchemy.ci.ts", "*.worker.ts"],
-        },
-        {
-          name: "cloudflare-durable-objects",
-          enablers: ["alchemy"],
-          usedClassMembers: [
-            {
-              extends: "TracedDurableObject",
-              members: [
-                "write",
-                "stored",
-                "idsInChannel",
-                "idsBetween",
-                "remove",
-                "removeChannel",
-                "clear",
-                "channels",
-                "count",
-                "countByChannel",
-                "candidates",
-                "read",
-                "eraseAuthor",
-                "publish",
-                "alarm",
-              ],
-            },
-            {
-              extends: "RelationStore",
-              members: [
-                "phraseNotes",
-                "claimPhraseNotes",
-                "savePhraseNotes",
-                "releasePhraseNotes",
-                "phraseSamples",
-                "phraseStats",
-                "phraseTally",
-                "phraseExamples",
-                "savePhraseStats",
-                "phraseContexts",
-                "unphrased",
-                "writePhrases",
-                "alarm",
-              ],
-            },
-          ],
-        },
-        {
-          name: "better-auth-cli",
-          enablers: ["auth"],
-          entryPoints: ["auth.config.ts"],
-        },
-        {
-          name: "drizzle-kit-configs",
-          enablers: ["drizzle-kit"],
-          entryPoints: ["drizzle.*.config.ts"],
-        },
-      ],
-      rules: { "coverage-gaps": "off" },
-      typeAware: { apiEntryPoints: ["vite.config.ts"] },
-    },
     comments: {
       allow: [{ files: ["**/drizzle*/**/migration.sql"], text: "> statement-breakpoint" }],
     },
-    run: {
-      tasks: {
-        "db-check-all": "vp run -r db:check",
+  },
+  dependencies: {
+    "superfly/flyctl": {
+      version: "0.4.123",
+      bin: ["flyctl"],
+      assets: {
+        "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
+        "linux-arm64": "flyctl_{version}_Linux_arm64.tar.gz",
+        "darwin-x64": "flyctl_{version}_macOS_x86_64.tar.gz",
+        "darwin-arm64": "flyctl_{version}_macOS_arm64.tar.gz",
+        "win32-x64": "flyctl_{version}_Windows_x86_64.zip",
       },
     },
-  })),
+  },
+  fallow: {
+    production: true,
+    framework: [
+      {
+        name: "tanstack-start",
+        enablers: ["@tanstack/react-start"],
+        entryPointRole: "runtime",
+        entryPoints: ["src/{router,start,client,server}.{ts,tsx}", "src/routes/**/*.{ts,tsx}"],
+        alwaysUsed: ["src/routeTree.gen.ts"],
+      },
+      {
+        name: "alchemy-entries",
+        enablers: ["alchemy"],
+        entryPoints: ["alchemy.run.ts", "alchemy.ci.ts", "*.worker.ts"],
+      },
+      {
+        name: "cloudflare-durable-objects",
+        enablers: ["alchemy"],
+        usedClassMembers: [
+          {
+            extends: "TracedDurableObject",
+            members: [
+              "write",
+              "stored",
+              "idsInChannel",
+              "idsBetween",
+              "remove",
+              "removeChannel",
+              "clear",
+              "channels",
+              "count",
+              "countByChannel",
+              "candidates",
+              "read",
+              "eraseAuthor",
+              "publish",
+              "alarm",
+            ],
+          },
+          {
+            extends: "RelationStore",
+            members: [
+              "phraseNotes",
+              "claimPhraseNotes",
+              "savePhraseNotes",
+              "releasePhraseNotes",
+              "phraseSamples",
+              "phraseStats",
+              "phraseTally",
+              "phraseExamples",
+              "savePhraseStats",
+              "phraseContexts",
+              "unphrased",
+              "writePhrases",
+              "alarm",
+            ],
+          },
+        ],
+      },
+      {
+        name: "better-auth-cli",
+        enablers: ["auth"],
+        entryPoints: ["auth.config.ts"],
+      },
+      {
+        name: "drizzle-kit-configs",
+        enablers: ["drizzle-kit"],
+        entryPoints: ["drizzle.*.config.ts"],
+      },
+    ],
+    rules: { "coverage-gaps": "off" },
+  },
+  run: { tasks: { "db-check-all": { command: "vp run -r db:check" } } },
   skills: {
     "artouc/stop-describe-ui": {
       commit: "251a859f6e40645030e1ae69fa4b501c851eac9c",

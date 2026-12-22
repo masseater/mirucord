@@ -9,7 +9,7 @@ export default defineConfig({
   },
   dependencies: {
     "superfly/flyctl": {
-      version: "0.4.123",
+      version: "0.5.38",
       bin: ["flyctl"],
       assets: {
         "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
@@ -108,7 +108,7 @@ export default defineConfig({
       ],
     },
     "cloudflare/skills": {
-      commit: "a1a43d22585ad23bc4e51dc45dd70be030315939",
+      commit: "632f781b4a1f889050af7dbf70e83375135ba1ad",
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
@@ -126,7 +126,7 @@ export default defineConfig({
       skills: ["feature-sliced-design"],
     },
     "GoogleChrome/modern-web-guidance": {
-      commit: "583b65a74d801452949eee62242c1e432b804b1e",
+      commit: "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       root: "skills",
       skills: ["modern-web-guidance"],
     },
@@ -141,7 +141,7 @@ export default defineConfig({
       skills: ["systematic-debugging", "verification-before-completion"],
     },
     "shadcn-ui/ui": {
-      commit: "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      commit: "b37b8de86abf8da35698ac8a0249118959330ed6",
       root: "skills",
       skills: ["shadcn"],
     },

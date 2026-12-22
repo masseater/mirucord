@@ -223,8 +223,8 @@ catalogs:
       specifier: 0.6.4
       version: 0.6.4
     '@r_masseater/workers-otel':
-      specifier: 0.15.0
-      version: 0.15.0
+      specifier: 0.18.2
+      version: 0.18.2
     '@sapphire/bitfield':
       specifier: 2.0.0
       version: 2.0.0
@@ -525,7 +525,7 @@ importers:
         version: 0.6.4(class-variance-authority@0.7.1)(clsx@2.1.1)(effect@4.2.1)(radix-ui@1.9.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(tailwind-merge@3.7.3)(tailwindcss@4.3.5)(tw-animate-css@1.5.0)(vite-plus@1.10.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.10(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.0-beta)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-beta))(typescript@7.1.0-beta)(yaml@2.9.1))
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
-        version: 0.15.0(6353abeb73fa8da9a9f01674fae6ee55)
+        version: 0.18.2(6353abeb73fa8da9a9f01674fae6ee55)
       '@repo/ingest-util-gateway-contract':
         specifier: workspace:*
         version: link:../../libs/ingest/util-gateway-contract
@@ -3107,8 +3107,8 @@ packages:
       vite: '*'
       vite-plus: '>=1.8.0'
 
-  '@r_masseater/workers-otel@0.15.0':
-    resolution: {integrity: sha512-bV965fWKFbTfVzw/Vt5OgP937SLDaM5++wYPM0imb9U8OYlno95vCSRf3YNN/x90FnhwRIMLW5fEFUpf9V1avw==}
+  '@r_masseater/workers-otel@0.18.2':
+    resolution: {integrity: sha512-qmYePCEeaNwnkfABpbBg7UMr5CJCJUb1gRX9xHJsocxGMxJMPIlhx2rYlhKNO/zJ3TrgyiHTwjMPOp1Rxs8WeA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@alchemy.run/cloudflare': ^2.0.0-beta.88
@@ -10882,7 +10882,7 @@ snapshots:
       - ts-content-mapper
       - unbash
 
-  '@r_masseater/workers-otel@0.15.0(6353abeb73fa8da9a9f01674fae6ee55)':
+  '@r_masseater/workers-otel@0.18.2(6353abeb73fa8da9a9f01674fae6ee55)':
     dependencies:
       effect: 4.2.1
     optionalDependencies:

@@ -6,9 +6,10 @@ import {
   verifyMarkerIn,
   withTailSampling,
 } from "@r_masseater/workers-otel/workers-tracing/effect";
+import type { formatWideEvent } from "@r_masseater/workers-otel/workers-tracing/effect";
 import { prefix } from "@repo/shared-util-app-name/app-name";
 import { DurableObject } from "cloudflare:workers";
-import { Effect, Layer, Option, References, Tracer, pipe } from "effect";
+import { Effect, Layer, Option, References, pipe } from "effect";
 import type { Logger } from "effect";
 
 import { databaseLayer } from "#/db/index.server";
@@ -18,12 +19,16 @@ type Run<Services> = ReturnType<typeof runner<Services, never>>;
 
 type TailSampleBuffer = Option.Option.Value<Effect.Success<typeof CurrentTailSampleBuffer>>;
 
+type WideEvent = ReturnType<typeof formatWideEvent>;
+
 /** @hime5 web.shared.observability.index-server.worker-service */
 const WORKER_SERVICE = `${prefix()}web`;
 
+/** @hime5 web.shared.observability.index-server.every-run */
+const EVERY_RUN = 1;
+
 /** @hime5 web.shared.observability.index-server.active-tail-sample */
 interface ActiveTailSample {
-  readonly tracer: Tracer.Tracer;
   readonly buffer: Option.Option<TailSampleBuffer>;
   readonly loggers: ReadonlySet<Logger.Logger<unknown, unknown>>;
 }
@@ -37,16 +42,32 @@ globalThis.mirucordActiveTailSample ??= new AsyncLocalStorage<ActiveTailSample>(
 /** @hime5 web.shared.observability.index-server.active-sampling */
 const activeSampling = globalThis.mirucordActiveTailSample;
 
+const recordInto =
+  (buffer: Option.Option<TailSampleBuffer>) =>
+  ({ logs, spans }: WideEvent): void => {
+    for (const active of Option.toArray(buffer)) {
+      for (const entry of logs) {
+        active.recordLog(entry);
+      }
+      for (const summary of spans) {
+        active.recordSpan(summary);
+      }
+    }
+  };
+
 const attachActiveSampling = <Success, Failure, Requirements>(
   effect: Effect.Effect<Success, Failure, Requirements>,
 ): Effect.Effect<Success, Failure, Requirements> =>
   Option.match(Option.fromUndefinedOr(activeSampling.getStore()), {
     onNone: () => effect,
-    onSome: ({ tracer, buffer, loggers }) =>
+    onSome: ({ buffer, loggers }) =>
       effect.pipe(
-        Effect.provideService(Tracer.Tracer, tracer),
-        Effect.provideService(CurrentTailSampleBuffer, buffer),
         Effect.provideService(References.CurrentLoggers, loggers),
+        withTailSampling({
+          service: WORKER_SERVICE,
+          tailSampleRate: EVERY_RUN,
+          onFlush: recordInto(buffer),
+        }),
       ),
   });
 
@@ -73,10 +94,9 @@ export const runSampledRequest = (
   const { pathname } = new URL(request.url);
   const verifyMarker = verifyMarkerIn((name) => request.headers.get(name));
   const sampled = Effect.gen(function* sampledRequest() {
-    const tracer = yield* Effect.tracer;
     const buffer = yield* CurrentTailSampleBuffer;
     const loggers = yield* References.CurrentLoggers;
-    return yield* runInSamplingStore({ tracer, buffer, loggers }, respond);
+    return yield* runInSamplingStore({ buffer, loggers }, respond);
   });
   const tailSampled = sampled.pipe(
     withTailSampling({

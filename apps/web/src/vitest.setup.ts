@@ -2,7 +2,7 @@ import { setupNetwork } from "@msw/cloudflare";
 import { applyD1Migrations } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { RouteBases } from "discord-api-types/v10";
-import { Array, Option, pipe, String as Str } from "effect";
+import { Array, Duration, Option, pipe, String as Str } from "effect";
 import { http, HttpResponse } from "msw";
 import type { JsonBodyType } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vite-plus/test";
@@ -79,8 +79,21 @@ const stubMasterKey = (): void => {
   vi.spyOn(env.MASTER_KEY, "get").mockResolvedValue("master-key-for-tests");
 };
 
+/** @hime5 web.vitest-setup.alarm-lead */
+const ALARM_LEAD_MS = Duration.toMillis("1 hour");
+
+/** @hime5 web.vitest-setup.runtime-now */
+const runtimeNow = Date.now.bind(Date);
+
+const aheadOfAlarms = (): number => runtimeNow() + ALARM_LEAD_MS;
+
+const leaveAlarmsToTests = (): void => {
+  vi.spyOn(Date, "now").mockImplementation(aheadOfAlarms);
+};
+
 beforeAll(() => {
   stubMasterKey();
+  leaveAlarmsToTests();
   const binding: unknown = env.DB;
   if (!isD1Binding(binding)) {
     throw new TypeError("DB is not a D1 binding");
@@ -90,6 +103,7 @@ beforeAll(() => {
 
 beforeEach((context) => {
   stubMasterKey();
+  leaveAlarmsToTests();
   Object.assign(context, { discord, workersAi: vi.spyOn(env.AI, "run") });
 });
 

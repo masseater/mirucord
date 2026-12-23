@@ -140,18 +140,17 @@ const storage = Effect.gen(function* storage() {
 /** @hime5 web.alchemy-run.web-analytics */
 const webAnalytics = Effect.gen(function* webAnalytics() {
   if ((yield* Stage) === PRODUCTION_STAGE) {
-    return yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(
+    yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(
       AdoptPolicy.adopt(true),
       RemovalPolicy.protect(),
     );
   }
-  return Rum.Site.lookup({ host: SITE_HOST });
 });
 
 /** @hime5 web.alchemy-run.web */
 const web = Effect.gen(function* web() {
   const { DB, INGEST, SEARCH } = yield* storage;
-  const { siteToken: CF_BEACON_TOKEN } = yield* webAnalytics;
+  yield* webAnalytics;
   const BETTER_AUTH_SECRET = yield* makeRandom("BetterAuthSecret");
   const MASTER_KEY = yield* masterKey;
   const { discord, release, operations } = yield* settings;
@@ -169,7 +168,6 @@ const web = Effect.gen(function* web() {
       ...discord,
       ...operations,
       BETTER_AUTH_SECRET,
-      CF_BEACON_TOKEN,
       MASTER_KEY,
       DB,
       INGEST,

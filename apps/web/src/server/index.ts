@@ -8,7 +8,6 @@ import { runSampledRequest, runTraced } from "#/observability/index.server";
 import { api } from "./api.server.ts";
 import { serveMcp } from "./mcp.server.ts";
 import { authRejection, mcpRejection } from "./throttle.server.ts";
-import { withWebAnalytics } from "./web-analytics.server.ts";
 
 const handleApi = api.handle;
 
@@ -36,7 +35,6 @@ const renderPage = (request: Request): Promise<Response> =>
       Effect.flatMap(({ default: pages }) =>
         Effect.promise(() => Promise.resolve(pages.fetch(request))),
       ),
-      Effect.flatMap(withWebAnalytics),
     ),
   );
 

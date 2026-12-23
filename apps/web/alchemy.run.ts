@@ -140,10 +140,7 @@ const storage = Effect.gen(function* storage() {
 /** @hime5 web.alchemy-run.web-analytics */
 const webAnalytics = Effect.gen(function* webAnalytics() {
   if ((yield* Stage) === PRODUCTION_STAGE) {
-    yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(
-      AdoptPolicy.adopt(true),
-      RemovalPolicy.protect(),
-    );
+    yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(AdoptPolicy.adopt(true));
   }
 });
 

@@ -3,7 +3,6 @@ import {
   D1,
   Queues,
   R2,
-  Rum,
   SecretsStore,
   Website,
   Workers,
@@ -13,7 +12,7 @@ import {
 import type { InferEnv } from "@alchemy.run/cloudflare";
 import { withWorkersTracing } from "@r_masseater/workers-otel/workers-tracing/alchemy";
 import { appName, prefix, requireAppPrefix } from "@repo/shared-util-app-name";
-import { AdoptPolicy, RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
+import { RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
 import { succeed as succeedProvider } from "alchemy/Provider";
 import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
 
@@ -137,17 +136,9 @@ const storage = Effect.gen(function* storage() {
   return { DB, INGEST, SEARCH };
 });
 
-/** @hime5 web.alchemy-run.web-analytics */
-const webAnalytics = Effect.gen(function* webAnalytics() {
-  if ((yield* Stage) === PRODUCTION_STAGE) {
-    yield* Rum.Site("WebAnalytics", { host: SITE_HOST }).pipe(AdoptPolicy.adopt(true));
-  }
-});
-
 /** @hime5 web.alchemy-run.web */
 const web = Effect.gen(function* web() {
   const { DB, INGEST, SEARCH } = yield* storage;
-  yield* webAnalytics;
   const BETTER_AUTH_SECRET = yield* makeRandom("BetterAuthSecret");
   const MASTER_KEY = yield* masterKey;
   const { discord, release, operations } = yield* settings;

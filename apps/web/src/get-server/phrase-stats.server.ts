@@ -135,7 +135,7 @@ const rank = (candidates: readonly PhraseCandidate[], rarity: Rarity): readonly 
     Array.map(({ candidate }) => candidate),
   );
 
-const rankedCandidates = Effect.fn(function* ranked(
+const rankedCandidates = Effect.fn(function* rankPhrases(
   guildId: string,
   tally: Readonly<{ candidates: readonly PhraseCandidate[]; presence: readonly string[] }>,
 ) {
@@ -151,7 +151,10 @@ const rankedCandidates = Effect.fn(function* ranked(
   return rank(tally.candidates, { guilds, using });
 });
 
-const tallyStats = Effect.fn(function* tally({ guildId, channelIds }: StatsRequest, now: number) {
+const tallyStats = Effect.fn(function* tallyPhraseStats(
+  { guildId, channelIds }: StatsRequest,
+  now: number,
+) {
   const store = guildStore(guildId);
   const tallied = yield* Effect.promise(() => store.phraseTally(channelIds, now));
   const ranked = yield* rankedCandidates(guildId, tallied);
@@ -207,7 +210,7 @@ const saveTallied = (
     Effect.as(stats),
   );
 
-export const phraseStatsOf = Effect.fn(function* stats(request: StatsRequest) {
+export const phraseStatsOf = Effect.fn(function* phraseStats(request: StatsRequest) {
   const now = yield* DateTime.now.pipe(Effect.map(DateTime.toEpochMillis));
   const visibility = yield* visibilityOf(request.channelIds);
   const { lookup } = yield* Effect.promise(() =>

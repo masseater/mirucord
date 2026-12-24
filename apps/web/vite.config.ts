@@ -9,6 +9,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  build: { assetsInlineLimit: 0 },
   run: {
     tasks: {
       dev: { command: "alchemy dev", cache: false },

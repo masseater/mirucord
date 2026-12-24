@@ -81,7 +81,7 @@ const storedOf = (
 
 const isSettled = (note: Note): note is Settled => note.status !== "unknown";
 
-const generateAll = Effect.fn(function* generateAll(
+const generateAll = Effect.fn(function* generatePhraseNotes(
   request: NotesRequest,
   claimed: readonly NoteSubject[],
   now: number,

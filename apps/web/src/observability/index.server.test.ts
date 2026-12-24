@@ -77,7 +77,15 @@ it.effect("an Effect run below a platform span reads the storage entered for the
   }),
 );
 
-it.effect("a verified request's wide event holds the spans of the Effects run inside it", () =>
+/** @hime5 web.test.shared.observability.index-server.place-order */
+const placeOrder = Effect.fn(function* placeOrder() {
+  yield* Effect.void;
+});
+
+it.effect.each([
+  { span: "db.query", inner: Effect.void.pipe(Effect.withSpan("db.query")) },
+  { span: "placeOrder", inner: placeOrder() },
+])("a verified request's wide event holds the span $span run inside it", ({ span, inner }) =>
   Effect.gen(function* spansOfInnerRuns() {
     const info = yield* Effect.acquireRelease(
       Effect.sync(() => vi.spyOn(console, "info").mockImplementation(Function.constVoid)),
@@ -86,12 +94,10 @@ it.effect("a verified request's wide event holds the spans of the Effects run in
           spy.mockRestore();
         }),
     );
-    const respond = Effect.promise(() =>
-      runTraced(Effect.void.pipe(Effect.withSpan("db.query"))),
-    ).pipe(Effect.as(new Response("page")));
+    const respond = Effect.promise(() => runTraced(inner)).pipe(Effect.as(new Response("page")));
     const headers = { [verifyMarkerIn((name) => name)]: "test" };
     yield* Effect.promise(() => runSampledRequest(new Request(PAGE_URL, { headers }), respond));
 
-    expect(Inspectable.toStringUnknown(info.mock.calls)).toContain("db.query");
+    expect(Inspectable.toStringUnknown(info.mock.calls)).toContain(span);
   }),
 );

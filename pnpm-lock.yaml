@@ -217,8 +217,8 @@ catalogs:
       specifier: 1.12.0
       version: 1.12.0
     '@r_masseater/msch':
-      specifier: 0.201.2
-      version: 0.201.2
+      specifier: 0.201.3
+      version: 0.201.3
     '@r_masseater/react-ui':
       specifier: 0.8.0
       version: 0.8.0
@@ -420,7 +420,7 @@ importers:
         version: 0.79.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.201.2(f7ddfea21b2f4fc3e0bae8019c29d2c6)
+        version: 0.201.3(f7ddfea21b2f4fc3e0bae8019c29d2c6)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -3008,8 +3008,8 @@ packages:
       '@r_masseater/y8-rules':
         optional: true
 
-  '@r_masseater/msch@0.201.2':
-    resolution: {integrity: sha512-ugfK1HJocV/pJozxJOzj/GECv+zXnaiMgYA4Bf0qr0HcDLvJ5RunjERITEJpkdzrVZkDEUe4Mi3KfiRF28cj2Q==}
+  '@r_masseater/msch@0.201.3':
+    resolution: {integrity: sha512-l8g2L3KpWtT4xyZzSBSoHYSI8TKFKLv3zO54CLCqeSZvGvUKVyBIp3uuO8Qqd7smeQEjbUKWmQuslx6/k+ZuOw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -11010,7 +11010,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@r_masseater/msch@0.201.2(f7ddfea21b2f4fc3e0bae8019c29d2c6)':
+  '@r_masseater/msch@0.201.3(f7ddfea21b2f4fc3e0bae8019c29d2c6)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))

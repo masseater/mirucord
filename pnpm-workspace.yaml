@@ -9,7 +9,7 @@ registry: https://npm.flatt.tech/
 catalogMode: prefer
 
 catalog:
-  "@r_masseater/react-ui": 0.7.2
+  "@r_masseater/react-ui": 0.8.0
   "@r_masseater/msch": 0.201.2
   "@r_masseater/workers-otel": 0.20.1
   "@cloudflare/workers-types": 5.20261217.1

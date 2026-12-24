@@ -9,7 +9,7 @@ export default defineConfig({
   },
   dependencies: {
     "superfly/flyctl": {
-      version: "0.5.38",
+      version: "0.5.39",
       bin: ["flyctl"],
       assets: {
         "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",

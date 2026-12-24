@@ -20,11 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+      - uses: masseater/ecosystems/.github/shared-actions/setup@a1ff7634b2cb881f063a27d764b03c981986b2c2
         with:
           cache: "true"
           toolchain: tools
-      - uses: masseater/ecosystems/.github/shared-actions/verify@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+      - uses: masseater/ecosystems/.github/shared-actions/verify@a1ff7634b2cb881f063a27d764b03c981986b2c2
         with:
           task: ci
           full-history: "false"
@@ -44,17 +44,17 @@ jobs:
       group: deploy-production
     steps:
       - id: head
-        uses: masseater/ecosystems/.github/shared-actions/latest-verified@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+        uses: masseater/ecosystems/.github/shared-actions/latest-verified@a1ff7634b2cb881f063a27d764b03c981986b2c2
       - if: steps.head.outputs.latest == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+      - uses: masseater/ecosystems/.github/shared-actions/setup@a1ff7634b2cb881f063a27d764b03c981986b2c2
         with:
           cache: "true"
           toolchain: none
       - if: steps.head.outputs.latest == 'true'
-        uses: masseater/ecosystems/.github/shared-actions/credentials@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+        uses: masseater/ecosystems/.github/shared-actions/credentials@a1ff7634b2cb881f063a27d764b03c981986b2c2
         with:
           only: ""
       - if: steps.head.outputs.latest == 'true'
@@ -69,4 +69,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@a55f6d5310882de5c90ff10efdc21a72aa22de5a
+    uses: masseater/ecosystems/.github/workflows/finished.yml@a1ff7634b2cb881f063a27d764b03c981986b2c2

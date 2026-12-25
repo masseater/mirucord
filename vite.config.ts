@@ -9,7 +9,7 @@ export default defineConfig({
   },
   dependencies: {
     "superfly/flyctl": {
-      version: "0.5.39",
+      version: "0.5.40",
       bin: ["flyctl"],
       assets: {
         "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
@@ -141,7 +141,7 @@ export default defineConfig({
       skills: ["systematic-debugging", "verification-before-completion"],
     },
     "shadcn-ui/ui": {
-      commit: "3f0c4acdb926c227e3d39f500802815f8de261c3",
+      commit: "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
       root: "skills",
       skills: ["shadcn"],
     },

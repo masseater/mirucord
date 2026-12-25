@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs && msch --prepare"
+    "prepare": "vp config && msch --prepare"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",

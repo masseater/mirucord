@@ -10,7 +10,7 @@ catalogMode: prefer
 
 catalog:
   "@r_masseater/react-ui": 0.8.1
-  "@r_masseater/msch": 0.205.0
+  "@r_masseater/msch": 0.205.2
   "@r_masseater/workers-otel": 0.20.2
   "@cloudflare/workers-types": 5.20261217.1
   "@effect/platform-node": 4.2.2

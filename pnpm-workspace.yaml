@@ -12,7 +12,7 @@ catalog:
   "@r_masseater/react-ui": 0.8.1
   "@r_masseater/msch": 0.205.4
   "@r_masseater/workers-otel": 0.20.3
-  "@cloudflare/workers-types": 5.20261217.1
+  "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2
   "@types/node": 26.6.12
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
@@ -21,7 +21,7 @@ catalog:
   "@vitejs/plugin-rsc": 0.5.41
   "@modelcontextprotocol/server": 2.6.0
   "@sapphire/bitfield": 2.0.0
-  discord-api-types: 0.38.64
+  discord-api-types: 0.38.65
   "@better-auth/mcp": 1.7.32
   jose: 6.3.1
   "@better-auth/oauth-provider": 1.7.32

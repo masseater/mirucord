@@ -9,7 +9,7 @@ export default defineConfig({
   },
   dependencies: {
     "superfly/flyctl": {
-      version: "0.5.41",
+      version: "0.5.42",
       bin: ["flyctl"],
       assets: {
         "linux-x64": "flyctl_{version}_Linux_x86_64.tar.gz",
@@ -122,7 +122,7 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "feature-sliced/skills": {
-      commit: "0707f9e409bffaec0a1e8ae7ed7e629b03b981c0",
+      commit: "1907d6c538d36724c3b36489660b561ba2e2e2bb",
       skills: ["feature-sliced-design"],
     },
     "GoogleChrome/modern-web-guidance": {

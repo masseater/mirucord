@@ -4,7 +4,7 @@ import { MCP_URL, SITE_ORIGIN } from "@repo/shared-util-site";
 import { betterAuth } from "better-auth";
 import type { Auth, BetterAuthOptions } from "better-auth";
 import { jwt } from "better-auth/plugins";
-import { env } from "cloudflare:workers";
+import { env, waitUntil } from "cloudflare:workers";
 import { Function } from "effect";
 
 import {
@@ -55,7 +55,7 @@ const ACCOUNT_OPTIONS = { accountLinking: { trustedProviders: ["discord"] } } sa
   "account"
 >["account"];
 
-const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
+const buildAuth = (bindings: AuthBindings): Auth<AuthOptions> =>
   betterAuth<AuthOptions>({
     baseURL: SITE_ORIGIN,
     database: drizzleAdapter(authDatabase, {
@@ -90,7 +90,12 @@ const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
       }),
     ],
     secret: bindings.BETTER_AUTH_SECRET,
-  }),
-);
+  });
+
+const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> => {
+  const auth = buildAuth(bindings);
+  waitUntil(auth.$context);
+  return auth;
+});
 
 export const getAuth = (): Auth<AuthOptions> => authFor(env);

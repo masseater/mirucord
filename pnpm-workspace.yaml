@@ -1,8 +1,6 @@
 packages:
   - apps/*
   - libs/*/*
-  - infra/*
-  - tools/*
 
 registry: https://npm.flatt.tech/
 
@@ -13,7 +11,7 @@ catalog:
   "@r_masseater/cloudflare-site": 0.5.0
   miniflare: 5.20261217.1
   playwright-core: 1.66.1
-  "@r_masseater/msch": 0.207.2
+  "@r_masseater/msch": 0.210.0
   "@r_masseater/workers-otel": 0.20.5
   "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2

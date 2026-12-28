@@ -29,59 +29,59 @@ export const app = pages(SiteRoute, {
     Dashboard: page(DashboardPage, {
       props: ({ search }) => ({ from: search.from ?? "elsewhere" }),
       head: () => ({
-        title: text("titled", { name: text("dashboard") }),
+        title: text("dashboard"),
         description: text("dashboardDescription"),
       }),
     }),
     Guild: page(GuildPage, {
       props: ({ params }) => ({ guildId: params.guildId }),
       head: () => ({
-        title: text("titled", { name: text("guild") }),
+        title: text("guild"),
         description: text("guildDescription"),
       }),
     }),
     SignIn: page(SignInPage, {
       props: ({ search }) => ({ clientId: Option.fromUndefinedOr(search.client_id) }),
       head: () => ({
-        title: text("titled", { name: text("signIn") }),
+        title: text("signIn"),
         description: text("signInDescription"),
       }),
     }),
     Consent: page(ConsentPage, {
       props: ({ search }) => ({ clientId: Option.fromUndefinedOr(search.client_id) }),
       head: () => ({
-        title: text("titled", { name: text("consent") }),
+        title: text("consent"),
         description: text("consentDescription"),
       }),
     }),
     SelfHost: page(SelfHostPage, {
       head: () => ({
-        title: text("titled", { name: text("selfHost") }),
+        title: text("selfHost"),
         description: text("selfHostDescription"),
       }),
     }),
     Tech: page(TechPage, {
       head: () => ({
-        title: text("titled", { name: text("tech") }),
+        title: text("tech"),
         description: text("techDescription"),
       }),
     }),
     Privacy: page(PrivacyPage, {
       head: () => ({
-        title: text("titled", { name: text("privacy") }),
+        title: text("privacy"),
         description: text("privacyDescription"),
       }),
     }),
     Terms: page(TermsPage, {
       head: () => ({
-        title: text("titled", { name: text("terms") }),
+        title: text("terms"),
         description: text("termsDescription"),
       }),
     }),
   },
   notFound: {
     head: () => ({
-      title: text("titled", { name: text("notFound") }),
+      title: text("notFound"),
       description: text("notFoundDescription"),
     }),
     view: (html) =>

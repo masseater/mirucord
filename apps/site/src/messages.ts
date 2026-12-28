@@ -8,7 +8,6 @@ export const messages = defineMessages({
   locales: ["ja"],
   defaultLocale: "ja",
   messages: {
-    titled: { ja: "{$name} | mirucord" },
     dashboard: { ja: "管理画面" },
     dashboardDescription: { ja: "招待したサーバーと、つないでいるアプリの管理。" },
     guild: { ja: "サーバーの設定" },

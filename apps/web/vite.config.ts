@@ -10,6 +10,30 @@ import { defineConfig } from "vite-plus";
 import { HOME_ASSETS } from "./src/config/index.ts";
 
 export default defineConfig({
+  msch: {
+    dependencies: {
+      "the landing page stays on React until plover can direct its effects": {
+        dependencies: [
+          "@effect/atom-react",
+          "@tanstack/react-*",
+          "react",
+          "react-dom",
+          "tailwind-merge",
+          "tailwindcss",
+        ],
+      },
+    },
+    devDependencies: {
+      "the landing page is built by TanStack Start and Tailwind CSS": {
+        dependencies: [
+          "@tailwindcss/vite",
+          "@tanstack/devtools-vite",
+          "@vitejs/plugin-react",
+          "@vitejs/plugin-rsc",
+        ],
+      },
+    },
+  },
   resolve: { tsconfigPaths: true },
   build: { assetsDir: HOME_ASSETS, assetsInlineLimit: 0 },
   run: {

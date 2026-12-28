@@ -1,6 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import { LINK_ROWS, PAGE_ROWS, rowKey } from "./sidebar-categories.ts";
 import { SidebarItem } from "./sidebar-item.tsx";

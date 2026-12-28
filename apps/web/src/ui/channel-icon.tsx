@@ -1,7 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
+import { cn } from "#/class-names";
 import type { ChannelKind } from "#/discord";
 
 /** @hime5 web.shared.ui.channel-icon.hash */

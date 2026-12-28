@@ -1,7 +1,8 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Match } from "effect";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import type { Author } from "./author.ts";
 

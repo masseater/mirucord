@@ -1,6 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, Match, pipe } from "effect";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 /** @hime5 web.shared.chat-scene.message.reactions.reaction */
 export type Reaction = Readonly<{ emoji: string; count: number; by: "me" | "others" }>;

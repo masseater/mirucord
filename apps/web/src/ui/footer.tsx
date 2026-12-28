@@ -1,5 +1,6 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import { LegalLinks } from "./legal-links.tsx";
 

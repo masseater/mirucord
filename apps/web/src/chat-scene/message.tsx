@@ -1,5 +1,6 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import { AuthorAvatar } from "./author-avatar.tsx";
 import { AuthorName } from "./author-name.tsx";

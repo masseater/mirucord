@@ -1,6 +1,7 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
+
 import { SAFETY_CHANNEL, MEMBERS, memberAuthor } from "#/chat-scene";
 import type { Scene } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { SpecList } from "./spec-list.tsx";
 

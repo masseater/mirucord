@@ -1,12 +1,10 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect } from "effect";
 
+import type { EraseResult } from "#/contract";
 import { query, guild } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
-
-/** @hime5 web.shared.dashboard.erase-own-messages-server.erase-result */
-export type EraseResult = Readonly<{ status: "erased" }> | Readonly<{ status: "notFound" }>;
 
 export const eraseOwnMessages = ({
   guildId,

@@ -1,6 +1,7 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
+
 import { HOW_CHANNEL, MEMBERS, memberAuthor, BOT } from "#/chat-scene";
 import type { Scene, ChatLine } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { FlowFigure } from "./flow-figure.tsx";
 

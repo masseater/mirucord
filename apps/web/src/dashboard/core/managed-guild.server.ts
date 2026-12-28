@@ -1,23 +1,17 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
+import type { GuildIngest, ManagedGuild } from "#/contract";
 import { query, guild, ingestConsent, loadRoleField } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { findMember, keepWhereMember } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { guildIngestOf, SCOPE_OF_CONSENT } from "#/guild-ingest";
-import type { GuildConsent, GuildIngest } from "#/guild-ingest";
+import type { GuildConsent } from "#/guild-ingest";
 import { isGuildManager } from "#/permissions";
 
+import { guildIconUrl } from "./guild-icon-url.ts";
 import { loadChannels } from "./settings-channels.server.ts";
-
-/** @hime5 web.shared.dashboard.managed-guild-server.managed-guild */
-export type ManagedGuild = Readonly<{
-  id: string;
-  name: string;
-  icon: string | null;
-  ingest: GuildIngest;
-}>;
 
 /** @hime5 web.shared.dashboard.managed-guild-server.guild-membership */
 export type GuildMembership = Readonly<{ guildId: string; userId: string }>;
@@ -110,7 +104,11 @@ export const listManagedGuilds = (
                 managedIngest(
                   id,
                   Option.getOrElse(Option.fromNullOr(consent), (): GuildConsent => "awaiting"),
-                ).pipe(Effect.map((ingest) => Option.some({ id, name, icon, ingest }))),
+                ).pipe(
+                  Effect.map((ingest) =>
+                    Option.some({ id, name, iconUrl: guildIconUrl(id, icon), ingest }),
+                  ),
+                ),
             }),
           ),
           Effect.catchTag("DiscordRequestError", () =>

@@ -1,15 +1,15 @@
 import { securedResponse } from "@r_masseater/workers-otel/security-headers/response";
+import { MCP_URL } from "@repo/shared-util-site";
 import { Array as Arr, Effect, Option, pipe, Record, String as Str } from "effect";
 
-import { MCP_URL, RESPONSE_HEADERS } from "#/config";
+import { getAuth } from "#/auth/index.server";
+import { RESPONSE_HEADERS } from "#/config";
 import { ingestDeliveries, resyncGuilds } from "#/ingest-messages/index.server";
 import { runSampledRequest, runTraced } from "#/observability/index.server";
 
-import { api } from "./api.server.ts";
+import { serveApi } from "./api.server.ts";
 import { serveMcp } from "./mcp.server.ts";
 import { authRejection, mcpRejection } from "./throttle.server.ts";
-
-const handleApi = api.handle;
 
 /** @hime5 web.app.server.mcp-path */
 const MCP_PATH = new URL(MCP_URL).pathname;
@@ -17,6 +17,12 @@ const MCP_PATH = new URL(MCP_URL).pathname;
 const API_PREFIX = "/api/";
 /** @hime5 web.app.server.auth-prefix */
 const AUTH_PREFIX = "/api/auth/";
+/** @hime5 web.app.server.well-known-prefix */
+const WELL_KNOWN_PREFIX = "/.well-known/";
+/** @hime5 web.app.server.home-path */
+const HOME_PATH = "/";
+/** @hime5 web.app.server.other-path */
+const OTHER_PATH = "/*";
 
 const unlessRejected = (
   rejection: Effect.Effect<Option.Option<Response>>,
@@ -29,27 +35,50 @@ const unlessRejected = (
   return runTraced(rejection.pipe(Effect.flatMap(respond)));
 };
 
-const renderPage = (request: Request): Promise<Response> =>
-  runTraced(
-    Effect.promise(() => import("@tanstack/react-start/server-entry")).pipe(
-      Effect.flatMap(({ default: pages }) =>
-        Effect.promise(() => Promise.resolve(pages.fetch(request))),
-      ),
+const pageRoute = ({ method, url }: Request): string => {
+  const path = pipe(
+    Option.liftPredicate(HOME_PATH, (home) => new URL(url).pathname === home),
+    Option.getOrElse(() => OTHER_PATH),
+  );
+  return `${method} ${path}`;
+};
+
+const renderPage = (request: Request): Promise<Response> => {
+  const rendered = Effect.promise(() => import("@tanstack/react-start/server-entry")).pipe(
+    Effect.flatMap(({ default: pages }) =>
+      Effect.promise(() => Promise.resolve(pages.fetch(request))),
     ),
   );
+  const span = pageRoute(request);
+  return runTraced(rendered.pipe(Effect.withSpan(span)));
+};
 
-const route = (request: Request): Response | Promise<Response> => {
+/** @hime5 web.server.serve */
+type Serve = (request: Request) => Response | Promise<Response>;
+
+const serveAuth: Serve = (request) =>
+  unlessRejected(authRejection(request), () => serveApi(request));
+
+const describeAuth: Serve = (request) => getAuth().handler(request);
+
+/** @hime5 web.app.server.prefixed-routes */
+const PREFIXED_ROUTES: readonly (readonly [string, Serve])[] = [
+  [AUTH_PREFIX, serveAuth],
+  [API_PREFIX, serveApi],
+  [WELL_KNOWN_PREFIX, describeAuth],
+];
+
+const route: Serve = (request) => {
   const { pathname } = new URL(request.url);
   if (pathname === MCP_PATH) {
     return unlessRejected(mcpRejection(request), () => serveMcp(request));
   }
-  if (pipe(pathname, Str.startsWith(AUTH_PREFIX))) {
-    return unlessRejected(authRejection(request), () => handleApi(request));
-  }
-  if (pipe(pathname, Str.startsWith(API_PREFIX))) {
-    return handleApi(request);
-  }
-  return renderPage(request);
+  const [, serve] = pipe(
+    PREFIXED_ROUTES,
+    Arr.findFirst(([prefix]) => Str.startsWith(prefix)(pathname)),
+    Option.getOrElse((): (typeof PREFIXED_ROUTES)[number] => [HOME_PATH, renderPage]),
+  );
+  return serve(request);
 };
 
 const missingIn = (headers: Headers): readonly (readonly [string, string])[] =>
@@ -80,6 +109,7 @@ const worker: ExportedHandler = {
 };
 
 export { GuildArchive } from "#/guild-message/index.server";
+export { Dashboard } from "#/dashboard/index.server";
 export { NeuronBudget } from "#/ai/index.server";
 export { RequestCounter } from "./request-counter.server.ts";
 export default worker;

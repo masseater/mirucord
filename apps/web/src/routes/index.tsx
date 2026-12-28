@@ -1,6 +1,6 @@
+import { MASCOT_NAME, SERVICE_NAME, SITE_ORIGIN } from "@repo/shared-util-site";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { MASCOT_NAME, SERVICE_NAME, SITE_ORIGIN } from "#/config";
 import { HomePage, loadHomePage } from "#/home";
 
 import type { RouterContext } from "./__root.tsx";

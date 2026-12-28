@@ -1,8 +1,8 @@
+import { FREE_GUILD_LIMIT, MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import { MEMBERS, SETUP_PROMPT, memberAuthor } from "#/chat-scene";
-import { FREE_GUILD_LIMIT, MASCOT_NAME } from "#/config";
 
 import { Closing } from "./closing.tsx";
 import { FaqPair } from "./faq-pair.tsx";

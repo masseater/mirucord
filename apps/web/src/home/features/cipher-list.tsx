@@ -1,7 +1,6 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
-
-import { MASCOT_NAME } from "#/config";
 
 import { CipherRow } from "./cipher-row.tsx";
 

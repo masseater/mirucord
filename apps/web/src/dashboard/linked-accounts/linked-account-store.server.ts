@@ -3,33 +3,19 @@ import { Array, DateTime, Effect, Option, pipe } from "effect";
 
 import { connectionsTokenOf, forgetConnectionsToken } from "#/auth/index.server";
 import type { TokenOwner } from "#/auth/index.server";
+import type {
+  ConnectionKey,
+  LinkedAccounts,
+  LinkedChoice,
+  PublicConnection,
+  PublishResult,
+} from "#/contract";
 import { atomic, query, linkedAccount } from "#/db/index.server";
 import type { Batched, Database, DrizzleDatabase } from "#/db/index.server";
 import { listPublicConnections, revokeUserToken } from "#/discord/index.server";
-import type { PublicConnection } from "#/discord/index.server";
-
-/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.linked-choice */
-export type LinkedChoice = PublicConnection & Readonly<{ published: boolean }>;
-
-/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.linked-accounts */
-export type LinkedAccounts =
-  | Readonly<{ status: "idle"; published: readonly PublicConnection[] }>
-  | Readonly<{
-      status: "choosing";
-      published: readonly PublicConnection[];
-      choices: readonly LinkedChoice[];
-    }>;
-
-/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.connection-key */
-export type ConnectionKey = Readonly<{ type: string; name: string }>;
 
 /** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.publish-input */
 export type PublishInput = Readonly<{ owner: TokenOwner; selected: readonly ConnectionKey[] }>;
-
-/** @hime5 web.features.dashboard.linked-accounts.api.linked-account-store-server.publish-result */
-export type PublishResult =
-  | Readonly<{ status: "published"; count: number }>
-  | Readonly<{ status: "expired" }>;
 
 const sameKey =
   (left: ConnectionKey) =>
@@ -145,7 +131,7 @@ const publishWith =
       Effect.tap(replaceRows(owner)),
       Effect.tap(() => discardToken(owner)(accessToken)),
       Effect.tap((rows) => logPublished(rows.length)),
-      Effect.map((rows): PublishResult => ({ status: "published", count: rows.length })),
+      Effect.as<PublishResult>({ status: "published" }),
       Effect.catchTag("DiscordRequestError", () =>
         Effect.succeed<PublishResult>({ status: "expired" }),
       ),

@@ -1,7 +1,7 @@
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 
-import { SERVICE_NAME } from "#/config";
 import { RootDocument } from "#/shell";
 
 import appCss from "#/styles.css?url";

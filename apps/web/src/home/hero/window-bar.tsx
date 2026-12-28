@@ -1,8 +1,8 @@
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 import { siClaude } from "simple-icons";
 
 import { BrandMark } from "#/chat-scene";
-import { SERVICE_NAME } from "#/config";
 
 /** @hime5 web.features.home.hero.window-bar.app */
 const APP = "Claude";

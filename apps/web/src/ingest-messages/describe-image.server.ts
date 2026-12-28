@@ -1,10 +1,10 @@
 import { runWorkersAi } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { env } from "cloudflare:workers";
 import { Effect, Option, Schedule, Schema, String } from "effect";
 
 import { GEMMA_MODEL, gemmaNeurons, gemmaText, settleGemma, spendNeurons } from "#/ai/index.server";
 import type { GemmaOutput } from "#/ai/index.server";
-import { SERVICE_NAME } from "#/config";
 import { fetchBase64 } from "#/http/index.server";
 
 /** @hime5 web.features.ingest-messages.api.describe-image-server.describe-model */

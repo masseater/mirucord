@@ -4,6 +4,9 @@ import {
   securityHeaders,
 } from "@r_masseater/workers-otel/security-headers";
 import { RouteBases } from "discord-api-types/v10";
+import { Array as Arr } from "effect";
+
+import { HOME_ASSETS } from "./home-assets.ts";
 
 /** @hime5 web.shared.config.security.page-headers */
 export const PAGE_HEADERS = securityHeaders({ credentialless: true });
@@ -22,4 +25,12 @@ export const RESPONSE_HEADERS = {
 } as const;
 
 /** @hime5 web.shared.config.security.asset-headers */
-export const ASSET_HEADERS = assetHeaders({ page: PAGE_HEADERS });
+export const ASSET_HEADERS = Arr.join(
+  [
+    assetHeaders({ page: PAGE_HEADERS }),
+    `/${HOME_ASSETS}/*`,
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+  ],
+  "\n",
+);

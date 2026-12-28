@@ -1,8 +1,8 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { asc, inArray } from "drizzle-orm";
 import { Array, DateTime, Effect, pipe, Record, Schema } from "effect";
 
-import { SERVICE_NAME } from "#/config";
 import { query, linkedAccount } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";

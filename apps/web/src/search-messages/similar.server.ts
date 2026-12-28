@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from "@repo/shared-util-site";
 import { waitUntil } from "cloudflare:workers";
 import { Array, Effect, Option, pipe, Struct } from "effect";
 import { Hex } from "effect/encoding";
@@ -5,7 +6,6 @@ import { Hex } from "effect/encoding";
 import { decodeVector, encodeVector } from "#/ai";
 import type { Quantized } from "#/ai";
 import { embedTexts } from "#/ai/index.server";
-import { SITE_ORIGIN } from "#/config";
 import { openGuildKey } from "#/crypto/index.server";
 import { guildStore, openStored, searchSimilar } from "#/guild-message/index.server";
 import type { MessageView } from "#/guild-message/index.server";

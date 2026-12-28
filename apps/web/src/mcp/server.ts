@@ -1,7 +1,6 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { StandardSchemaWithJSON, ToolCallback } from "@modelcontextprotocol/server";
-
-import { SERVICE_NAME, SITE_ORIGIN } from "#/config";
+import { SERVICE_NAME, SITE_ORIGIN } from "@repo/shared-util-site";
 
 /** @hime5 web.shared.mcp.server.icons */
 const ICONS = [

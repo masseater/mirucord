@@ -1,16 +1,16 @@
+import { isNoticeCandidate } from "@repo/dashboard-util-contract";
+import { MASCOT_NAME, MCP_URL, PRIVACY_PATH, SITE_ORIGIN } from "@repo/shared-util-site";
 import { Array, DateTime, Effect, Option, pipe } from "effect";
 
-import { MASCOT_NAME, MCP_URL, PRIVACY_PATH, SITE_ORIGIN } from "#/config";
+import type { ConsentResult, RevokeResult, SettingsChannel } from "#/contract";
 import { query, ingestConsent } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { FORBIDDEN, NOT_FOUND, postChannelMessage } from "#/discord/index.server";
 import type { DiscordRequestError, OutgoingMessage } from "#/discord/index.server";
-import { isNoticeCandidate } from "#/guild-ingest";
 import type { ConsentScope } from "#/guild-ingest";
 import { refreshConsented, requestWithdrawal } from "#/guild-ingest/index.server";
 
 import { loadConsentedChannels } from "./guild-settings.server.ts";
-import type { SettingsChannel } from "./guild-settings.server.ts";
 import { whenManaged } from "./managed-guild.server.ts";
 import type { GuildMembership } from "./managed-guild.server.ts";
 
@@ -20,19 +20,6 @@ export type ConsentRequest = Readonly<{
   userId: string;
   noticeChannelId: string;
 }>;
-
-/** @hime5 web.shared.dashboard.guild-consent-server.consent-result */
-export type ConsentResult =
-  | Readonly<{ status: "saved" }>
-  | Readonly<{ status: "forbidden" }>
-  | Readonly<{ status: "invalid" }>
-  | Readonly<{ status: "withdrawing" }>
-  | Readonly<{ status: "noticeForbidden" }>
-  | Readonly<{ status: "noticeMissing" }>
-  | Readonly<{ status: "noticeFailed" }>;
-
-/** @hime5 web.shared.dashboard.guild-consent-server.revoke-result */
-export type RevokeResult = Readonly<{ status: "withdrawing" }> | Readonly<{ status: "forbidden" }>;
 
 const NOTICE: OutgoingMessage = {
   content: pipe(

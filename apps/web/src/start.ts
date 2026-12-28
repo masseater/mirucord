@@ -1,8 +1,4 @@
 import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
-import {
-  requestSpan,
-  serverFnSpan,
-} from "@r_masseater/workers-otel/workers-tracing/tanstack-start";
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { Effect, Record } from "effect";
 import { Base64 } from "effect/encoding";
@@ -30,6 +26,5 @@ const pageHeaders = createMiddleware().server(({ next }) =>
 
 /** @hime5 web.app.start.start-instance */
 export const startInstance = createStart(() => ({
-  requestMiddleware: [requestSpan(), pageHeaders],
-  functionMiddleware: [serverFnSpan()],
+  requestMiddleware: [pageHeaders],
 }));

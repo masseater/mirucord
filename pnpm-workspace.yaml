@@ -10,6 +10,10 @@ catalogMode: prefer
 
 catalog:
   "@r_masseater/react-ui": 0.8.1
+  "@r_masseater/plover": 0.6.3
+  "@r_masseater/cloudflare-site": 0.5.0
+  miniflare: 5.20261217.1
+  playwright-core: 1.66.1
   "@r_masseater/msch": 0.205.8
   "@r_masseater/workers-otel": 0.20.5
   "@cloudflare/workers-types": 5.20261223.1
@@ -37,6 +41,7 @@ catalog:
   js-base64: 3.9.11
   type-fest: 6.0.3
   dfx: 1.1.2
+  lucide: 1.96.0
   lucide-react: 1.96.0
   ml-kmeans: 7.0.1
   "@better-auth/drizzle-adapter": 1.7.32
@@ -56,6 +61,12 @@ catalog:
   auth: 1.7.32
   "@fontsource/jetbrains-mono": 5.3.1
   "@fontsource/zen-maru-gothic": 5.3.2
+  "@fontsource/ibm-plex-mono": 5.3.2
+  "@fontsource/m-plus-rounded-1c": 5.3.1
+  "@fontsource/zen-kaku-gothic-new": 5.3.2
+  "@expo-google-fonts/ibm-plex-mono": 0.4.2
+  "@expo-google-fonts/m-plus-rounded-1c": 0.4.4
+  "@expo-google-fonts/zen-kaku-gothic-new": 0.4.2
 catalogs:
   stack:
     "@r_masseater/workers-tracing": 0.23.4
@@ -75,7 +86,6 @@ catalogs:
     drizzle-kit: 1.0.0-rc.6
     drizzle-orm: 1.0.0-rc.6
     effect: 4.2.2
-    elysia: 1.4.34
     fallow: 3.59.1
     fallow-type-aware: 3.59.1
     tailwindcss: 4.3.5
@@ -85,12 +95,17 @@ catalogs:
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   vite@*: "catalog:" # exit: unused
+  "@r_masseater/workers-otel@*": "catalog:" # exit: npm:@r_masseater/plover requires @r_masseater/workers-otel@>=0.20.5
   minimatch@<11.0.1: ^11.0.1 # exit: unused
   glob@<=14.0.5: ^14.0.6 # exit: unused
 permissions:
   "@r_masseater/react-ui":
     skills: true
   "@r_masseater/msch":
+    skills: true
+  "@r_masseater/plover":
+    skills: true
+  "@r_masseater/cloudflare-site":
     skills: true
   "@r_masseater/workers-otel":
     skills: true

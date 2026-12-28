@@ -24,9 +24,9 @@ export const discordUserIdOf = (
   ).pipe(Effect.map((rows) => Option.map(Array.head(rows), ({ accountId }) => accountId)));
 
 export const signedInUser = (
-  request: Request,
+  headers: Headers,
 ): Effect.Effect<Option.Option<SignedInUser>, never, Database> =>
-  Effect.promise(() => getAuth().api.getSession({ headers: request.headers })).pipe(
+  Effect.promise(() => getAuth().api.getSession({ headers })).pipe(
     Effect.flatMap((session) =>
       Option.match(Option.fromNullOr(session), {
         onNone: () => Effect.succeedNone,

@@ -1,8 +1,8 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/brand";
 import { ActionLinks } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 /** @hime5 web.features.home.hero.channel-welcome.lead */
 const LEAD = "みんなの思い出を";

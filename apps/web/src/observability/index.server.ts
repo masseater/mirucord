@@ -81,33 +81,35 @@ export const tracedWith = <Services>(services: Layer.Layer<Services>): Run<Datab
   return (effect) => pipe(effect, attachActiveSampling, runWith);
 };
 
-const runInSamplingStore = (
-  context: ActiveTailSample,
-  respond: Effect.Effect<Response, never, Database>,
-): Effect.Effect<Response> =>
-  Effect.promise(() => activeSampling.run(context, () => baseRun(respond)));
+const sampled = <Value>(
+  labels: Omit<Parameters<typeof withTailSampling>[0], "service">,
+  effect: Effect.Effect<Value, never, Database>,
+): Promise<Value> =>
+  Effect.gen(function* sampledRun() {
+    const buffer = yield* CurrentTailSampleBuffer;
+    const loggers = yield* References.CurrentLoggers;
+    return yield* Effect.promise(() =>
+      activeSampling.run({ buffer, loggers }, () => baseRun(effect)),
+    );
+  }).pipe(withTailSampling({ service: WORKER_SERVICE, ...labels }), baseRun);
 
 export const runSampledRequest = (
   request: Request,
   respond: Effect.Effect<Response, never, Database>,
-): Promise<Response> => {
-  const { pathname } = new URL(request.url);
-  const verifyMarker = verifyMarkerIn((name) => request.headers.get(name));
-  const sampled = Effect.gen(function* sampledRequest() {
-    const buffer = yield* CurrentTailSampleBuffer;
-    const loggers = yield* References.CurrentLoggers;
-    return yield* runInSamplingStore({ buffer, loggers }, respond);
-  });
-  const tailSampled = sampled.pipe(
-    withTailSampling({
-      service: WORKER_SERVICE,
+): Promise<Response> =>
+  sampled(
+    {
       method: request.method,
-      route: pathname,
-      verifyMarker,
-    }),
+      route: new URL(request.url).pathname,
+      verifyMarker: verifyMarkerIn((name) => request.headers.get(name)),
+    },
+    respond,
   );
-  return baseRun(tailSampled);
-};
+
+export const runSampledCall = <Value>(
+  method: string,
+  effect: Effect.Effect<Value, never, Database>,
+): Promise<Value> => sampled({ method: "RPC", route: method }, effect);
 
 export abstract class TracedDurableObject extends DurableObject {
   protected readonly traced = runTraced;

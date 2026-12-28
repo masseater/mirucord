@@ -1,9 +1,9 @@
 import { Array, Effect, Option, pipe } from "effect";
 
+import type { GuildSettings, SettingsCategory, SettingsChannel } from "#/contract";
 import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { SCOPE_OF_CONSENT, guildIngestOf } from "#/guild-ingest";
-import type { GuildIngest } from "#/guild-ingest";
 import { guildStore } from "#/guild-message/index.server";
 import type { ConsentDetail } from "#/scope";
 import { loadConsentDetail } from "#/scope/index.server";
@@ -11,24 +11,12 @@ import { loadConsentDetail } from "#/scope/index.server";
 import { managedGuild } from "./managed-guild.server.ts";
 import type { GuildMembership } from "./managed-guild.server.ts";
 import { loadChannels } from "./settings-channels.server.ts";
-import type { SettingsCategory, SettingsChannel } from "./settings-channels.server.ts";
 
 /** @hime5 web.shared.dashboard.guild-settings-server.consented-channels */
 export type ConsentedChannels = Readonly<{
   categories: readonly SettingsCategory[];
   channels: readonly SettingsChannel[];
   consent: ConsentDetail;
-}>;
-
-/** @hime5 web.shared.dashboard.guild-settings-server.guild-settings */
-export type GuildSettings = Readonly<{
-  id: string;
-  name: string;
-  categories: readonly SettingsCategory[];
-  channels: readonly SettingsChannel[];
-  consent: ConsentDetail;
-  ingest: GuildIngest;
-  storedMessages: number;
 }>;
 
 const countMessages = (guildId: string): Effect.Effect<number> =>
@@ -77,5 +65,3 @@ export const guildSettings = (
       }),
     ),
   );
-
-export type { SettingsChannel } from "./settings-channels.server.ts";

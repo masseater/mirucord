@@ -1,0 +1,10 @@
+{
+  "name": "@repo/shared-util-site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Names, address and paths of the mirucord site, shared by the site and the web Worker.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,6 +1,5 @@
+import { PRIVACY_PATH, SITE_HOST, TERMS_PATH } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
-
-import { PRIVACY_PATH, SITE_HOST, TERMS_PATH } from "#/config";
 
 /** @hime5 web.shared.ui.legal-links.privacy */
 const PRIVACY = "プライバシーポリシー";

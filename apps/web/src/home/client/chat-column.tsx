@@ -1,6 +1,6 @@
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
-import { SERVICE_NAME } from "#/config";
 import { Footer } from "#/ui";
 
 import { ChatHeader } from "./chat-header.tsx";

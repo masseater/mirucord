@@ -1,0 +1,38 @@
+{
+  "name": "site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "mirucord site Worker on Cloudflare: every screen except the landing page.",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:stack",
+    "@better-auth/oauth-provider": "catalog:",
+    "@expo-google-fonts/ibm-plex-mono": "catalog:",
+    "@expo-google-fonts/m-plus-rounded-1c": "catalog:",
+    "@expo-google-fonts/zen-kaku-gothic-new": "catalog:",
+    "@fontsource/ibm-plex-mono": "catalog:",
+    "@fontsource/m-plus-rounded-1c": "catalog:",
+    "@fontsource/zen-kaku-gothic-new": "catalog:",
+    "@r_masseater/plover": "catalog:",
+    "@repo/dashboard-util-contract": "workspace:*",
+    "@repo/shared-util-site": "workspace:*",
+    "better-auth": "catalog:stack",
+    "effect": "catalog:stack",
+    "lucide": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/tsgo": "catalog:stack",
+    "@effect/vitest": "catalog:stack",
+    "@r_masseater/msch": "catalog:",
+    "miniflare": "catalog:",
+    "playwright-core": "catalog:",
+    "typescript": "catalog:stack",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  }
+}

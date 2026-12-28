@@ -1,8 +1,7 @@
 import { runWorkersAi } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { env } from "cloudflare:workers";
 import { Array, Effect, Number, Option, pipe, Schedule, Schema, String as Str } from "effect";
-
-import { SERVICE_NAME } from "#/config";
 
 import { settleNeurons, spendNeurons } from "./budget.server.ts";
 import type { Priority } from "./budget.server.ts";

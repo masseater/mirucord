@@ -7,9 +7,11 @@ import viteReact from "@vitejs/plugin-react";
 import rsc from "@vitejs/plugin-rsc";
 import { defineConfig } from "vite-plus";
 
+import { HOME_ASSETS } from "./src/config/index.ts";
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  build: { assetsInlineLimit: 0 },
+  build: { assetsDir: HOME_ASSETS, assetsInlineLimit: 0 },
   run: {
     tasks: {
       dev: { command: "alchemy dev", cache: false },

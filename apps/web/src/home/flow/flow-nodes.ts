@@ -1,4 +1,4 @@
-import { MASCOT_NAME, SERVICE_NAME } from "#/config";
+import { MASCOT_NAME, SERVICE_NAME } from "@repo/shared-util-site";
 
 import type { NodeSpec } from "./flow-node.tsx";
 

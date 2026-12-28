@@ -1,0 +1,16 @@
+{
+  "name": "@repo/dashboard-util-contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schemas of the dashboard data and the type of the entrypoint through which the site asks the web Worker for it.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "effect": "catalog:stack"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:"
+  }
+}

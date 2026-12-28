@@ -98,6 +98,9 @@ const storage = Effect.gen(function* storage() {
   return { DB, INGEST, SEARCH };
 });
 
+/** @hime5 web.alchemy-run.site-id */
+const SITE_ID = "Site";
+
 /** @hime5 web.alchemy-run.web */
 const web = Effect.gen(function* web() {
   const { DB, INGEST, SEARCH } = yield* storage;
@@ -122,6 +125,7 @@ const web = Effect.gen(function* web() {
       DB,
       INGEST,
       SEARCH,
+      SITE: yield* Workers.Worker.ref(SITE_ID),
       GUILD_ARCHIVE: Workers.DurableObject<GuildArchive>("GuildArchive"),
       AI: Workers.AI(),
       VERSION: Workers.VersionMetadata(),
@@ -142,7 +146,7 @@ const web = Effect.gen(function* web() {
 /** @hime5 web.alchemy-run.site */
 const site = Effect.gen(function* site() {
   const target = yield* web;
-  return yield* website("Site", {
+  return yield* website(SITE_ID, {
     name: yield* mirucordName("site"),
     rootDir: "../site",
     routes: [...siteRoutes()],

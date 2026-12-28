@@ -1,8 +1,8 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import type { Member, Place } from "#/chat-scene";
+import { cn } from "#/class-names";
 import type { ChannelKind } from "#/discord";
 import { ChannelIcon } from "#/ui";
 

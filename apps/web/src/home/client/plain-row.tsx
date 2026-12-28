@@ -1,7 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import type { ReactNode } from "react";
 
 import type { Place, PlaceId } from "#/chat-scene";
+import { cn } from "#/class-names";
 import { ChannelIcon } from "#/ui";
 
 import { ActivityMark } from "./activity-mark.tsx";

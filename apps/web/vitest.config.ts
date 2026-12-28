@@ -33,6 +33,7 @@ export default defineConfig({
                 NEURON_BUDGET: { className: "NeuronBudget", useSQLite: true },
               },
               ai: { binding: "AI" },
+              serviceBindings: { SITE: ({ url }): Response => new Response(new URL(url).pathname) },
               secretsStoreSecrets: { MASTER_KEY: { store_id: "test", secret_name: "master-key" } },
               bindings: {
                 DISCORD_BOT_TOKEN: `${btoa("900")}.test.token`,

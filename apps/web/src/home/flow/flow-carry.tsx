@@ -1,6 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 /** @hime5 web.features.home.flow.flow-carry.point */
 export type Point = Readonly<{ left: string; top: string }>;

@@ -19,7 +19,6 @@
     "@modelcontextprotocol/server": "catalog:",
     "@openfeature/core": "catalog:",
     "@openfeature/server-sdk": "catalog:stack",
-    "@r_masseater/react-ui": "catalog:",
     "@r_masseater/workers-otel": "catalog:",
     "@repo/dashboard-util-contract": "workspace:*",
     "@repo/ingest-util-gateway-contract": "workspace:*",

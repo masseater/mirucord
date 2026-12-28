@@ -1,7 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/brand";
+import { cn } from "#/class-names";
 import type { ChannelKind } from "#/discord";
 import { ChannelIcon } from "#/ui";
 

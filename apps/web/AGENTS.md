@@ -2,7 +2,7 @@
 
 This workspace is the mirucord web Worker on Cloudflare. It draws the landing page, serves the OAuth flow, answers the site through the `Dashboard` entrypoint, ingests the jobs that `apps/gateway` posts, and serves the read-only MCP servers at `/mcp`. Production runs at `https://mirucord.masseater.dev`.
 
-`apps/site` draws every other screen. `alchemy.run.ts` deploys both Workers, and `src/cloudflare/site-routes.ts` lists the paths that go to `apps/site`; every other path of the host reaches this Worker.
+`apps/site` draws every other screen. `alchemy.run.ts` deploys both Workers, and `src/cloudflare/site-routes.ts` lists the paths that go straight to `apps/site`. Every other path of the host reaches this Worker, which hands the ones it does not serve to `apps/site` through the `SITE` binding, so `apps/site` draws the not-found page.
 
 The landing page stays on TanStack Start, React and Tailwind CSS until plover can draw its effects. Do not add a screen here; add it to `apps/site`.
 

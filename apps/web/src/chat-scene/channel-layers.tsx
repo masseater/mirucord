@@ -1,6 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import { CHANNELS } from "./channels.ts";
 import type { Channel } from "./channels.ts";

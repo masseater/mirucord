@@ -1,6 +1,7 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { ArrowRight, Pin } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { cn } from "#/class-names";
 
 import { AuthorName } from "./author-name.tsx";
 import type { Author } from "./author.ts";

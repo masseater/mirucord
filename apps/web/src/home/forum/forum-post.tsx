@@ -1,9 +1,9 @@
-import { cn } from "@r_masseater/react-ui/cn";
 import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import type { Member } from "#/chat-scene";
+import { cn } from "#/class-names";
 
 import { ForumTag } from "./forum-tag.tsx";
 

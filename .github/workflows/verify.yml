@@ -24,13 +24,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@c5575a651f42958103a80f01b224b2ae95cadcbf
+      - uses: masseater/ecosystems/.github/shared-actions/setup@cb47386f3370dda3ea8508e2f928b9784768c0a3
         with:
           cache: "true"
           toolchain: tools
-      - uses: masseater/ecosystems/.github/shared-actions/verify@c5575a651f42958103a80f01b224b2ae95cadcbf
+      - uses: masseater/ecosystems/.github/shared-actions/verify@cb47386f3370dda3ea8508e2f928b9784768c0a3
         with:
-          task: ci
           full-history: "false"
           save-caches: "true"
           shard: "0"
@@ -49,17 +48,17 @@ jobs:
       group: deploy-production
     steps:
       - id: head
-        uses: masseater/ecosystems/.github/shared-actions/latest-verified@c5575a651f42958103a80f01b224b2ae95cadcbf
+        uses: masseater/ecosystems/.github/shared-actions/latest-verified@cb47386f3370dda3ea8508e2f928b9784768c0a3
       - if: steps.head.outputs.latest == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@c5575a651f42958103a80f01b224b2ae95cadcbf
+      - uses: masseater/ecosystems/.github/shared-actions/setup@cb47386f3370dda3ea8508e2f928b9784768c0a3
         with:
           cache: "true"
           toolchain: none
       - if: steps.head.outputs.latest == 'true'
-        uses: masseater/ecosystems/.github/shared-actions/credentials@c5575a651f42958103a80f01b224b2ae95cadcbf
+        uses: masseater/ecosystems/.github/shared-actions/credentials@cb47386f3370dda3ea8508e2f928b9784768c0a3
         with:
           only: ""
       - if: steps.head.outputs.latest == 'true'
@@ -74,4 +73,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@c5575a651f42958103a80f01b224b2ae95cadcbf
+    uses: masseater/ecosystems/.github/workflows/finished.yml@cb47386f3370dda3ea8508e2f928b9784768c0a3

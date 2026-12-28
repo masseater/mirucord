@@ -7,12 +7,12 @@ registry: https://npm.flatt.tech/
 catalogMode: prefer
 
 catalog:
-  "@r_masseater/plover": 0.9.2
+  "@r_masseater/plover": 0.9.3
   "@r_masseater/cloudflare-site": 0.7.1
   miniflare: 5.20261217.1
   playwright-core: 1.66.1
-  "@r_masseater/msch": 0.212.0
-  "@r_masseater/workers-otel": 0.22.0
+  "@r_masseater/msch": 0.212.1
+  "@r_masseater/workers-otel": 0.22.1
   "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2
   "@types/node": 26.6.12
@@ -66,7 +66,7 @@ catalog:
   "@expo-google-fonts/zen-kaku-gothic-new": 0.4.2
 catalogs:
   stack:
-    "@r_masseater/workers-tracing": 0.23.4
+    "@r_masseater/workers-tracing": 0.24.0
     "@effect/atom-react": 4.2.2
     "@effect/sql-d1": 4.2.2
     "@effect/sql-sqlite-do": 4.2.2

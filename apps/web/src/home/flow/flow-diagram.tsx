@@ -1,3 +1,4 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import { useId } from "react";
 import type { ReactNode } from "react";
@@ -5,7 +6,6 @@ import { siClaude, siDiscord } from "simple-icons";
 
 import { mascotSrc } from "#/brand";
 import { BrandMark } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { FlowCarry } from "./flow-carry.tsx";
 import { FlowNode } from "./flow-node.tsx";

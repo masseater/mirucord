@@ -1,8 +1,8 @@
+import { FREE_GUILD_LIMIT } from "@repo/shared-util-site";
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { Array, Config, ConfigProvider, Effect, Option, pipe } from "effect";
 
-import { FREE_GUILD_LIMIT } from "#/config";
 import { query, guild, listGuildIds } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { getBotUserId, leaveGuild, listBotGuilds } from "#/discord/index.server";

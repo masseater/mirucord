@@ -1,9 +1,9 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/brand";
 import { Reactions } from "#/chat-scene";
 import type { Reaction } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 import { CopyBlock } from "#/ui";
 
 /** @hime5 web.features.home.faq.faq-answer.thinking */

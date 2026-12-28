@@ -117,10 +117,6 @@ export default defineConfig({
       root: "skills",
       skills: ["effect-ts"],
     },
-    "elysiajs/skills": {
-      commit: "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
-      skills: ["elysiajs"],
-    },
     "feature-sliced/skills": {
       commit: "1907d6c538d36724c3b36489660b561ba2e2e2bb",
       skills: ["feature-sliced-design"],

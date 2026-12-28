@@ -1,13 +1,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { mcp } from "@better-auth/mcp";
+import { MCP_URL, SITE_ORIGIN } from "@repo/shared-util-site";
 import { betterAuth } from "better-auth";
 import type { Auth, BetterAuthOptions } from "better-auth";
 import { jwt } from "better-auth/plugins";
-import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { env } from "cloudflare:workers";
 import { Function } from "effect";
 
-import { MCP_URL, SITE_ORIGIN } from "#/config";
 import {
   account,
   authRelations,
@@ -27,11 +26,7 @@ import {
 
 /** @hime5 web.shared.auth.auth-server.auth-options */
 export type AuthOptions = BetterAuthOptions & {
-  plugins: [
-    ReturnType<typeof jwt>,
-    ReturnType<typeof mcp>,
-    ReturnType<typeof tanstackStartCookies>,
-  ];
+  plugins: [ReturnType<typeof jwt>, ReturnType<typeof mcp>];
 };
 
 type AuthBindings = Readonly<
@@ -93,7 +88,6 @@ const authFor = Function.memoize((bindings: AuthBindings): Auth<AuthOptions> =>
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: true,
       }),
-      tanstackStartCookies(),
     ],
     secret: bindings.BETTER_AUTH_SECRET,
   }),

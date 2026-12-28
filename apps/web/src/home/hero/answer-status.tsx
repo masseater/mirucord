@@ -1,9 +1,9 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/brand";
 import { TYPING_DOTS } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 /** @hime5 web.features.home.hero.answer-status.searching */
 const SEARCHING = `${MASCOT_NAME}がさがしてるよ`;

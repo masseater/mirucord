@@ -184,17 +184,17 @@ export const listArchivedThreads = (
 ): Effect.Effect<readonly DiscordChannel[], DiscordRequestError> =>
   listArchivedThreadsBefore(channelId, Option.none());
 
-/** @hime5 web.shared.discord.discord-server.message-side */
-export type MessageSide = "after" | "before";
+/** @hime5 web.shared.discord.discord-server.page-params */
+type PageParams = Readonly<{ limit: number; before?: string; after?: string }>;
+
+export type MessageSide = Exclude<keyof PageParams, "limit">;
 
 /** @hime5 web.shared.discord.discord-server.message-page */
 export type MessagePage =
   | Readonly<{ direction: "latest" }>
   | Readonly<{ direction: MessageSide; cursor: string }>;
 
-const pageParams = (
-  page: MessagePage,
-): Readonly<{ limit: number; before?: string; after?: string }> => {
+const pageParams = (page: MessagePage): PageParams => {
   if (page.direction === "latest") {
     return { limit: PAGE_SIZE };
   }

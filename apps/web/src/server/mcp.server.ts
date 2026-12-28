@@ -1,8 +1,8 @@
 import { requireMcpAuth } from "@better-auth/mcp";
+import { MCP_URL } from "@repo/shared-util-site";
 import { Effect, Option } from "effect";
 
 import { discordUserIdOf, getAuth } from "#/auth/index.server";
-import { MCP_URL } from "#/config";
 import type { Database } from "#/db/index.server";
 import { answerMcp } from "#/mcp";
 import { runTraced } from "#/observability/index.server";

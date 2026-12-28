@@ -1,8 +1,8 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
 import { Embed } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { SpecField } from "./spec-field.tsx";
 

@@ -1,7 +1,7 @@
+import { SITE_ORIGIN } from "@repo/shared-util-site";
 import { env, waitUntil } from "cloudflare:workers";
 import { Context, Effect, Option, Semaphore } from "effect";
 
-import { SITE_ORIGIN } from "#/config";
 import { runTraced } from "#/observability/index.server";
 
 /** @hime5 web.shared.guild-message.api.search-cache-server.cache-control */

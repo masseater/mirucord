@@ -6,16 +6,18 @@ LP、ログイン、管理画面、規約、MCP の同意画面はすべてこ�
 
 ## 基本の組み方
 
-UI は shadcn/ui の考え方で組み、共通部品は `apps/web/src/shared/ui` に置く。
-色・余白・角丸・影はテーマトークンだけを使い、任意値を書かない。
-トークンは `apps/web/src/app/styles.css` の `@theme` で定義する。
+LP は `apps/web`、ほかの画面は `apps/site` で作る。
+`apps/site` の画面は plover の部品（`@r_masseater/plover/ui`）で組み、色、角丸、書体は `apps/site/src/theme.ts` のテーマで決める。
+LP は React と Tailwind CSS で組み、共通部品は `apps/web/src/ui` に置き、トークンは `apps/web/src/styles.css` の `@theme` で定義する。
+色・余白・角丸・影はテーマかトークンだけを使い、任意値を書かない。
 ブラウザの機能は Baseline Widely available の範囲で使い、実装は modern-web-guidance スキルの指針に従う。
-画面はダークテーマだけで作り、ページの外枠に `scheme-dark` を付ける。
-LP の組み方は後述の「LP」に従い、ほかの画面も LP と同じ `dc-` の色で組む。
+画面はダークテーマだけで作り、LP の外枠には `scheme-dark` を付ける。
+LP の組み方は後述の「LP」に従い、`apps/site` のテーマは LP の `dc-` の色とそろえる。
 
 ## 色
 
 色はミルのイラストから起こしている。
+以下のトークンの名前は LP のもので、`apps/site` では同じ色をテーマの役割名で使う。
 地は `dc-` で始まる夜の色にし、ミルの色は見出し・ボタン・アクセント・アイコンなどの要所にだけ出す。
 
 | トークン        | ミルのどこか         | 使いどころ               |
@@ -40,9 +42,10 @@ Discord と Claude のロゴの色は `discord` と `claude` を使う。
 
 ## 文字
 
-見出しは Zen Maru Gothic の `font-maru`、本文は Zen Kaku Gothic New の `font-sans` で書き、`__root` で全ページに読み込む。
+LP の見出しは Zen Maru Gothic の `font-maru`、本文は Zen Kaku Gothic New の `font-sans` で書く。
+`apps/site` では plover にある書体から選び、見出しを M PLUS Rounded 1c、本文を Zen Kaku Gothic New にする。
 見出しは `font-black`、本文の強調とボタンは `font-bold` にする。
-コマンドや暗号文など機械が読む文字列だけ JetBrains Mono にする。
+コマンドや暗号文など機械が読む文字列だけ等幅にし、LP は JetBrains Mono、`apps/site` は IBM Plex Mono を使う。
 縦書き、明朝体、白抜き文字は使わない。
 
 ## 形と影
@@ -61,33 +64,42 @@ Discord と Claude のロゴの色は `discord` と `claude` を使う。
 ## ミル
 
 ミルは虫めがねと金縁の眼鏡を持つ、紫のパーカーの女の子である。
-絵は `shared/brand/mascot.webp` の 1 枚だけを使い、`#/shared/brand` の `Mascot` で表示する。
-LP の締めだけは、腰に手を当てた「えっへん」の絵 `features/home/faq/proud-miru.webp` を使う。
-「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `features/home/problem/cutin-miru.svg` を使う。
+絵は `brand/mascot.webp` の 1 枚だけを使い、LP では `#/brand`、`apps/site` では `#/ui/index.ts` の `Mascot` で表示する。
+LP の締めだけは、腰に手を当てた「えっへん」の絵 `home/faq/proud-miru.webp` を使う。
+「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `home/problem/cutin-miru.svg` を使う。
 大きさは CSS で変え、絵を描き直したり色を変えたりしない。
 SVG の中に置くときは `mascotSrc` を `image` 要素に渡す。
 ミルは案内役として、画面ごとに一言だけ話す。
-話す内容は `SpeechBubble` に入れ、ミルの横か上に置く。
-見出しの横で案内するときは `MascotTip` を使う。
+話す内容は、LP では `SpeechBubble`、`apps/site` では `MascotTip` に入れる。
 ロゴではミルを小さく描き、動かさない。
 ミルを悲しませたり、怒らせたりしない。
 
 ## 共通部品
 
+`apps/site` では、まず plover の部品を使い、次の部品を `apps/site/src/ui` に足している。
+
+| 部品         | 使いどころ                 |
+| ------------ | -------------------------- |
+| `Panel`      | 管理画面や案内のまとまり   |
+| `MascotTip`  | ミルと吹き出しの組         |
+| `Mascot`     | ミル本体                   |
+| `IconLine`   | アイコンを頭に置いた一行   |
+| `CopyBlock`  | コピーするコマンドや URL   |
+| `PickToggle` | いくつかから選ぶ押しボタン |
+
+LP では次の部品を `apps/web/src/ui` に置いている。
+
 | 部品           | 使いどころ               |
 | -------------- | ------------------------ |
-| `AppFrame`     | LP 以外のページの外枠    |
-| `Panel`        | 管理画面や規約のまとまり |
 | `PopButton`    | 画面内の操作             |
 | `SpeechBubble` | ミルのセリフ             |
-| `MascotTip`    | ミルと吹き出しの組       |
-| `Mascot`       | ミル本体                 |
 | `ChannelIcon`  | チャンネルの種類の印     |
 | `IconLine`     | アイコンを頭に置いた一行 |
+| `CopyBlock`    | コピーするコマンドや URL |
 
 新しいページはまずこれらで組み、足りないときだけ部品を足す。
 部品を足したら、この表に追記する。
-LP だけの演出は `features/home` に置き、ほかのページで使い始めたら `shared` へ移す。
+LP だけの演出は `apps/web/src/home` に置く。
 
 ## LP
 
@@ -129,7 +141,7 @@ LP では、ミルが過去ログをさがし回る様子をスクロール連�
 英語の言い回しを直訳しない。「流す」「飛ばす」のような比喩の動詞を避け、「適用する」「省く」のように実際にすることを書く。
 変な位置に読点を入れない。
 補足説明を足さない。見出しやボタンで伝わることは書かず、必要な情報だけを置く。
-説明が要るときは、文章にせず `IconLine` で 1 行ずつ分け、アイコンは lucide-react から選ぶ。`→` や `:` を区切りに使わない。
+説明が要るときは、文章にせず `IconLine` で 1 行ずつ分け、アイコンは lucide から選ぶ。`→` や `:` を区切りに使わない。
 失敗を伝えるときは「〜できませんでした」の一言にし、直す手段はボタンで置く。「〜してください」と操作を文で指示しない。
 安心させるための一言や、言われなくてもわかる念押しは書かない。
 伝えたいことは文章ではなく、図・画面のモック・部品で見せる。

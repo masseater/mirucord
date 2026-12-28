@@ -1,6 +1,5 @@
+import { SAMPLE_PROMPT } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
-
-import { SAMPLE_PROMPT } from "#/config";
 
 /** @hime5 web.features.home.steps.prompt-box.enter */
 const ENTER = "↵";

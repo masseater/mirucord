@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { Array, Effect, pipe } from "effect";
 
+import type { PurgeResult } from "#/contract";
 import { channel, query } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
@@ -11,12 +12,6 @@ import type { GuildMembership } from "./managed-guild.server.ts";
 
 /** @hime5 web.shared.dashboard.purge-paused-server.purge-request */
 export type PurgeRequest = GuildMembership & Readonly<{ channelId: string }>;
-
-/** @hime5 web.shared.dashboard.purge-paused-server.purge-result */
-export type PurgeResult =
-  | Readonly<{ status: "purged" }>
-  | Readonly<{ status: "forbidden" }>
-  | Readonly<{ status: "notPaused" }>;
 
 const findHidden = ({
   guildId,

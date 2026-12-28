@@ -1,10 +1,10 @@
 import { runWorkersAi } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { env } from "cloudflare:workers";
 import { Effect, Option, pipe, String } from "effect";
 
 import { GEMMA_MODEL, gemmaNeurons, gemmaText, settleGemma, spendNeurons } from "#/ai/index.server";
 import type { GemmaOutput } from "#/ai/index.server";
-import { SERVICE_NAME } from "#/config";
 
 /** @hime5 web.features.get-server.api.phrase-narrow-server.max-tokens */
 const MAX_TOKENS = 120;

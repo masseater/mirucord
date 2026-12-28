@@ -1,10 +1,10 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Match } from "effect";
 import type { ReactNode } from "react";
 import { siDiscord } from "simple-icons";
 
 import { BrandMark } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 import { IconLine, PopButton } from "#/ui";
 
 import { inviteQuery } from "./invite.ts";

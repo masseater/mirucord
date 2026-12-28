@@ -1,8 +1,10 @@
 import { Array, Option, pipe } from "effect";
 import { expect, it } from "vite-plus/test";
 
+import type { ChannelIngest } from "#/contract";
+
 import { forumRowOf, guildIngestOf, ingestOf } from "./channel-ingest.ts";
-import type { ChannelIngest, IngestRow } from "./channel-ingest.ts";
+import type { IngestRow } from "./channel-ingest.ts";
 import type { ConsentScope } from "./consent-scope.ts";
 
 /** @hime5 web.test.shared.guild-ingest.channel-ingest.channel */

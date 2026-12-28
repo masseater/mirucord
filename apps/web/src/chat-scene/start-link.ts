@@ -1,4 +1,4 @@
-import { DASHBOARD_PATH } from "#/config";
+import { DASHBOARD_PATH } from "@repo/shared-util-site";
 
 /** @hime5 web.shared.chat-scene.common.start-link.action-link */
 export type ActionLink = Readonly<{ href: string; label: string }>;

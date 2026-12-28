@@ -166,7 +166,7 @@ it.effect("offers only public connections, publishes the chosen ones and lets th
           { type: "youtube", name: "alice-tube", verified: false, published: false },
         ],
       },
-      result: { status: "published", count: 1 },
+      result: { status: "published" },
       rows: [{ type: "github", name: "alice" }],
       token: [{ accessToken: NO_TOKEN, scope: "identify" }],
       revoked: [ACCESS_TOKEN],

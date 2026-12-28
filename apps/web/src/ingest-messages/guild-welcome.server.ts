@@ -1,6 +1,6 @@
+import { DASHBOARD_PATH, MASCOT_NAME, SITE_ORIGIN } from "@repo/shared-util-site";
 import { Array, Effect, Option, Order, pipe } from "effect";
 
-import { DASHBOARD_PATH, MASCOT_NAME, SITE_ORIGIN } from "#/config";
 import { findBotAdder, postChannelMessage, sendDirectMessage } from "#/discord/index.server";
 import type { DiscordChannel, DiscordGuild, OutgoingMessage } from "#/discord/index.server";
 import { TEXT_TYPES } from "#/guild-ingest";

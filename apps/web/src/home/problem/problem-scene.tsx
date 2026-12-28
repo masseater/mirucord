@@ -1,6 +1,7 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
+
 import { WHY_CHANNEL, MEMBERS, BOT, memberAuthor } from "#/chat-scene";
 import type { Scene } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { CampThread } from "./camp-thread.tsx";
 import { ScatterScene } from "./scatter-scene.tsx";

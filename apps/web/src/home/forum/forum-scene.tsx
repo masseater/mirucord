@@ -1,6 +1,7 @@
+import { MASCOT_NAME } from "@repo/shared-util-site";
+
 import { FORUM_CHANNEL, MEMBERS, BOT, memberAuthor } from "#/chat-scene";
 import type { Scene, ChatLine } from "#/chat-scene";
-import { MASCOT_NAME } from "#/config";
 
 import { ForumPosts } from "./forum-posts.tsx";
 

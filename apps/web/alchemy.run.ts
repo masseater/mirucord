@@ -1,31 +1,15 @@
-import {
-  CloudflareEnvironment,
-  D1,
-  Queues,
-  R2,
-  SecretsStore,
-  Website,
-  Workers,
-  providers,
-  state,
-} from "@alchemy.run/cloudflare";
+import { D1, Queues, R2, SecretsStore, Website, Workers } from "@alchemy.run/cloudflare";
 import type { InferEnv } from "@alchemy.run/cloudflare";
-import { withWorkersTracing } from "@r_masseater/workers-otel/workers-tracing/alchemy";
+import { website } from "@r_masseater/plover/stack";
 import { appName, prefix, requireAppPrefix } from "@repo/shared-util-app-name";
-import { RemovalPolicy, Resource, Stack, Stage, makeRandom } from "alchemy";
-import { succeed as succeedProvider } from "alchemy/Provider";
-import { Boolean, Config, Effect, Layer, Option, Schema } from "effect";
+import { FREE_GUILD_LIMIT, SITE_HOST } from "@repo/shared-util-site";
+import { RemovalPolicy, Stack, Stage, makeRandom } from "alchemy";
+import { Boolean, Config, Effect, Option, Schema } from "effect";
 
-import { setWorkerIssues } from "./src/cloudflare/index.ts";
-import {
-  ASSET_HEADERS,
-  FREE_GUILD_LIMIT,
-  RESYNC_CRON,
-  SITE_HOST,
-  WORKER_PLACEMENT,
-} from "./src/config/index.ts";
+import { siteRoutes, stackProps, WorkerIssues } from "./src/cloudflare/index.ts";
+import { ASSET_HEADERS, RESYNC_CRON, WORKER_PLACEMENT } from "./src/config/index.ts";
 import { INGEST_MAX_RETRIES } from "./src/guild-ingest/index.ts";
-import type { GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
+import type { Dashboard, GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
 
 /** @hime5 web.alchemy-run.prefix */
 const PREFIX = prefix();
@@ -37,8 +21,6 @@ const APP_NAME = appName();
 const PRODUCTION_STAGE = "prod";
 /** @hime5 web.alchemy-run.default-max-guilds */
 const DEFAULT_MAX_GUILDS = String(FREE_GUILD_LIMIT);
-/** @hime5 web.alchemy-run.worker-issues */
-const WORKER_ISSUES = "Mirucord.WorkerIssues";
 /** @hime5 web.alchemy-run.non-empty-secret */
 const NonEmptySecret = Schema.Redacted(Schema.NonEmptyString);
 /** @hime5 web.alchemy-run.discord-env */
@@ -61,26 +43,6 @@ const operationsEnv = Config.all({
     }),
   })),
 );
-
-type WorkerIssuesResource = Resource<
-  typeof WORKER_ISSUES,
-  Readonly<{ workerName: string; deployment: Effect.Success<typeof web>["hash"] }>,
-  Readonly<{ accountId: string; workerName: string }>
->;
-
-const WorkerIssues = Resource<WorkerIssuesResource>(WORKER_ISSUES);
-
-/** @hime5 web.alchemy-run.worker-issues-provider */
-const workerIssuesProvider = succeedProvider(WorkerIssues, {
-  diff: () => Effect.succeed({ action: "update" } as const),
-  reconcile: ({ news }) =>
-    setWorkerIssues(news.workerName, true).pipe(
-      Effect.andThen(CloudflareEnvironment),
-      Effect.flatten,
-      Effect.map(({ accountId }) => ({ accountId, workerName: news.workerName })),
-    ),
-  delete: ({ output }) => setWorkerIssues(output.workerName, false),
-});
 
 /** @hime5 web.alchemy-run.release-version */
 const releaseVersion = Config.option(Config.NonEmptyString("GITHUB_SHA")).pipe(
@@ -142,7 +104,7 @@ const web = Effect.gen(function* web() {
   const BETTER_AUTH_SECRET = yield* makeRandom("BetterAuthSecret");
   const MASTER_KEY = yield* masterKey;
   const { discord, release, operations } = yield* settings;
-  const site = yield* Website.Vite("Web", {
+  const worker = yield* Website.Vite("Web", {
     name: yield* mirucordName("web"),
     domain: SITE_HOST,
     main: "src/server/index.ts",
@@ -171,31 +133,38 @@ const web = Effect.gen(function* web() {
   });
   yield* Queues.Consumer("IngestConsumer", {
     queueId: INGEST.queueId,
-    scriptName: site.workerName,
+    scriptName: worker.workerName,
     settings: { batchSize: 10, maxRetries: INGEST_MAX_RETRIES },
   });
-  return site;
+  return worker;
 });
 
-/** @hime5 web.alchemy-run.traced-providers */
-const tracedProviders = withWorkersTracing({
-  traceSampleRate: 0.1,
-})(providers());
-
-/** @hime5 web.alchemy-run.stack-providers */
-const stackProviders = workerIssuesProvider.pipe(Layer.provideMerge(tracedProviders));
+/** @hime5 web.alchemy-run.site */
+const site = Effect.gen(function* site() {
+  const target = yield* web;
+  return yield* website("Site", {
+    name: yield* mirucordName("site"),
+    rootDir: "../site",
+    routes: [...siteRoutes()],
+    workersDev: false,
+    limits: { cpuMs: 1000 },
+    env: { DASHBOARD: Workers.WorkerEntrypoint<Dashboard>(target, "Dashboard") },
+  });
+});
 
 export type WebEnv = InferEnv<typeof web>;
 
 export default Stack(
   APP_NAME,
-  {
-    providers: stackProviders,
-    state: state(),
-  },
+  stackProps(),
   Effect.gen(function* stack() {
     const { url, workerName, hash } = yield* web;
     yield* WorkerIssues("WorkerIssues", { workerName, deployment: hash });
+    const screens = yield* site;
+    yield* WorkerIssues("SiteIssues", {
+      workerName: screens.workerName,
+      deployment: screens.hash,
+    });
     yield* requireAppPrefix;
     return { url };
   }),

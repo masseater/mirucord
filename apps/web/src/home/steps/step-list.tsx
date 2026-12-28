@@ -1,8 +1,8 @@
+import { DASHBOARD_PATH, ONBOARDING_STEPS } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
 import { SETUP_PROMPT, EmbedStack } from "#/chat-scene";
 import type { EmbedItem } from "#/chat-scene";
-import { DASHBOARD_PATH, ONBOARDING_STEPS } from "#/config";
 import { CopyBlock, PopButton } from "#/ui";
 
 import { InviteChip } from "./invite-chip.tsx";

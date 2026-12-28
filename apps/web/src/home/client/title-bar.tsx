@@ -1,7 +1,7 @@
+import { DASHBOARD_PATH, SERVICE_NAME } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
 import { Mascot } from "#/brand";
-import { DASHBOARD_PATH, SERVICE_NAME } from "#/config";
 import { Header } from "#/ui";
 
 /** @hime5 web.features.home.client.title-bar.brand */

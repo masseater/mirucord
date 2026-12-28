@@ -1,4 +1,4 @@
-import { SELF_HOST_PATH, TECH_PATH } from "#/config";
+import { SELF_HOST_PATH, TECH_PATH } from "@repo/shared-util-site";
 
 /** @hime5 web.features.home.client.guide-channels.guide-channels */
 export const GUIDE_CHANNELS = [

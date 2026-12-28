@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { Array, Effect, pipe, Schema } from "effect";
 
-import { SERVICE_NAME } from "#/config";
 import { errorResult, structuredResult, toolRegistration } from "#/mcp";
 import { runTraced } from "#/observability/index.server";
 import { CONSENTS } from "#/scope";

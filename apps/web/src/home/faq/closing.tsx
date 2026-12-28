@@ -1,7 +1,7 @@
+import { MASCOT_NAME, REPOSITORY_URL } from "@repo/shared-util-site";
 import type { ReactNode } from "react";
 
 import { ActionLinks, BOT, Message } from "#/chat-scene";
-import { MASCOT_NAME, REPOSITORY_URL } from "#/config";
 
 import { ProudMiru } from "./proud-miru.tsx";
 

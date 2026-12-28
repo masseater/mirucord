@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { Effect, Option, Schema } from "effect";
 
-import { SERVICE_NAME } from "#/config";
 import {
   errorResult,
   FIRST_OFFSET,

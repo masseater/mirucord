@@ -1,7 +1,7 @@
 import { Array, Boolean, Function, Option, pipe } from "effect";
 
+import type { ChannelIngest, GuildIngest } from "#/contract";
 import { BOT_ACCESS } from "#/db";
-import type { ChannelKind } from "#/discord";
 import { INGEST_STATUS } from "#/scope";
 
 import type { BotAccess } from "./bot-access.ts";
@@ -23,16 +23,6 @@ const HIDDEN_INGEST = {
   awaiting: { stored: "unreadable", empty: "unreadable" },
 } as const;
 
-/** @hime5 web.shared.guild-ingest.channel-ingest.channel-ingest */
-export type ChannelIngest =
-  | "unreadable"
-  | "awaiting"
-  | "paused"
-  | "cleared"
-  | "waiting"
-  | "backfilling"
-  | "done";
-
 /** @hime5 web.shared.guild-ingest.channel-ingest.ingest-row */
 export type IngestRow = Readonly<{
   newest: string | null;
@@ -52,7 +42,7 @@ const ingestOfDataFirst = (scope: ConsentScope, row: IngestRow): ChannelIngest =
     return HIDDEN_INGEST[scope.status][holding];
   }
   if (scope.status === "awaiting") {
-    return "awaiting";
+    return scope.status;
   }
   if (holding === "empty") {
     return EMPTY_INGEST[row.backfill];
@@ -90,25 +80,10 @@ export const forumRowOf: {
   (forum: Pick<IngestRow, "botAccess">, posts: readonly IngestRow[]): IngestRow;
 } = Function.dual(DATA_FIRST_ARITY, forumRowOfDataFirst);
 
-const NOTICE_KINDS: ReadonlySet<ChannelKind> = new Set(["text", "announcement"]);
-
-export const isNoticeCandidate = ({
-  kind,
-  ingest,
-  botPost,
-}: Readonly<{
-  kind: ChannelKind;
-  ingest: ChannelIngest;
-  botPost: "allowed" | "denied";
-}>): boolean => NOTICE_KINDS.has(kind) && ingest !== "unreadable" && botPost === "allowed";
-
-/** @hime5 web.shared.guild-ingest.channel-ingest.guild-ingest */
-export type GuildIngest = "awaiting" | "withdrawing" | "waiting" | "backfilling" | "done";
-
 /** @hime5 web.shared.guild-ingest.channel-ingest.guild-consent */
 export type GuildConsent = "awaiting" | "granted" | "withdrawing";
 
-export const INGESTING = ["waiting", "backfilling"] as const satisfies readonly GuildIngest[];
+const INGESTING = ["waiting", "backfilling"] as const satisfies readonly GuildIngest[];
 const IN_PROGRESS: ReadonlySet<ChannelIngest> = new Set(INGESTING);
 const COUNTED: ReadonlySet<ChannelIngest> = new Set([...INGESTING, "done"]);
 
@@ -123,7 +98,7 @@ const grantedIngest = (channels: readonly ChannelIngest[]): GuildIngest => {
       Array.some((ingest) => IN_PROGRESS.has(ingest)),
     )
   ) {
-    return "done";
+    return INGEST_STATUS.done;
   }
   if (
     pipe(
@@ -131,9 +106,9 @@ const grantedIngest = (channels: readonly ChannelIngest[]): GuildIngest => {
       Array.every((ingest) => ingest === "waiting"),
     )
   ) {
-    return "waiting";
+    return INGEST_STATUS.waiting;
   }
-  return "backfilling";
+  return INGEST_STATUS.backfilling;
 };
 
 const guildIngestOfDataFirst = (

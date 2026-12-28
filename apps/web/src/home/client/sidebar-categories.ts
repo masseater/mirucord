@@ -1,3 +1,4 @@
+import { SERVICE_NAME } from "@repo/shared-util-site";
 import { Array, pipe } from "effect";
 
 import {
@@ -12,7 +13,6 @@ import {
   WHY_CHANNEL,
 } from "#/chat-scene";
 import type { Channel, Place, PlaceId } from "#/chat-scene";
-import { SERVICE_NAME } from "#/config";
 
 import { GUIDE_CHANNELS } from "./guide-channels.ts";
 

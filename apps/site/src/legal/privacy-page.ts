@@ -5,6 +5,9 @@ import { legalPage } from "./legal-page.ts";
 /** @hime5 site.legal.privacy-page.title */
 const TITLE = "プライバシーポリシー";
 
+/** @hime5 site.legal.privacy-page.revised */
+const REVISED = "2026 年 10 月 10 日 制定、2026 年 12 月 28 日 改定";
+
 /** @hime5 site.legal.privacy-page.sections */
 const SECTIONS = [
   {
@@ -106,4 +109,8 @@ const SECTIONS = [
  * @hime5 site.legal.privacy-page.page
  * @stability experimental
  */
-export const PrivacyPage = legalPage("PrivacyPage", { title: TITLE, sections: SECTIONS });
+export const PrivacyPage = legalPage("PrivacyPage", {
+  title: TITLE,
+  revised: REVISED,
+  sections: SECTIONS,
+});

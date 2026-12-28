@@ -5,6 +5,9 @@ import { legalPage } from "./legal-page.ts";
 /** @hime5 site.legal.terms-page.title */
 const TITLE = "利用規約";
 
+/** @hime5 site.legal.terms-page.revised */
+const REVISED = "2026 年 10 月 10 日 制定、2026 年 10 月 13 日 改定";
+
 /** @hime5 site.legal.terms-page.sections */
 const SECTIONS = [
   {
@@ -112,4 +115,8 @@ const SECTIONS = [
  * @hime5 site.legal.terms-page.page
  * @stability experimental
  */
-export const TermsPage = legalPage("TermsPage", { title: TITLE, sections: SECTIONS });
+export const TermsPage = legalPage("TermsPage", {
+  title: TITLE,
+  revised: REVISED,
+  sections: SECTIONS,
+});

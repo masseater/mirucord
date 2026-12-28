@@ -238,8 +238,8 @@ catalogs:
       specifier: 0.7.1
       version: 0.7.1
     '@r_masseater/msch':
-      specifier: 0.212.1
-      version: 0.212.1
+      specifier: 0.212.2
+      version: 0.212.2
     '@r_masseater/plover':
       specifier: 0.9.3
       version: 0.9.3
@@ -447,7 +447,7 @@ importers:
         version: 0.80.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.212.1(02f5b7694cb75ade0766f467b977ccc2)
+        version: 0.212.2(02f5b7694cb75ade0766f467b977ccc2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -569,7 +569,7 @@ importers:
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.212.1(02f5b7694cb75ade0766f467b977ccc2)
+        version: 0.212.2(02f5b7694cb75ade0766f467b977ccc2)
       miniflare:
         specifier: 'catalog:'
         version: 5.20261217.1(@types/node@26.6.12)
@@ -3259,8 +3259,8 @@ packages:
       '@pnpm/workspace.workspace-manifest-writer':
         optional: true
 
-  '@r_masseater/msch@0.212.1':
-    resolution: {integrity: sha512-OHdKHq0V58qEluF4naS8w5a5BCmcDcZPoX+ZCYEDvw4nIqigVz/TmtnCDQOtSH4dCWOpBSwkancNNSklPhrq7Q==}
+  '@r_masseater/msch@0.212.2':
+    resolution: {integrity: sha512-Hpqe15BZbxb1gViit3rxcGtzgU6IkMucgzO3M2qfxxydoh0BCJv7LWWrg4Q/heODeXVXV6aiZHjkOqTQ7j8txA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10764,7 +10764,7 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
 
-  '@r_masseater/msch@0.212.1(02f5b7694cb75ade0766f467b977ccc2)':
+  '@r_masseater/msch@0.212.2(02f5b7694cb75ade0766f467b977ccc2)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))

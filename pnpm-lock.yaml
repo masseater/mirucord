@@ -238,8 +238,8 @@ catalogs:
       specifier: 0.7.2
       version: 0.7.2
     '@r_masseater/msch':
-      specifier: 0.214.0
-      version: 0.214.0
+      specifier: 0.215.0
+      version: 0.215.0
     '@r_masseater/plover':
       specifier: 0.9.4
       version: 0.9.4
@@ -447,7 +447,7 @@ importers:
         version: 0.80.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.214.0(3f518e0d1063958597ef425921a6ed6e)
+        version: 0.215.0(3f518e0d1063958597ef425921a6ed6e)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -569,7 +569,7 @@ importers:
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.214.0(3f518e0d1063958597ef425921a6ed6e)
+        version: 0.215.0(3f518e0d1063958597ef425921a6ed6e)
       miniflare:
         specifier: 'catalog:'
         version: 5.20261217.1(@types/node@26.6.12)
@@ -3236,8 +3236,8 @@ packages:
       tsrs: '>=7.1.0-beta.tsrs7'
       vite-plus: '>=1.10.0'
 
-  '@r_masseater/msch@0.214.0':
-    resolution: {integrity: sha512-u2nWQJy3yg+jY2jlUgtfQiWugjBbqEDxRN1bvFmGh5yxYplFbWyHPSGk6yiA3PHXzaWFV4gVhMiF5l9R0ICSLg==}
+  '@r_masseater/msch@0.215.0':
+    resolution: {integrity: sha512-BeO7beiK/RmLgzjGUpvaFifJmP7Ok3hE0MaEdyPckgHDcsLZZgx1HvE/QHQfq6Z/Ci7qM3ttZzrk2KCoZBit6g==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10775,7 +10775,7 @@ snapshots:
       tsrs: 7.1.0
       vite-plus: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(typescript@7.1.2)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.214.0(3f518e0d1063958597ef425921a6ed6e)':
+  '@r_masseater/msch@0.215.0(3f518e0d1063958597ef425921a6ed6e)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))

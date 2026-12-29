@@ -6,7 +6,7 @@ import { tracing } from "cloudflare:workers";
 import { Effect, Function, Inspectable } from "effect";
 import { expect, vi } from "vite-plus/test";
 
-import { runSampledRequest, runTraced } from "./index.server.ts";
+import { runSampledCall, runSampledRequest, runTraced } from "./index.server.ts";
 
 /** @hime5 web.test.shared.observability.index-server.page-url */
 const PAGE_URL = "https://mirucord.test/";
@@ -55,22 +55,39 @@ const placeOrder = Effect.fn(function* placeOrder() {
   yield* Effect.void;
 });
 
+/** @hime5 web.test.shared.observability.index-server.marked */
+const MARKED = { [verifyMarkerIn((name) => name)]: "test" };
+
+/** @hime5 web.test.shared.observability.index-server.reported */
+const reported = Effect.acquireRelease(
+  Effect.sync(() => vi.spyOn(console, "info").mockImplementation(Function.constVoid)),
+  (spy) =>
+    Effect.sync(() => {
+      spy.mockRestore();
+    }),
+).pipe(Effect.map((info) => (): string => Inspectable.toStringUnknown(info.mock.calls)));
+
 it.effect.each([
   { span: "db.query", inner: Effect.void.pipe(Effect.withSpan("db.query")) },
   { span: "placeOrder", inner: placeOrder() },
 ])("a verified request's wide event holds the span $span run inside it", ({ span, inner }) =>
   Effect.gen(function* spansOfInnerRuns() {
-    const info = yield* Effect.acquireRelease(
-      Effect.sync(() => vi.spyOn(console, "info").mockImplementation(Function.constVoid)),
-      (spy) =>
-        Effect.sync(() => {
-          spy.mockRestore();
-        }),
-    );
+    const events = yield* reported;
     const respond = Effect.promise(() => runTraced(inner)).pipe(Effect.as(new Response("page")));
-    const headers = { [verifyMarkerIn((name) => name)]: "test" };
-    yield* Effect.promise(() => runSampledRequest(new Request(PAGE_URL, { headers }), respond));
+    const request = new Request(PAGE_URL, { headers: MARKED });
+    yield* Effect.promise(() => runSampledRequest(request, respond));
 
-    expect(Inspectable.toStringUnknown(info.mock.calls)).toContain(span);
+    expect(events()).toContain(span);
+  }),
+);
+
+it.effect("a verified call's wide event holds the spans of the Effect it runs", () =>
+  Effect.gen(function* spansOfCall() {
+    const events = yield* reported;
+    const caller = new Headers(MARKED);
+    const count = Effect.void.pipe(Effect.withSpan("db.query"));
+    yield* Effect.promise(() => runSampledCall({ method: "invite", caller }, count));
+
+    expect(events()).toContain("db.query");
   }),
 );

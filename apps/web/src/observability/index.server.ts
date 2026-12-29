@@ -83,7 +83,7 @@ const sampled = <Value>(
     const buffer = yield* CurrentTailSampleBuffer;
     const loggers = yield* References.CurrentLoggers;
     return yield* Effect.promise(() =>
-      activeSampling.run({ buffer, loggers }, () => baseRun(effect)),
+      activeSampling.run({ buffer, loggers }, () => runTraced(effect)),
     );
   }).pipe(withTailSampling({ service: WORKER_SERVICE, ...labels }), baseRun);
 

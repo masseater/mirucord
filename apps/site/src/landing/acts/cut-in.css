@@ -1,0 +1,178 @@
+.cutin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center start;
+  overflow: hidden;
+}
+.cutin-dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--ds-tone-ink) 92%, transparent);
+  animation: cutin-dim 2.8s linear both;
+}
+@keyframes cutin-dim {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+}
+.cutin-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-tone-milk);
+  animation: cutin-flash 2.8s linear both;
+}
+.cutin-lines {
+  position: absolute;
+  inset: -50%;
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in oklab, var(--ds-tone-milk) 30%, transparent) 0deg 1.5deg,
+    transparent 1.5deg 8deg
+  );
+  mask-image: radial-gradient(circle, transparent 12%, black 45%);
+  animation: cutin-lines 2.8s linear both;
+}
+.cutin-band {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -20%;
+  width: 140%;
+  height: 42%;
+  background: var(--ds-primary);
+  translate: 0 -50%;
+  rotate: -8deg;
+  animation: cutin-band 2.8s linear both;
+}
+.cutin-band-sub {
+  height: 54%;
+  background: var(--ds-tone-butterDeep);
+  animation-name: cutin-band-sub;
+}
+.cutin-miru {
+  position: absolute;
+  inset-inline-end: -6vw;
+  inset-block-end: -8%;
+  width: auto;
+  height: min(88vh, 110vw);
+  aspect-ratio: 1;
+  rotate: 6deg;
+  animation: cutin-miru 2.8s linear both;
+}
+.cutin-title {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding-inline: 5%;
+  color: var(--ds-tone-milk);
+  font: 900 clamp(32px, 6.5vw, 112px) / 1.1 var(--ds-font-display);
+  white-space: nowrap;
+  rotate: -8deg;
+  animation: cutin-title 2.8s linear both;
+}
+.cutin-lead {
+  font-size: 0.55em;
+}
+@keyframes cutin-flash {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  14%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cutin-lines {
+  0% {
+    opacity: 0;
+    scale: 1.4;
+    rotate: 0deg;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+    rotate: 14deg;
+  }
+}
+@keyframes cutin-band {
+  0%,
+  4% {
+    translate: -130% -50%;
+  }
+  14%,
+  86% {
+    translate: 0 -50%;
+  }
+  100% {
+    translate: 130% -50%;
+  }
+}
+@keyframes cutin-band-sub {
+  0%,
+  6% {
+    translate: 130% -50%;
+  }
+  16%,
+  86% {
+    translate: 0 -50%;
+  }
+  100% {
+    translate: -130% -50%;
+  }
+}
+@keyframes cutin-miru {
+  0%,
+  10% {
+    opacity: 0;
+    translate: 70vw 0;
+    scale: 0.9;
+  }
+  22% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  86% {
+    opacity: 1;
+    translate: -3vw 0;
+    scale: 1.06;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 70vw 0;
+    scale: 1.06;
+  }
+}
+@keyframes cutin-title {
+  0%,
+  14% {
+    opacity: 0;
+    translate: -80vw 0;
+  }
+  26% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  86% {
+    opacity: 1;
+    translate: 2vw 0;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: -80vw 0;
+  }
+}

@@ -77,6 +77,7 @@ const stateOf = (caller) => {
 export class Dashboard extends WorkerEntrypoint {
   dashboard(caller) { return stateOf(caller).dashboard; }
   guildPage(caller) { return stateOf(caller).guildPage; }
+  invite() { return { status: "open", url: "https://discord.com/oauth2/authorize" }; }
   linkedAccounts(caller) { return stateOf(caller).linkedAccounts; }
   eraseMessages(caller) { stateOf(caller); return { status: "erased" }; }
 }

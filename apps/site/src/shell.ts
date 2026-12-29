@@ -7,6 +7,7 @@ import {
   SITE_HOST,
   TERMS_PATH,
 } from "@repo/shared-util-site";
+import { Match, pipe } from "effect";
 
 import { messages } from "#/messages.ts";
 import { SiteRoute } from "#/routes.ts";
@@ -24,11 +25,9 @@ const LANDING = "/";
 const brand = (html: Drawing<never>): Shown<never> => {
   const name = Text(html.span, { size: "lg", bold: true, display: true });
   const mascot = Mascot(html, { size: BRAND_SIZE });
-  return Link(html, { href: LANDING, quiet: true })
-    .attr("rel", "external")
-    .children(
-      Cluster(name, { gap: "xs", align: "center" }).children(mascot, verbatim(SERVICE_NAME)),
-    );
+  return Link(html, { href: LANDING, quiet: true }).children(
+    Cluster(name, { gap: "xs", align: "center" }).children(mascot, verbatim(SERVICE_NAME)),
+  );
 };
 
 const topBar = (html: Drawing<never>): Shown<never> => {
@@ -53,5 +52,10 @@ const footer = (html: Drawing<never>): Shown<never> => {
  */
 export const shell = layout(SiteRoute, {
   name: "SiteShell",
-  view: (html, page) => Stack(html.div, { gap: "lg" }).children(topBar(html), page, footer(html)),
+  view: (html, page, route) =>
+    pipe(
+      Match.value(route),
+      Match.tag("Landing", () => page),
+      Match.orElse(() => Stack(html.div, { gap: "lg" }).children(topBar(html), page, footer(html))),
+    ),
 });

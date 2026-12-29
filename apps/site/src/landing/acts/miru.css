@@ -1,0 +1,180 @@
+.miru-floating {
+  position: absolute;
+  inset: 8px;
+  width: 64px;
+  height: 64px;
+  animation: miru-float 4s ease-in-out both;
+}
+@keyframes miru-float {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+.miru-wiggling {
+  position: absolute;
+  inset: 2px;
+  width: 24px;
+  height: 24px;
+  animation: miru-wiggle 2.4s ease-in-out both;
+}
+@keyframes miru-wiggle {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}
+
+.miru-boasting {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  width: 100cqw;
+  height: 100cqw;
+  animation: miru-boast 4s ease-in-out both;
+}
+@keyframes miru-boast {
+  50% {
+    translate: 0 -5cqh;
+  }
+}
+
+.miru-passing {
+  position: absolute;
+  inset-block-start: calc(50% - 24px);
+  inset-inline-end: 16px;
+  width: 48px;
+  height: 48px;
+  animation: miru-pass 0.31s linear both;
+}
+@keyframes miru-pass {
+  0% {
+    opacity: 0;
+    translate: 0 -29px;
+    scale: 0.6;
+  }
+  30%,
+  70% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 34px;
+    scale: 0.7;
+  }
+}
+
+.miru-finding {
+  position: absolute;
+  inset-block-start: calc(50% - 24px);
+  inset-inline-end: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 48px;
+  animation: miru-find 0.23s linear both;
+}
+@keyframes miru-find {
+  0% {
+    opacity: 0;
+    translate: 0 -29px;
+    scale: 0.6;
+  }
+  70% {
+    translate: 0 5px;
+    scale: 1.1;
+  }
+}
+.miru-shout {
+  padding: 8px 16px;
+  border-radius: 16px 16px 0;
+  background: var(--ds-secondary);
+  color: var(--ds-secondary-fg);
+  font: 700 14px / 1.6 var(--ds-font-body);
+}
+.miru-seeker {
+  width: 48px;
+  height: 48px;
+}
+
+.miru-track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  width: 56px;
+  animation: miru-descend 0.8s 0.1s linear both;
+}
+@container act (width >= 656px) {
+  .miru-track {
+    inset-inline: 592px auto;
+  }
+}
+@keyframes miru-descend {
+  to {
+    translate: 0 calc(100cqh - 56px);
+  }
+}
+.miru-reader {
+  width: 56px;
+  height: 56px;
+  animation: miru-read 1s linear both;
+}
+@keyframes miru-read {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  30%,
+  70% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 10deg;
+  }
+}
+
+.miru-peeking {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 4px;
+  width: 24px;
+  height: 24px;
+  animation: miru-peek 0.12s linear both;
+}
+@keyframes miru-peek {
+  0% {
+    opacity: 0;
+    translate: 12px 0;
+    rotate: 0deg;
+    scale: 0.4;
+  }
+  20% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -18deg;
+    scale: 1.2;
+  }
+  50% {
+    rotate: 10deg;
+    scale: 1;
+  }
+  80% {
+    opacity: 1;
+    rotate: -8deg;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -8px 0;
+    scale: 0.6;
+  }
+}

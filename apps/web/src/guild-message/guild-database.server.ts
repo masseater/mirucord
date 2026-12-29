@@ -3,24 +3,12 @@ import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { DefaultServices, make } from "drizzle-orm/effect-sqlite-do";
 import type { EffectSQLiteDoDatabase } from "drizzle-orm/effect-sqlite-do";
 import { migrate } from "drizzle-orm/effect-sqlite-do/migrator";
-import { Array, Context, Effect, Layer, pipe, Record, String as Str } from "effect";
+import { Context, Effect, Layer } from "effect";
 
-/** @hime5 web.shared.guild-message.api.guild-database-server.migration-files */
-const MIGRATION_FILES: Readonly<Record<string, string>> = import.meta.glob(
-  "/drizzle-guild/*/migration.sql",
-  { query: "?raw", import: "default", eager: true },
-);
-
-/** @hime5 web.shared.guild-message.api.guild-database-server.folder-from-end */
-const FOLDER_FROM_END = -2;
+import guild from "./generated/migrations.js";
 
 /** @hime5 web.shared.guild-message.api.guild-database-server.guild-migrations */
-export const GUILD_MIGRATIONS: Readonly<Record<string, string>> = Record.fromEntries(
-  pipe(
-    Record.toEntries(MIGRATION_FILES),
-    Array.map(([path, query]) => [pipe(path, Str.split("/")).at(FOLDER_FROM_END) ?? path, query]),
-  ),
-);
+export const GUILD_MIGRATIONS = guild.migrations;
 
 /**
  * @hime5 web.shared.guild-message.api.guild-database-server.guild-drizzle

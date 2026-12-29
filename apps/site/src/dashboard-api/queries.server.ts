@@ -2,6 +2,7 @@ import { askDashboard } from "./ask-dashboard.server.ts";
 import { ReadDashboard } from "./read-dashboard.ts";
 import { ReadForumPosts } from "./read-forum-posts.ts";
 import { ReadGuildPage } from "./read-guild-page.ts";
+import { ReadInvite } from "./read-invite.ts";
 import { ReadLinkedAccounts } from "./read-linked-accounts.ts";
 
 /**
@@ -34,4 +35,12 @@ export const ReadForumPostsLive = ReadForumPosts.toLayer((target) =>
  */
 export const ReadLinkedAccountsLive = ReadLinkedAccounts.toLayer(() =>
   askDashboard((dashboard, caller) => dashboard.linkedAccounts(caller)),
+);
+
+/**
+ * @hime5 site.dashboard-api.server.read-invite-live
+ * @stability experimental
+ */
+export const ReadInviteLive = ReadInvite.toLayer(() =>
+  askDashboard((dashboard, caller) => dashboard.invite(caller)),
 );

@@ -6,4 +6,5 @@ export {
   purgeFor,
   revokeFor,
 } from "./guild-actions.server.ts";
+export { loadInvite } from "./invite.server.ts";
 export { Caller, withSignedInAccount } from "./signed-in-account.server.ts";

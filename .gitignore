@@ -29,9 +29,6 @@ dist-ssr
 .agents/skills/*
 !.agents/skills/.gitkeep
 
-.nitro
-.tanstack
-.output
 .alchemy
 .fallow
 .playwright/

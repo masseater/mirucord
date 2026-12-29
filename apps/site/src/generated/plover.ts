@@ -20,14 +20,16 @@ import type {
   ReadGuildPageLive as server9,
   ReadForumPostsLive as server10,
   ReadLinkedAccountsLive as server11,
+  ReadInviteLive as server12,
 } from "#/dashboard-api/queries.server.ts";
 import type { ReadDashboard as service5 } from "#/dashboard-api/read-dashboard.ts";
 import type { ReadForumPosts as service6 } from "#/dashboard-api/read-forum-posts.ts";
 import type { ReadGuildPage as service7 } from "#/dashboard-api/read-guild-page.ts";
-import type { ReadLinkedAccounts as service8 } from "#/dashboard-api/read-linked-accounts.ts";
-import type { RevokeConsent as service9 } from "#/dashboard-api/revoke-consent.ts";
-import type { SaveConsent as service10 } from "#/dashboard-api/save-consent.ts";
-import type { WithdrawLinkedAccounts as service11 } from "#/dashboard-api/withdraw-linked-accounts.ts";
+import type { ReadInvite as service8 } from "#/dashboard-api/read-invite.ts";
+import type { ReadLinkedAccounts as service9 } from "#/dashboard-api/read-linked-accounts.ts";
+import type { RevokeConsent as service10 } from "#/dashboard-api/revoke-consent.ts";
+import type { SaveConsent as service11 } from "#/dashboard-api/save-consent.ts";
+import type { WithdrawLinkedAccounts as service12 } from "#/dashboard-api/withdraw-linked-accounts.ts";
 
 import type { app } from "#/app.ts";
 import type { theme } from "#/theme.ts";
@@ -51,7 +53,8 @@ declare module "@r_masseater/plover/register" {
       | typeof service8
       | typeof service9
       | typeof service10
-      | typeof service11;
+      | typeof service11
+      | typeof service12;
     readonly server:
       | typeof server0
       | typeof server1
@@ -64,7 +67,8 @@ declare module "@r_masseater/plover/register" {
       | typeof server8
       | typeof server9
       | typeof server10
-      | typeof server11;
+      | typeof server11
+      | typeof server12;
     readonly theme: typeof theme;
   }
 }

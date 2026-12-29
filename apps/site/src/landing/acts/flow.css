@@ -1,0 +1,264 @@
+.chips {
+  position: absolute;
+  inset: 0;
+}
+.flow {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-tone-milk);
+  color: var(--ds-tone-ink);
+  font: 700 14px / 1 var(--ds-font-body);
+}
+.flow-row {
+  --u: 0.1cqw;
+  --x: 0px;
+}
+.flow-column {
+  --u: calc(min(100cqw, 320px) / 340);
+  --x: calc(50cqw - 170 * var(--u));
+}
+.flow-node {
+  position: absolute;
+  width: calc(230 * var(--u));
+  height: calc(160 * var(--u));
+  border: calc(3 * var(--u)) solid var(--ds-tone-ink);
+  border-radius: calc(40 * var(--u));
+  background: var(--ds-tone-lavender);
+  box-shadow: 0 calc(8 * var(--u)) 0 var(--ds-tone-ink);
+}
+.node-miru {
+  height: calc(240 * var(--u));
+  border-radius: calc(48 * var(--u));
+  background: var(--ds-tone-pink);
+  box-shadow: none;
+}
+.node-ai {
+  background: var(--ds-warning);
+}
+.flow-mark {
+  position: absolute;
+  top: calc(23 * var(--u));
+  left: calc(50% - 24 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+}
+.node-miru .flow-mark {
+  top: calc(17 * var(--u));
+  left: calc(50% - 60 * var(--u));
+  width: calc(120 * var(--u));
+  height: calc(120 * var(--u));
+  animation: flow-wiggle 2.8s ease-in-out both;
+}
+.node-ai .flow-mark {
+  top: calc(21 * var(--u));
+  left: calc(50% - 12 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+}
+.flow-title,
+.flow-caption {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.flow-title {
+  top: calc(88 * var(--u));
+  font-size: calc(19 * var(--u));
+  font-family: var(--ds-font-display);
+  font-weight: 900;
+}
+.flow-caption {
+  top: calc(116 * var(--u));
+  font-size: calc(17 * var(--u));
+}
+.node-miru .flow-title {
+  top: calc(163 * var(--u));
+  font-size: calc(22 * var(--u));
+}
+.node-miru .flow-caption {
+  top: calc(197 * var(--u));
+}
+.node-ai .flow-title {
+  top: calc(61 * var(--u));
+  font-size: calc(36 * var(--u));
+}
+.node-ai .flow-caption {
+  top: calc(113 * var(--u));
+}
+.flow-protocol {
+  position: absolute;
+  font-size: calc(16 * var(--u));
+  font-family: var(--ds-font-display);
+  font-weight: 900;
+}
+.flow-link {
+  position: absolute;
+  overflow: hidden;
+}
+.flow-dash {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ds-tone-lavenderDeep) 0 calc(10 * var(--u)),
+    transparent calc(10 * var(--u)) calc(14 * var(--u))
+  );
+  animation: flow-dash-row 2.8s linear both;
+}
+.flow-column .flow-dash {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--ds-tone-lavenderDeep) 0 calc(10 * var(--u)),
+    transparent calc(10 * var(--u)) calc(14 * var(--u))
+  );
+  animation-name: flow-dash-column;
+}
+.flow-row .flow-link {
+  top: calc(157.5 * var(--u));
+  width: calc(135 * var(--u));
+  height: calc(5 * var(--u));
+}
+.flow-row .flow-dash {
+  inset-inline-start: calc(-56 * var(--u));
+}
+.flow-row .link-first {
+  left: calc(250 * var(--u));
+}
+.flow-row .link-second {
+  left: calc(615 * var(--u));
+}
+.flow-row .node-server {
+  top: calc(76 * var(--u));
+  left: calc(20 * var(--u));
+}
+.flow-row .node-miru {
+  top: calc(38 * var(--u));
+  left: calc(385 * var(--u));
+}
+.flow-row .node-ai {
+  top: calc(76 * var(--u));
+  left: calc(750 * var(--u));
+}
+.flow-row .flow-protocol {
+  top: calc(130 * var(--u));
+  left: calc(667 * var(--u));
+}
+.flow-column .flow-link {
+  left: calc(var(--x) + 167.5 * var(--u));
+  width: calc(5 * var(--u));
+  height: calc(90 * var(--u));
+}
+.flow-column .flow-dash {
+  inset-block-start: calc(-56 * var(--u));
+}
+.flow-column .link-first {
+  top: calc(188 * var(--u));
+}
+.flow-column .link-second {
+  top: calc(518 * var(--u));
+}
+.flow-column .flow-node {
+  left: calc(var(--x) + 55 * var(--u));
+}
+.flow-column .node-server {
+  top: calc(20 * var(--u));
+}
+.flow-column .node-miru {
+  top: calc(278 * var(--u));
+}
+.flow-column .node-ai {
+  top: calc(608 * var(--u));
+}
+.flow-column .flow-protocol {
+  top: calc(556 * var(--u));
+  left: calc(var(--x) + 186 * var(--u));
+}
+.flow-chip {
+  position: absolute;
+  top: calc(148 * var(--u));
+  left: calc(236 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(24 * var(--u));
+  border: calc(3 * var(--u)) solid var(--ds-tone-ink);
+  border-radius: calc(9 * var(--u));
+  background: var(--ds-tone-skyDeep);
+  animation: flow-carry-row 0.38s linear both;
+}
+.chip-two {
+  background: var(--ds-tone-pinkDeep);
+  animation-duration: 0.39s;
+  animation-delay: 0.15s;
+}
+.chip-three {
+  background: var(--ds-tone-butterDeep);
+  animation-delay: 0.31s;
+}
+.chip-four {
+  left: calc(601 * var(--u));
+  background: var(--ds-tone-lavenderDeep);
+  animation-delay: 0.62s;
+}
+.flow-column .flow-chip {
+  top: calc(176 * var(--u));
+  left: calc(var(--x) + 156 * var(--u));
+  animation: flow-carry-column 0.343s linear both;
+}
+.flow-column .chip-two {
+  animation-delay: 0.171s;
+}
+.flow-column .chip-three {
+  animation-delay: 0.343s;
+}
+.flow-column .chip-four {
+  top: calc(506 * var(--u));
+  animation-duration: 0.371s;
+  animation-delay: 0.629s;
+}
+@keyframes flow-wiggle {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}
+@keyframes flow-dash-row {
+  to {
+    translate: calc(56 * var(--u)) 0;
+  }
+}
+@keyframes flow-dash-column {
+  to {
+    translate: 0 calc(56 * var(--u));
+  }
+}
+@keyframes flow-carry-row {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(135 * var(--u)) 0;
+  }
+}
+@keyframes flow-carry-column {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 calc(100 * var(--u));
+  }
+}

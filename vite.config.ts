@@ -3,9 +3,6 @@ import { defineConfig } from "@r_masseater/msch";
 export default defineConfig({
   msch: {
     usage: { endpoint: "https://telemetry.masseater.dev" },
-    comments: {
-      allow: [{ files: ["**/drizzle*/**/migration.sql"], text: "> statement-breakpoint" }],
-    },
   },
   dependencies: {
     "superfly/flyctl": {
@@ -90,7 +87,6 @@ export default defineConfig({
         entryPoints: ["drizzle.*.config.ts"],
       },
     ],
-    rules: { "coverage-gaps": "off" },
   },
   run: { tasks: { "db-check-all": { command: "vp run -r db:check" } } },
   skills: {

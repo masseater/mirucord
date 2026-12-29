@@ -9,6 +9,7 @@ import {
   ConsentPage,
   DashboardPage,
   GuildPage,
+  LandingPage,
   PrivacyPage,
   SelfHostPage,
   SignInPage,
@@ -26,6 +27,12 @@ const { text } = messages;
  */
 export const app = pages(SiteRoute, {
   pages: {
+    Landing: page(LandingPage, {
+      head: () => ({
+        title: text("landing"),
+        description: text("landingDescription"),
+      }),
+    }),
     Dashboard: page(DashboardPage, {
       props: ({ search }) => ({ from: search.from ?? "elsewhere" }),
       head: () => ({
@@ -100,6 +107,7 @@ export const app = pages(SiteRoute, {
     image: "/icon-512.png",
     indexed: false,
     routes: [
+      "/",
       "/dashboard",
       "/dashboard/:guildId",
       "/sign-in",

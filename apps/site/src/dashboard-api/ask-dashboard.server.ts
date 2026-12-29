@@ -1,12 +1,13 @@
+import { verifyMarkerIn } from "@r_masseater/workers-otel/workers-tracing/effect";
 import type { DashboardEntrypoint } from "@repo/dashboard-util-contract";
 import { env } from "cloudflare:workers";
-import { Cause, Effect, Option, pipe } from "effect";
+import { Array as Arr, Cause, Effect, Option, pipe } from "effect";
 import { Headers as Http, HttpServerRequest } from "effect/http";
 
 import { ActionFailed } from "./action-failed.ts";
 
-/** @hime5 site.dashboard-api.ask-dashboard.cookie */
-const COOKIE = "cookie";
+/** @hime5 site.dashboard-api.ask-dashboard.passed-on */
+const PASSED_ON = ["cookie", verifyMarkerIn((name) => name)] as const;
 
 type Ask<Value> = (dashboard: DashboardEntrypoint, caller: Headers) => Promise<Value>;
 
@@ -18,9 +19,14 @@ const caller = Effect.serviceOption(HttpServerRequest.HttpServerRequest).pipe(
       onSome: ({ headers }) =>
         new Headers(
           pipe(
-            Http.get(headers, COOKIE),
-            Option.map((cookie) => ({ cookie })),
-            Option.getOrElse(() => ({})),
+            PASSED_ON,
+            Arr.flatMap((name) =>
+              pipe(
+                Http.get(headers, name),
+                Option.map((value): [string, string] => [name, value]),
+                Option.toArray,
+              ),
+            ),
           ),
         ),
     }),

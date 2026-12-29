@@ -33,14 +33,8 @@ interface ActiveTailSample {
   readonly loggers: ReadonlySet<Logger.Logger<unknown, unknown>>;
 }
 
-declare global {
-  var mirucordActiveTailSample: AsyncLocalStorage<ActiveTailSample> | undefined;
-}
-
-globalThis.mirucordActiveTailSample ??= new AsyncLocalStorage<ActiveTailSample>();
-
 /** @hime5 web.shared.observability.index-server.active-sampling */
-const activeSampling = globalThis.mirucordActiveTailSample;
+const activeSampling = new AsyncLocalStorage<ActiveTailSample>();
 
 const recordInto =
   (buffer: Option.Option<TailSampleBuffer>) =>
@@ -107,9 +101,17 @@ export const runSampledRequest = (
   );
 
 export const runSampledCall = <Value>(
-  method: string,
+  { method, caller }: Readonly<{ method: string; caller: Headers }>,
   effect: Effect.Effect<Value, never, Database>,
-): Promise<Value> => sampled({ method: "RPC", route: method }, effect);
+): Promise<Value> =>
+  sampled(
+    {
+      method: "RPC",
+      route: method,
+      verifyMarker: verifyMarkerIn((name) => caller.get(name)),
+    },
+    effect,
+  );
 
 export abstract class TracedDurableObject extends DurableObject {
   protected readonly traced = runTraced;

@@ -24,6 +24,8 @@ export type GuildPage = Schemas["GuildPage"]["Type"];
 
 export type GuildSettings = Schemas["GuildSettings"]["Type"];
 
+export type Invite = Schemas["Invite"]["Type"];
+
 export type LinkedAccounts = Schemas["LinkedAccounts"]["Type"];
 
 export type LinkedChoice = Schemas["LinkedChoice"]["Type"];

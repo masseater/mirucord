@@ -1,6 +1,7 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { Effect } from "effect";
-import { defineConfig } from "vite-plus";
+import { defineConfig, defineProject } from "vite-plus";
+import { configDefaults } from "vite-plus/test/config";
 
 /** @hime5 web.vitest-config.migrations-dir */
 const MIGRATIONS_DIR = `${import.meta.dirname}/drizzle`;
@@ -13,7 +14,11 @@ const readMigrations = Effect.promise(() =>
   }),
 );
 
-export default defineConfig({
+/** @hime5 web.vitest-config.startup-tests */
+const STARTUP_TESTS = "src/**/*.startup.test.ts";
+
+/** @hime5 web.vitest-config.workers */
+const workers = defineProject({
   resolve: { tsconfigPaths: true },
   plugins: [
     cloudflareTest(() =>
@@ -24,6 +29,7 @@ export default defineConfig({
             miniflare: {
               compatibilityDate: "2026-09-01",
               compatibilityFlags: ["nodejs_compat"],
+              modulesRules: [{ type: "Text", include: ["**/*.sql"] }],
               d1Databases: ["DB"],
               r2Buckets: ["SEARCH"],
               queueProducers: { INGEST: { queueName: "ingest" } },
@@ -49,8 +55,15 @@ export default defineConfig({
     ),
   ],
   test: {
+    name: "workers",
+    exclude: [...configDefaults.exclude, STARTUP_TESTS],
     setupFiles: ["./src/vitest.setup.ts"],
     fsModuleCache: false,
     deps: { optimizer: { ssr: { enabled: true, include: ["discord-api-types/v10"] } } },
   },
 });
+
+/** @hime5 web.vitest-config.startup */
+const startup = defineProject({ test: { name: "startup", include: [STARTUP_TESTS] } });
+
+export default defineConfig({ test: { projects: [workers, startup] } });

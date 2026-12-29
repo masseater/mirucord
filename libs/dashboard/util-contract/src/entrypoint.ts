@@ -6,6 +6,7 @@ type Answer<Name extends keyof Schemas> = Schemas[Name]["Type"];
 
 /** @hime5 dashboard-contract.entrypoint.dashboard-entrypoint */
 export interface DashboardEntrypoint extends Rpc.WorkerEntrypointBranded {
+  readonly invite: (caller: Headers) => Promise<Answer<"Invite">>;
   readonly dashboard: (caller: Headers) => Promise<Answer<"Dashboard">>;
   readonly guildPage: (caller: Headers, guildId: string) => Promise<Answer<"GuildPage">>;
   readonly forumPosts: (

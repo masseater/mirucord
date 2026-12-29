@@ -29,7 +29,7 @@ const SECTIONS: readonly GuideSection[] = [
     blocks: [
       {
         type: "text",
-        text: `${SERVICE_NAME} は、Cloudflare Workers で動く 2 つの Worker と、Discord の Gateway につなぎっぱなしにする fly.io の Machine 1 台でできています。トップページ、MCP サーバー、ログイン、取り込みの処理は Worker「Web」が、ほかの画面は Worker「Site」が受け持ちます。`,
+        text: `${SERVICE_NAME} は、Cloudflare Workers で動く 2 つの Worker と、Discord の Gateway につなぎっぱなしにする fly.io の Machine 1 台でできています。MCP サーバー、ログイン、取り込みの処理は Worker「Web」が、画面は Worker「Site」が受け持ちます。`,
       },
       {
         type: "flow",
@@ -56,7 +56,7 @@ const SECTIONS: readonly GuideSection[] = [
         type: "table",
         head: ["役割", "使っているもの"],
         rows: [
-          ["画面", "`Site` の plover と Effect UI。トップページだけは `Web` の TanStack Start"],
+          ["画面", "`Site` の plover と Effect UI"],
           ["API と MCP", "`Web` の Effect"],
           ["データベース", "APAC に置いた Cloudflare D1 と Drizzle ORM"],
           ["メッセージ", "サーバーごとに 1 つ置く Durable Object の SQLite"],

@@ -17,12 +17,6 @@ const API_PREFIX = "/api/";
 const AUTH_PREFIX = "/api/auth/";
 /** @hime5 web.app.server.well-known-prefix */
 const WELL_KNOWN_PREFIX = "/.well-known/";
-/** @hime5 web.app.server.server-function-prefix */
-const SERVER_FUNCTION_PREFIX = "/_serverFn/";
-/** @hime5 web.app.server.home-path */
-const HOME_PATH = "/";
-/** @hime5 web.app.server.other-path */
-const OTHER_PATH = "/*";
 
 const unlessRejected = (
   rejection: Effect.Effect<Option.Option<Response>>,
@@ -33,24 +27,6 @@ const unlessRejected = (
     onNone: () => Effect.promise(() => Promise.resolve(next())),
   });
   return runTraced(rejection.pipe(Effect.flatMap(respond)));
-};
-
-const pageRoute = ({ method, url }: Request): string => {
-  const path = pipe(
-    Option.liftPredicate(HOME_PATH, (home) => new URL(url).pathname === home),
-    Option.getOrElse(() => OTHER_PATH),
-  );
-  return `${method} ${path}`;
-};
-
-const renderPage = (request: Request): Promise<Response> => {
-  const rendered = Effect.promise(() => import("@tanstack/react-start/server-entry")).pipe(
-    Effect.flatMap(({ default: pages }) =>
-      Effect.promise(() => Promise.resolve(pages.fetch(request))),
-    ),
-  );
-  const span = pageRoute(request);
-  return runTraced(rendered.pipe(Effect.withSpan(span)));
 };
 
 /** @hime5 web.server.serve */
@@ -66,16 +42,12 @@ const PREFIXED_ROUTES: readonly (readonly [string, Serve])[] = [
   [AUTH_PREFIX, serveAuth],
   [API_PREFIX, serveApi],
   [WELL_KNOWN_PREFIX, describeAuth],
-  [SERVER_FUNCTION_PREFIX, renderPage],
 ];
 
 export const route: Serve = (request) => {
   const { pathname } = new URL(request.url);
   if (pathname === MCP_PATH) {
     return unlessRejected(mcpRejection(request), () => serveMcp(request));
-  }
-  if (pathname === HOME_PATH) {
-    return renderPage(request);
   }
   return pipe(
     PREFIXED_ROUTES,

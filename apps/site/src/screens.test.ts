@@ -6,6 +6,7 @@ import { eraseFrom, servedSiteLayer, visit } from "./site-under-test.fixture.ts"
 
 /** @hime5 site.screens.test.screens */
 const SCREENS = [
+  { at: "/", state: "signedOut", status: 200, shows: "ミルをサーバーに招待" },
   { at: "/dashboard", state: "signedOut", status: 200, shows: "Discord でログイン" },
   { at: "/dashboard", state: "awaiting", status: 200, shows: "ゲーム部" },
   { at: "/dashboard/700", state: "awaiting", status: 200, shows: "雑談" },

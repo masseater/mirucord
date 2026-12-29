@@ -8,6 +8,10 @@ export const messages = defineMessages({
   locales: ["ja"],
   defaultLocale: "ja",
   messages: {
+    landing: { ja: "Discord の思い出をミルと見つけよう" },
+    landingDescription: {
+      ja: "Discord サーバーの昔の会話や名場面をミルがさがしてきます。ミルを招待するだけで使えます。",
+    },
     dashboard: { ja: "管理画面" },
     dashboardDescription: { ja: "招待したサーバーと、つないでいるアプリの管理。" },
     guild: { ja: "サーバーの設定" },

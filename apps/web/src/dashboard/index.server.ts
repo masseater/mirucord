@@ -13,6 +13,7 @@ import {
   loadDashboard,
   loadForumPosts,
   loadGuildPage,
+  loadInvite,
   purgeFor,
   revokeFor,
 } from "./core/index.server.ts";
@@ -26,7 +27,7 @@ import {
 const answer =
   (method: string, caller: Headers) =>
   <Value>(effect: Effect.Effect<Value, never, Caller | Database>): Promise<Value> =>
-    runSampledCall(method, effect.pipe(Effect.provideService(Caller, caller)));
+    runSampledCall({ method, caller }, effect.pipe(Effect.provideService(Caller, caller)));
 
 type Method<Name extends keyof DashboardEntrypoint> = DashboardEntrypoint[Name];
 
@@ -36,6 +37,10 @@ type Answer<Name extends keyof DashboardEntrypoint> = ReturnType<Method<Name>>;
 
 export class Dashboard extends WorkerEntrypoint implements DashboardEntrypoint {
   readonly #answer = answer;
+
+  public invite(caller: Headers): Answer<"invite"> {
+    return this.#answer("invite", caller)(loadInvite);
+  }
 
   public dashboard(caller: Headers): Answer<"dashboard"> {
     return this.#answer("dashboard", caller)(loadDashboard);

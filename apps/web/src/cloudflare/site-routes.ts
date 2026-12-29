@@ -37,4 +37,5 @@ export const siteRoutes = (): readonly Readonly<{ pattern: string }>[] =>
   pipe(
     SITE_PATHS,
     Arr.map((path) => ({ pattern: `${SITE_HOST}${path}*` })),
+    Arr.prepend({ pattern: `${SITE_HOST}/` }),
   );

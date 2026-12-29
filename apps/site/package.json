@@ -2,7 +2,7 @@
   "name": "site",
   "version": "0.0.0",
   "private": true,
-  "description": "mirucord site Worker on Cloudflare: every screen except the landing page.",
+  "description": "mirucord site Worker on Cloudflare: every screen, including the landing page.",
   "type": "module",
   "imports": {
     "#/*": "./src/*"
@@ -10,13 +10,14 @@
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:stack",
     "@better-auth/oauth-provider": "catalog:",
-    "@expo-google-fonts/ibm-plex-mono": "catalog:",
-    "@expo-google-fonts/m-plus-rounded-1c": "catalog:",
+    "@expo-google-fonts/jetbrains-mono": "catalog:",
     "@expo-google-fonts/zen-kaku-gothic-new": "catalog:",
-    "@fontsource/ibm-plex-mono": "catalog:",
-    "@fontsource/m-plus-rounded-1c": "catalog:",
+    "@expo-google-fonts/zen-maru-gothic": "catalog:",
+    "@fontsource/jetbrains-mono": "catalog:",
     "@fontsource/zen-kaku-gothic-new": "catalog:",
+    "@fontsource/zen-maru-gothic": "catalog:",
     "@r_masseater/plover": "catalog:",
+    "@r_masseater/workers-otel": "catalog:",
     "@repo/dashboard-util-contract": "workspace:*",
     "@repo/shared-util-site": "workspace:*",
     "better-auth": "catalog:stack",

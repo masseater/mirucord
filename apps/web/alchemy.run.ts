@@ -1,4 +1,4 @@
-import { D1, Queues, R2, SecretsStore, Website, Workers } from "@alchemy.run/cloudflare";
+import { D1, Queues, R2, SecretsStore, Workers } from "@alchemy.run/cloudflare";
 import type { InferEnv } from "@alchemy.run/cloudflare";
 import { website } from "@r_masseater/plover/stack";
 import { appName, prefix, requireAppPrefix } from "@repo/shared-util-app-name";
@@ -7,7 +7,7 @@ import { RemovalPolicy, Stack, Stage, makeRandom } from "alchemy";
 import { Boolean, Config, Effect, Option, Schema } from "effect";
 
 import { siteRoutes, stackProps, WorkerIssues } from "./src/cloudflare/index.ts";
-import { ASSET_HEADERS, RESYNC_CRON, WORKER_PLACEMENT } from "./src/config/index.ts";
+import { RESYNC_CRON, WORKER_PLACEMENT } from "./src/config/index.ts";
 import { INGEST_MAX_RETRIES } from "./src/guild-ingest/index.ts";
 import type { Dashboard, GuildArchive, NeuronBudget, RequestCounter } from "./src/server/index.ts";
 
@@ -107,7 +107,7 @@ const web = Effect.gen(function* web() {
   const BETTER_AUTH_SECRET = yield* makeRandom("BetterAuthSecret");
   const MASTER_KEY = yield* masterKey;
   const { discord, release, operations } = yield* settings;
-  const worker = yield* Website.Vite("Web", {
+  const worker = yield* Workers.Worker("Web", {
     name: yield* mirucordName("web"),
     domain: SITE_HOST,
     main: "src/server/index.ts",
@@ -116,7 +116,6 @@ const web = Effect.gen(function* web() {
     limits: { cpuMs: 10_000 },
     placement: WORKER_PLACEMENT,
     crons: [RESYNC_CRON],
-    assets: { headers: ASSET_HEADERS },
     env: {
       ...discord,
       ...operations,
@@ -132,7 +131,6 @@ const web = Effect.gen(function* web() {
       REQUEST_COUNTER: Workers.DurableObject<RequestCounter>("RequestCounter"),
       NEURON_BUDGET: Workers.DurableObject<NeuronBudget>("NeuronBudget"),
     },
-    viteEnvironments: { entry: "ssr", children: ["rsc"] },
     ...release,
   });
   yield* Queues.Consumer("IngestConsumer", {

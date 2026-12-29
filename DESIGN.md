@@ -6,77 +6,73 @@ LP、ログイン、管理画面、規約、MCP の同意画面はすべてこ�
 
 ## 基本の組み方
 
-LP は `apps/web`、ほかの画面は `apps/site` で作る。
-`apps/site` の画面は plover の部品（`@r_masseater/plover/ui`）で組み、色、角丸、書体は `apps/site/src/theme.ts` のテーマで決める。
-LP は React と Tailwind CSS で組み、共通部品は `apps/web/src/ui` に置き、トークンは `apps/web/src/styles.css` の `@theme` で定義する。
-色・余白・角丸・影はテーマかトークンだけを使い、任意値を書かない。
+画面はすべて `apps/site` で作る。
+plover の部品（`@r_masseater/plover/ui`）で組み、色、角丸、書体は `apps/site/src/theme.ts` のテーマで決める。
+色・余白・角丸・影は部品の引数とテーマだけで決め、画面に CSS を書かない。
+LP だけの演出は plover の `act` で書き、`apps/site/src/landing/acts` の `*.act.ts` と隣の CSS に置く。
 ブラウザの機能は Baseline Widely available の範囲で使い、実装は modern-web-guidance スキルの指針に従う。
-画面はダークテーマだけで作り、LP の外枠には `scheme-dark` を付ける。
-LP の組み方は後述の「LP」に従い、`apps/site` のテーマは LP の `dc-` の色とそろえる。
+画面はダークテーマだけで作る。
 
 ## 色
 
 色はミルのイラストから起こしている。
-以下のトークンの名前は LP のもので、`apps/site` では同じ色をテーマの役割名で使う。
-地は `dc-` で始まる夜の色にし、ミルの色は見出し・ボタン・アクセント・アイコンなどの要所にだけ出す。
+色はテーマの役割と、`tones` で足した色の名前で指定する。
+地は夜の色にし、ミルの色は見出し・ボタン・アクセント・アイコンなどの要所にだけ出す。
 
-| トークン        | ミルのどこか         | 使いどころ               |
-| --------------- | -------------------- | ------------------------ |
-| `ink`           | 輪郭線と髪           | 文字、枠線、影           |
-| `grape`         | パーカーを濃くした紫 | 主要な操作、強調の文字   |
-| `lavender-deep` | パーカーと髪の内側   | 図の線、アバター、番号   |
-| `butter-deep`   | 虫めがねと眼鏡の金   | マーカー、番号、きらめき |
-| `sky-deep`      | レンズの水色         | 図の飾り、アバター       |
-| `pink-deep`     | ほっぺ               | 図の飾り、アバター       |
+| 色の名前                  | ミルのどこか         | 使いどころ               |
+| ------------------------- | -------------------- | ------------------------ |
+| `ink`                     | 輪郭線と髪           | 明るい面の文字           |
+| `primary`                 | パーカーを濃くした紫 | 主要な操作、強調の文字   |
+| `lavenderDeep`            | パーカーと髪の内側   | 図の線、アバター、番号   |
+| `butterDeep`              | 虫めがねと眼鏡の金   | マーカー、番号、きらめき |
+| `skyDeep`                 | レンズの水色         | 図の飾り、アバター       |
+| `pinkDeep`、`destructive` | ほっぺ               | 図の飾り、アバター       |
 
-ページの地は `dc-chat`、ヘッダーとフッターは `dc-rail`、パネルやカードは `dc-sidebar` に `dc-line` の細い枠を付ける。
-吹き出しと入力欄の地は `dc-input`、選んだものやタグの地は `dc-active` にする。
-本文は `dc-text`、見出しは `dc-bright`、補足の文字は `dc-muted` にし、小さな文字でもコントラスト 4.5:1 を保つ。
-パステルの `lavender`・`butter`・`sky`・`pink`・`mint` は、状態を示す札や図の添付にだけ使い、上には `ink` の文字を載せる。
-`grape` の上には `dc-bright` の文字だけを載せる。
-状態を示すパネルは、左端に `-deep` か `mint` の太い線を引いて示す。
-`mint` はイラストにない色なので、管理画面の「取り込み済み」「同意済み」など、うまくいっている状態を示すときだけ使う。
-危ない操作や取り消しは `pink-deep` の面に `ink` の文字で示す。
-ミルの色は目を引きたい所だけに絞り、1画面で同じ `-deep` の面を何か所にも散らさない。
-Discord と Claude のロゴの色は `discord` と `claude` を使う。
+ページの地は `background`、LP の一番上の帯とチャンネル一覧は `rail`、パネルやカードは `card` に `border` の細い枠を付ける。
+吹き出しの地は `secondary`、選んだものやタグの地は `accent` にする。
+本文は `foreground`、補足の文字は `muted` にし、小さな文字でもコントラスト 4.5:1 を保つ。
+パステルの `lavender`・`sky`・`pink`・`cream` と `warning`・`success` は、状態を示す札や図の添付にだけ使い、上には `ink` の文字を載せる。
+`primary` の上には明るい文字だけを載せる。
+状態を示すパネルは、左端に `…Deep` か `success` の太い線を引いて示す。
+`success` のミントはイラストにない色なので、管理画面の「取り込み済み」「同意済み」など、うまくいっている状態を示すときだけ使う。
+危ない操作や取り消しは `destructive` で示す。
+ミルの色は目を引きたい所だけに絞り、1画面で同じ `…Deep` の面を何か所にも散らさない。
+Discord と Claude のロゴは `apps/site/src/brand` の SVG を使う。
 
 ## 文字
 
-LP の見出しは Zen Maru Gothic の `font-maru`、本文は Zen Kaku Gothic New の `font-sans` で書く。
-`apps/site` では plover にある書体から選び、見出しを M PLUS Rounded 1c、本文を Zen Kaku Gothic New にする。
-見出しは `font-black`、本文の強調とボタンは `font-bold` にする。
-コマンドや暗号文など機械が読む文字列だけ等幅にし、LP は JetBrains Mono、`apps/site` は IBM Plex Mono を使う。
+見出しは Zen Maru Gothic の黒い太さ、本文は Zen Kaku Gothic New で書き、本文の強調とボタンは太字にする。
+コマンドや暗号文など機械が読む文字列だけ、等幅の JetBrains Mono にする。
 縦書き、明朝体、白抜き文字は使わない。
 
 ## 形と影
 
-カードとパネルは `border border-dc-line` の細い枠を持ち、角を `rounded-2xl` にする。
-ボタンとタグは枠を付けず、`rounded-full` にする。
+カードとパネルは細い枠を持ち、角を丸くする。
+LP のボタンとタグは枠を付けず、両端を半円にする。
 影は付けず、面の明るさの差で重なりを見せる。
 ボタンはホバーで色を少し変える。
 
 ## 動き
 
-動きはすべて `motion-safe:` か `prefers-reduced-motion: no-preference` で囲み、動きを減らす設定では止める。
-時間で流れる動きは、ミルの `float`・`wiggle` と、図の線の `flow` だけを使う。
+動きは plover の `act` と `Cue` で付ける。動きを減らす設定では plover が止め、`act` は `still` の瞬間を静止画で見せる。
+時間で流れる動きは、`act` の `looped` で作る、浮かんだり揺れたりするミルと、図の線の流れだけを使う。
 流れ続ける要素には止めるための操作を付ける。
 
 ## ミル
 
 ミルは虫めがねと金縁の眼鏡を持つ、紫のパーカーの女の子である。
-絵は `brand/mascot.webp` の 1 枚だけを使い、LP では `#/brand`、`apps/site` では `#/ui/index.ts` の `Mascot` で表示する。
-LP の締めだけは、腰に手を当てた「えっへん」の絵 `home/faq/proud-miru.webp` を使う。
-「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `home/problem/cutin-miru.svg` を使う。
+絵は `brand/mascot.webp` の 1 枚だけを使い、`#/ui/index.ts` の `Mascot` か、演出の中の画像として表示する。
+LP の締めだけは、腰に手を当てた「えっへん」の絵 `brand/proud-miru.webp` を使う。
+「#思い出」のカットインと締めだけは、画面いっぱいに出しても粗くならないよう、同じ絵を清書した `brand/cutin-miru.svg` を使う。
 大きさは CSS で変え、絵を描き直したり色を変えたりしない。
-SVG の中に置くときは `mascotSrc` を `image` 要素に渡す。
 ミルは案内役として、画面ごとに一言だけ話す。
-話す内容は、LP では `SpeechBubble`、`apps/site` では `MascotTip` に入れる。
+話す内容は、LP ではメッセージ、ほかの画面では `MascotTip` に入れる。
 ロゴではミルを小さく描き、動かさない。
 ミルを悲しませたり、怒らせたりしない。
 
 ## 共通部品
 
-`apps/site` では、まず plover の部品を使い、次の部品を `apps/site/src/ui` に足している。
+まず plover の部品を使い、次の部品を `apps/site/src/ui` に足している。
 
 | 部品         | 使いどころ                 |
 | ------------ | -------------------------- |
@@ -87,25 +83,16 @@ SVG の中に置くときは `mascotSrc` を `image` 要素に渡す。
 | `CopyBlock`  | コピーするコマンドや URL   |
 | `PickToggle` | いくつかから選ぶ押しボタン |
 
-LP では次の部品を `apps/web/src/ui` に置いている。
-
-| 部品           | 使いどころ               |
-| -------------- | ------------------------ |
-| `PopButton`    | 画面内の操作             |
-| `SpeechBubble` | ミルのセリフ             |
-| `ChannelIcon`  | チャンネルの種類の印     |
-| `IconLine`     | アイコンを頭に置いた一行 |
-| `CopyBlock`    | コピーするコマンドや URL |
+LP のチャット画面は plover の `Chat…` と `Sidebar…` の部品で組む。
+LP の中で繰り返す形は `apps/site/src/landing` の `chat` と `frame` に置いている。
 
 新しいページはまずこれらで組み、足りないときだけ部品を足す。
 部品を足したら、この表に追記する。
-LP だけの演出は `apps/web/src/home` に置く。
 
 ## LP
 
 LP はミルの紫を沈めた夜のチャット画面として作る。
 チャンネル一覧とメッセージ欄で組み、セクションをチャンネルとして並べる。
-色は `dc-` で始まるトークンを使い、外枠に `scheme-dark` を付ける。
 Discord のブランドガイドラインは、画面の見た目や配色を真似ることを禁じている。
 サーバー列、メンバー一覧、APP バッジ、ブラープルのボタンのような Discord 固有の部品は置かない。
 Discord のロゴは連携を示す所でだけ、形と色を変えずに使う。

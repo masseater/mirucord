@@ -12,6 +12,7 @@ const ClientSearch = { client_id: Schema.String.pipe(Schema.optional) };
  * @stability experimental
  */
 export const SiteRoute = Route.union({
+  Landing: Route.make("/"),
   Dashboard: Route.make("/dashboard", { search: LandingSearch }),
   Guild: Route.make("/dashboard/:guildId", { params: { guildId: Schema.String } }),
   SignIn: Route.make("/sign-in", { search: ClientSearch }),

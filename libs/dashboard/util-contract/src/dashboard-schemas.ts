@@ -13,6 +13,7 @@ import {
   SettingsCategorySchema,
   SettingsChannelSchema,
 } from "./guild.ts";
+import { InviteSchema } from "./invite.ts";
 import {
   ConnectionKeySchema,
   DoneResultSchema,
@@ -50,6 +51,7 @@ const SCHEMAS = {
   GuildListing: GuildListingSchema,
   GuildPage: GuildPageSchema,
   GuildSettings: GuildSettingsSchema,
+  Invite: InviteSchema,
   LinkedAccounts: LinkedAccountsSchema,
   LinkedChoice: LinkedChoiceSchema,
   ManagedGuild: ManagedGuildSchema,

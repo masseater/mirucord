@@ -1,5 +1,5 @@
 import { defineMessages, verbatim } from "@r_masseater/plover";
-import { Button, Cluster, Code, VisuallyHidden } from "@r_masseater/plover/ui";
+import { Button, Cluster, Code, Surface, Text, VisuallyHidden } from "@r_masseater/plover/ui";
 import { Array as Arr, Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -46,12 +46,17 @@ export const CopyBlock = Html.component({
   view: (html, { status }) => {
     const label = messages.text(status);
     const copy = Button(html, { size: "sm", onPress: CopyMessage.ClickedCopy() });
-    const code = Code(html.code).attr("translate", "no").children(verbatim(html.props.text));
+    const code = Code(html.code, { tone: "rail" })
+      .attr("translate", "no")
+      .children(verbatim(html.props.text));
     const spoken = Arr.filter([label], () => status !== "idle");
-    return Cluster(html.div, { gap: "sm", align: "center" }).children(
-      code,
-      copy.children(label),
-      VisuallyHidden(html.output).children(...spoken),
+    const box = Cluster(Text(html.div, { size: "sm" }), { gap: "sm", nowrap: true });
+    return Cluster(html.div).children(
+      Surface(box, { tone: "rail", padding: "xs" }).children(
+        code,
+        copy.children(label),
+        VisuallyHidden(html.output).children(...spoken),
+      ),
     );
   },
 });

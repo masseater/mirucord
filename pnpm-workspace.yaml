@@ -36,7 +36,7 @@ catalog:
   "@better-auth/drizzle-adapter": 1.7.32
   "@openfeature/core": 1.12.0
   auth: 1.7.32
-  "@fontsource/jetbrains-mono": 6.0.0
+  "@fontsource/jetbrains-mono": 6.0.1
   "@fontsource/zen-maru-gothic": 6.0.0
   "@fontsource/zen-kaku-gothic-new": 6.0.0
   "@expo-google-fonts/jetbrains-mono": 0.4.1

@@ -12,7 +12,7 @@ catalog:
   miniflare: 5.20261217.1
   playwright-core: 1.66.1
   "@r_masseater/kelvorin": 0.3.2
-  "@r_masseater/msch": 0.216.7
+  "@r_masseater/msch": 0.216.8
   "@r_masseater/workers-otel": 0.23.1
   "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.3

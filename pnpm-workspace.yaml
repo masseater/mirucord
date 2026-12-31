@@ -67,7 +67,8 @@ overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   vite@*: "catalog:" # exit: unused
   minimatch@<11.0.1: ^11.0.1 # exit: unused
-  glob@<=14.0.5: ^14.0.6 # exit: unused
+  glob@>=9.2.0 <15.0.14: ^15.0.14 # exit: unused
+  ws@>=8.0.0 <8.23.4: ^8.23.4 # exit: unused
 permissions:
   "@r_masseater/kelvorin":
     skills: true

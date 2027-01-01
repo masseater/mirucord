@@ -19,16 +19,17 @@ jobs:
       contents: read
       id-token: write
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}
+      group: verify-${{ github.ref }}-${{ github.event_name }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+      - uses: masseater/ecosystems/.github/shared-actions/setup@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
         with:
           cache: "true"
           toolchain: tools
-      - uses: masseater/ecosystems/.github/shared-actions/verify@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+      - uses: masseater/ecosystems/.github/shared-actions/verify@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
         with:
           full-history: "false"
           save-caches: "true"
@@ -48,17 +49,17 @@ jobs:
       group: deploy-production
     steps:
       - id: head
-        uses: masseater/ecosystems/.github/shared-actions/latest-verified@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+        uses: masseater/ecosystems/.github/shared-actions/latest-verified@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
       - if: steps.head.outputs.latest == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+      - uses: masseater/ecosystems/.github/shared-actions/setup@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
         with:
           cache: "true"
           toolchain: none
       - if: steps.head.outputs.latest == 'true'
-        uses: masseater/ecosystems/.github/shared-actions/credentials@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+        uses: masseater/ecosystems/.github/shared-actions/credentials@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318
         with:
           only: ""
       - if: steps.head.outputs.latest == 'true'
@@ -73,4 +74,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@5d4e35156af3c692d74a4c57fe33472d67ef2bce
+    uses: masseater/ecosystems/.github/workflows/finished.yml@41d01bd968c3cb5ac2c5ff0edee6a58e81f89318

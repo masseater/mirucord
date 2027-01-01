@@ -235,8 +235,8 @@ catalogs:
       specifier: 0.3.2
       version: 0.3.2
     '@r_masseater/msch':
-      specifier: 0.217.0
-      version: 0.217.0
+      specifier: 0.221.0
+      version: 0.221.0
     '@r_masseater/plover':
       specifier: 0.12.4
       version: 0.12.4
@@ -370,7 +370,7 @@ importers:
         version: 0.81.1
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.217.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)
+        version: 0.221.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -495,7 +495,7 @@ importers:
         version: 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.217.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)
+        version: 0.221.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)
       miniflare:
         specifier: 'catalog:'
         version: 5.20261217.1(@types/node@26.6.12)
@@ -3012,8 +3012,8 @@ packages:
       '@cloudflare/workers-types':
         optional: true
 
-  '@r_masseater/msch@0.217.0':
-    resolution: {integrity: sha512-byWZr0thMDb5yd9jW1IkUZcQ2lu0+ryKK4oj/YAorXyx3Y2JUWbKcRy4t1vPHk276+NWdKNe93JGg/scyNeydw==}
+  '@r_masseater/msch@0.221.0':
+    resolution: {integrity: sha512-F2zPz9MvgB55CgBek9FNt+B4wasDo9h+B43ky3XZu6vFE8dQznPd72aXr57wh+GQcjRiC7lLXJkc2yKbbu32bg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -9825,7 +9825,7 @@ snapshots:
       - alchemy
       - parse5
 
-  '@r_masseater/msch@0.217.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)':
+  '@r_masseater/msch@0.221.0(e4d84d0709cc6afcf3a20f51bfb4cd5e)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -9880,6 +9880,7 @@ snapshots:
       mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
       mdast-util-frontmatter: 2.0.1(supports-color@10.2.2)
       mdast-util-gfm: 3.1.0(supports-color@10.2.2)
+      mdast-util-to-string: 4.0.0
       micromark-extension-frontmatter: 2.0.0
       micromark-extension-gfm: 3.0.0
       minimatch: 11.0.31

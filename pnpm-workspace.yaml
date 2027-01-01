@@ -37,8 +37,8 @@ catalog:
   "@openfeature/core": 1.12.0
   auth: 1.7.32
   "@fontsource/jetbrains-mono": 6.0.1
-  "@fontsource/zen-maru-gothic": 6.0.0
-  "@fontsource/zen-kaku-gothic-new": 6.0.0
+  "@fontsource/zen-maru-gothic": 6.0.1
+  "@fontsource/zen-kaku-gothic-new": 6.0.1
   "@expo-google-fonts/jetbrains-mono": 0.4.1
   "@expo-google-fonts/zen-maru-gothic": 0.4.2
   "@expo-google-fonts/zen-kaku-gothic-new": 0.4.2

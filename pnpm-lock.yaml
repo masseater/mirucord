@@ -235,14 +235,14 @@ catalogs:
       specifier: 0.4.2
       version: 0.4.2
     '@r_masseater/msch':
-      specifier: 0.226.2
-      version: 0.226.2
+      specifier: 0.227.1
+      version: 0.227.1
     '@r_masseater/plover':
       specifier: 0.16.3
       version: 0.16.3
     '@r_masseater/workers-otel':
-      specifier: 0.25.1
-      version: 0.25.1
+      specifier: 0.25.2
+      version: 0.25.2
     '@sapphire/bitfield':
       specifier: 2.0.0
       version: 2.0.0
@@ -314,8 +314,8 @@ catalogs:
       specifier: 1.23.0
       version: 1.23.0
     '@r_masseater/workers-tracing':
-      specifier: 0.25.2
-      version: 0.25.2
+      specifier: 0.25.3
+      version: 0.25.3
     alchemy:
       specifier: 2.0.0-beta.88
       version: 2.0.0-beta.88
@@ -371,7 +371,7 @@ importers:
         version: 0.81.1(patch_hash=28995f7b120c2c9337f962a43e6a4637629948e5a2bf626bb4bccc05a26c02bd)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.226.2(60d302a7de0774b5e92b40d335e13818)
+        version: 0.227.1(60d302a7de0774b5e92b40d335e13818)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -465,7 +465,7 @@ importers:
         version: 0.16.3(03b4119d126fa33279039fd6f91d6402)
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
-        version: 0.25.1(a883342558c90dd8260e616c4e5cecf4)
+        version: 0.25.2(a883342558c90dd8260e616c4e5cecf4)
       '@repo/dashboard-util-contract':
         specifier: workspace:*
         version: link:../../libs/dashboard/util-contract
@@ -502,7 +502,7 @@ importers:
         version: 0.4.2(a9534852bdbad04088f2c9fc5c289729)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.226.2(60d302a7de0774b5e92b40d335e13818)
+        version: 0.227.1(60d302a7de0774b5e92b40d335e13818)
       playwright-core:
         specifier: 'catalog:'
         version: 1.66.1
@@ -544,7 +544,7 @@ importers:
         version: 1.23.0(@openfeature/core@1.12.0)
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
-        version: 0.25.1(a883342558c90dd8260e616c4e5cecf4)
+        version: 0.25.2(a883342558c90dd8260e616c4e5cecf4)
       '@repo/dashboard-util-contract':
         specifier: workspace:*
         version: link:../../libs/dashboard/util-contract
@@ -608,7 +608,7 @@ importers:
         version: 0.2.0(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(supports-color@10.2.2)
       '@r_masseater/cloudflare-site':
         specifier: 'catalog:'
-        version: 0.8.2(11fc01eeb561f64d50d542a49deac0be)
+        version: 0.8.2(eea926c126a4c3e7437be43891a38f07)
       '@r_masseater/kelvorin':
         specifier: 'catalog:'
         version: 0.4.2(a9534852bdbad04088f2c9fc5c289729)
@@ -617,7 +617,7 @@ importers:
         version: 0.16.3(03b4119d126fa33279039fd6f91d6402)
       '@r_masseater/workers-tracing':
         specifier: catalog:stack
-        version: 0.25.2(b7641a319d64b4ece80c8d6300cb81b1)
+        version: 0.25.3(b7641a319d64b4ece80c8d6300cb81b1)
       alchemy:
         specifier: catalog:stack
         version: 2.0.0-beta.88(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.9.1)))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(ws@8.23.4)
@@ -2859,8 +2859,8 @@ packages:
       '@cloudflare/workers-types':
         optional: true
 
-  '@r_masseater/msch@0.226.2':
-    resolution: {integrity: sha512-eAm5eavwc5jT9e9N/rjANADySrw66FYADUOG7OxGkvi1TD6m2OnS1FTQWwxti4pCpXhMC7MJHgRci9rAiPyNeg==}
+  '@r_masseater/msch@0.227.1':
+    resolution: {integrity: sha512-xEIF965f+rphiBA5LNdMD9xY0uQ+oqUNm02KKxWqRRIltltRsFbdllAfLNjNvk5TSFWbf4lT9/Ujv8fHTdaF/w==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -3294,8 +3294,8 @@ packages:
       effect: ^4.2.0
       vite: '*'
 
-  '@r_masseater/workers-otel@0.25.1':
-    resolution: {integrity: sha512-tT4p9hg9gr0sWitI0t+/z8qJkn/TAYPY7TYD0305MMcWncCorrf++arQKLpTNl1O02lg6fWBldE9u5aUdqBxKA==}
+  '@r_masseater/workers-otel@0.25.2':
+    resolution: {integrity: sha512-nzBN85PYHXteE7ShZy7z25ddhPiTSrtNIiuQ6cMAlLe2RMiqcGPhvppIi+x4PmuQzJsYWRA+1SmoZRmB+6qksA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@alchemy.run/cloudflare': ^2.0.0-beta.88
@@ -3319,8 +3319,8 @@ packages:
       vite-plus:
         optional: true
 
-  '@r_masseater/workers-tracing@0.25.2':
-    resolution: {integrity: sha512-8LCDOqEPU4WNUWaU/TPF/QvweFVcF0n8hyvAzpiYrn90zHyTzZ1cG4IEJCJ4SezJLMEMkIAyDo1pZb7Rszh/lQ==}
+  '@r_masseater/workers-tracing@0.25.3':
+    resolution: {integrity: sha512-ooopmyvtg8MZs1miLnyXvcETHBmjGIE0Wk5KweC7YVBMBBFpdWHZqr5h8EiBEXTW1gm0Rt50IKt6ttBjq7Ye6w==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -3813,9 +3813,6 @@ packages:
   '@textlint/ast-node-types@15.8.0':
     resolution: {integrity: sha512-5CiH9COYmovWmExQgs7763DzX6Gy9zjkjJ7JxCC95wyTcjwQn/8poNF6fv3qzRlmx8CRRde8DHr9FcgAAiPzgw==}
 
-  '@textlint/ast-node-types@16.2.4':
-    resolution: {integrity: sha512-GGrlgf5qquS/wreWMdB93IA++Zu2SXhIMxcMbE52CoZPOVRdGfI1usoU4DXr1XaMEBMvqCO4YnPrXMNB92Plsg==}
-
   '@textlint/ast-node-types@16.2.6':
     resolution: {integrity: sha512-hc7mUOYiUlV+a3okHoogZXkGxNdCzL65q240T1aZcpwCEkLAvc3AkWcpYsdMT4m7MoxJ/I/WWvMQ0unAKfqHWg==}
 
@@ -3865,9 +3862,6 @@ packages:
 
   '@textlint/markdown-to-ast@16.2.6':
     resolution: {integrity: sha512-EjNNL+axSzc08HRuj/f82XKEfr1rq/9RquVSmL9NyXe3CbVX06AAn9U+1Ly+OrRymnkx4LohkkcPI1eqzQgMIA==}
-
-  '@textlint/module-interop@16.2.4':
-    resolution: {integrity: sha512-adbbAqYvc2vlV5IsDSzLcMXm+hi8aUAKUJaMXwagwHbXinBHQfr/k448g7lkLlI4wbR+bhhRw7s6uadYcmcolw==}
 
   '@textlint/module-interop@16.2.6':
     resolution: {integrity: sha512-0MVtz4qC8MpTrqEM5hbMtHZ8+cc5g0BUH7I4tRpiV+xnikteo55kYegH5e6h0uw6UB9+/iuLVZi/Vx4NlwQjEA==}
@@ -9444,7 +9438,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@r_masseater/cloudflare-site@0.8.2(11fc01eeb561f64d50d542a49deac0be)':
+  '@r_masseater/cloudflare-site@0.8.2(eea926c126a4c3e7437be43891a38f07)':
     dependencies:
       '@alchemy.run/cloudflare': 2.0.0-beta.88(@cloudflare/workers-types@5.20261227.1)(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.9.1)))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(ws@8.23.4))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@distilled.cloud/cloudflare': 1.0.0-rc.23(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -9453,7 +9447,7 @@ snapshots:
     optionalDependencies:
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(rolldown@1.2.16)
       '@r_masseater/plover': 0.16.3(03b4119d126fa33279039fd6f91d6402)
-      '@r_masseater/workers-otel': 0.25.1(a883342558c90dd8260e616c4e5cecf4)
+      '@r_masseater/workers-otel': 0.25.2(a883342558c90dd8260e616c4e5cecf4)
       '@resvg/resvg-js': 2.6.2
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
       vite-plus: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(typescript@7.1.2)(yaml@2.9.1)
@@ -9564,7 +9558,7 @@ snapshots:
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/platform-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(rolldown@1.2.16)
       '@distilled.cloud/cloudflare': 1.0.0-rc.23(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/platform-node-shared': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
-      '@r_masseater/workers-otel': 0.25.1(a883342558c90dd8260e616c4e5cecf4)
+      '@r_masseater/workers-otel': 0.25.2(a883342558c90dd8260e616c4e5cecf4)
       effect: 4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
       vite-plus: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(typescript@7.1.2)(yaml@2.9.1)
     optionalDependencies:
@@ -9575,7 +9569,7 @@ snapshots:
       - alchemy
       - parse5
 
-  '@r_masseater/msch@0.226.2(60d302a7de0774b5e92b40d335e13818)':
+  '@r_masseater/msch@0.227.1(60d302a7de0774b5e92b40d335e13818)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -9717,7 +9711,7 @@ snapshots:
       '@r_masseater/node-repo': 0.21.4(@effect/platform-node-shared@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.6(@r_masseater/glossary@0.3.1)(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.33))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
       '@r_masseater/quinvaro': 0.5.6(@r_masseater/glossary@0.3.1)(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.33)
       '@r_masseater/tarnivel': 0.1.1(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261227.1)(@effect/sql-d1@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-do@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@opentelemetry/api@1.9.1)(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(zod@4.6.7))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
-      '@r_masseater/workers-otel': 0.25.1(a883342558c90dd8260e616c4e5cecf4)
+      '@r_masseater/workers-otel': 0.25.2(a883342558c90dd8260e616c4e5cecf4)
       '@resvg/resvg-js': 2.6.2
       '@rolldown/pluginutils': 1.1.2
       '@sentry/browser': 11.30.0
@@ -10022,7 +10016,7 @@ snapshots:
       '@r_masseater/wism-linux-x64-gnu': 0.34.0
       '@r_masseater/wism-win32-x64-msvc': 0.34.0
 
-  '@r_masseater/workers-otel@0.25.1(a883342558c90dd8260e616c4e5cecf4)':
+  '@r_masseater/workers-otel@0.25.2(a883342558c90dd8260e616c4e5cecf4)':
     dependencies:
       effect: 4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
     optionalDependencies:
@@ -10032,7 +10026,7 @@ snapshots:
       parse5: 8.1.1
       vite-plus: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.2))(typescript@7.1.2)(yaml@2.9.1)
 
-  '@r_masseater/workers-tracing@0.25.2(b7641a319d64b4ece80c8d6300cb81b1)':
+  '@r_masseater/workers-tracing@0.25.3(b7641a319d64b4ece80c8d6300cb81b1)':
     dependencies:
       '@effect/platform-node-shared': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/sql-sqlite-node': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -10366,8 +10360,6 @@ snapshots:
 
   '@textlint/ast-node-types@15.8.0': {}
 
-  '@textlint/ast-node-types@16.2.4': {}
-
   '@textlint/ast-node-types@16.2.6': {}
 
   '@textlint/ast-node-types@4.4.3': {}
@@ -10477,8 +10469,6 @@ snapshots:
   '@textlint/markdown-to-ast@16.2.6':
     dependencies:
       '@textlint/ast-node-types': 16.2.6
-
-  '@textlint/module-interop@16.2.4': {}
 
   '@textlint/module-interop@16.2.6': {}
 
@@ -13842,7 +13832,7 @@ snapshots:
     dependencies:
       '@textlint-rule/textlint-rule-no-invalid-control-character': 3.0.0
       '@textlint-rule/textlint-rule-no-unmatched-pair': 2.0.4
-      '@textlint/module-interop': 16.2.4
+      '@textlint/module-interop': 16.2.6
       textlint-rule-ja-no-abusage: 3.0.1
       textlint-rule-ja-no-mixed-period: 4.0.0
       textlint-rule-ja-no-redundant-expression: 4.0.2
@@ -13901,7 +13891,7 @@ snapshots:
 
   textlint-util-to-string@3.3.6:
     dependencies:
-      '@textlint/ast-node-types': 16.2.4
+      '@textlint/ast-node-types': 16.2.6
       rehype-parse: 6.0.2
       structured-source: 4.0.0
       unified: 8.4.2

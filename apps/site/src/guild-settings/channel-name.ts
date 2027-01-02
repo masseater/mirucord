@@ -1,13 +1,14 @@
+import type { Html } from "effect/ui/html";
+
 import type { SettingsChannel } from "#/contract/index.ts";
 import type { Drawn } from "#/dashboard-api/index.ts";
 import { ChannelLabel } from "#/guild-parts/index.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import { ForumChannel } from "./forum-channel.ts";
 
 /** @stability experimental */
 export const channelName = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   guildId: string,
   channel: SettingsChannel,
 ): Drawn<Msg> => {

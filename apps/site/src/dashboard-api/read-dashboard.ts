@@ -16,11 +16,12 @@ const BUSY_POLL = Duration.seconds(BUSY_SECONDS);
 const isBusy = (dashboard: Dashboard): boolean =>
   dashboard.status === "ready" && pipe(dashboard.guilds, Arr.some(isGuildBusy));
 
-const pollWhileBusy = (result: AsyncResult.AsyncResult<Dashboard>): Duration.Duration | undefined =>
+const pollWhileBusy = (
+  result: AsyncResult.AsyncResult<Dashboard>,
+): Option.Option<Duration.Duration> =>
   settled(result).pipe(
     Option.filter(isBusy),
     Option.map(() => BUSY_POLL),
-    Option.getOrUndefined,
   );
 
 /** @stability experimental */
@@ -28,6 +29,6 @@ export class ReadDashboard extends queryService<ReadDashboard>()({
   access: publicAccess(),
   success: dashboardSchemas().Dashboard,
   staleTime: 0,
-  refetchInterval: pollWhileBusy,
+  refetchInterval: (result) => result.pipe(pollWhileBusy, Option.getOrUndefined),
   reactivityKeys: () => [DASHBOARD],
 }) {}

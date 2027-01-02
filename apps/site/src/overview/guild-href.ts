@@ -1,3 +1,7 @@
-import { DASHBOARD_PATH } from "@repo/shared-util-site";
+import { hrefOf } from "@r_masseater/plover/ui";
 
-export const guildHref = (guildId: string): string => `${DASHBOARD_PATH}/${guildId}`;
+import { SiteRoute } from "#/routes.ts";
+
+/** @stability experimental */
+export const guildHref = (guildId: string): ReturnType<typeof hrefOf<typeof SiteRoute>> =>
+  hrefOf(SiteRoute, SiteRoute.Guild({ params: { guildId } }));

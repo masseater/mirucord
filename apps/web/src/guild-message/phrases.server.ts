@@ -30,7 +30,11 @@ const EMOJI_PARTS = 2;
 const NON_PLAIN_MARKERS: readonly string[] = ["<@", "<#", "http://", "https://"];
 
 /** @hime5 web.shared.guild-message.lib.phrases-server.phrase-kind */
-export type PhraseKind = "text" | "emoji" | "sticker";
+export const PHRASE_KIND = { text: "text", emoji: "emoji", sticker: "sticker" } as const;
+
+export const PHRASE_KINDS = [PHRASE_KIND.text, PHRASE_KIND.emoji, PHRASE_KIND.sticker] as const;
+
+export type PhraseKind = (typeof PHRASE_KINDS)[number];
 
 /** @hime5 web.shared.guild-message.lib.phrases-server.phrase */
 export type Phrase = Readonly<{ kind: PhraseKind; key: string; label: string }>;
@@ -89,7 +93,7 @@ const emojiIn = (segment: string): Option.Option<Phrase> =>
       }),
     ),
     Option.map(({ name, id }): Phrase => ({
-      kind: "emoji",
+      kind: PHRASE_KIND.emoji,
       key: `emoji:${id}`,
       label: `:${name}:`,
     })),
@@ -121,21 +125,26 @@ const isPlainText = (text: string): boolean =>
     Array.every((marker) => !String.includes(marker)(text)),
   ) && Array.isReadonlyArrayEmpty(emojiPhrases(text));
 
-const isWordlike = ({ kind, label }: Phrase): boolean => kind !== "text" || WORDLIKE.test(label);
+const isWordlike = ({ kind, label }: Phrase): boolean =>
+  kind !== PHRASE_KIND.text || WORDLIKE.test(label);
 
 const textPhrase = (content: string): Option.Option<Phrase> =>
   Option.some(normalize(content)).pipe(
     Option.filter(String.isNonEmpty),
     Option.filter(isShort),
     Option.filter(isPlainText),
-    Option.map((text): Phrase => ({ kind: "text", key: `text:${text}`, label: text })),
+    Option.map((text): Phrase => ({ kind: PHRASE_KIND.text, key: `text:${text}`, label: text })),
     Option.filter(isWordlike),
   );
 
 const stickerPhrases = (stickers: readonly string[]): readonly Phrase[] =>
   pipe(
     stickers,
-    Array.map((name): Phrase => ({ kind: "sticker", key: `sticker:${name}`, label: name })),
+    Array.map((name): Phrase => ({
+      kind: PHRASE_KIND.sticker,
+      key: `sticker:${name}`,
+      label: name,
+    })),
   );
 
 const phrasesOf = ({ content, stickers }: PhraseSource): readonly Phrase[] =>

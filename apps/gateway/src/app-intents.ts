@@ -24,7 +24,6 @@ const LIMITED_INTENTS = [
   ApplicationFlags.GatewayMessageContentLimited,
 ] as const;
 
-/** @hime5 gateway.app.app-intents.gateway-intents */
 const GATEWAY_INTENTS: readonly number[] = [
   ApplicationFlags.GatewayGuildMembersLimited,
   ApplicationFlags.GatewayMessageContentLimited,
@@ -54,18 +53,19 @@ const hasFlag = (flags: number, flag: number): boolean =>
 const limitedFlags = (wanted: (flag: number) => boolean): number =>
   Number.sumAll(pipe(LIMITED_INTENTS, Array.filter(wanted)));
 
-const botRequest = (build: (url: string) => HttpClientRequest.HttpClientRequest): BotCall =>
-  Effect.gen(function* call() {
-    const token = yield* Config.Redacted(BOT_TOKEN_ENV);
-    const authorization = { Authorization: `Bot ${Redacted.value(token)}` };
-    const response = yield* HttpClient.execute(
-      build(APPLICATION_URL).pipe(HttpClientRequest.setHeaders(authorization)),
-    );
-    const { flags } = yield* HttpClientResponse.filterStatusOk(response).pipe(
-      Effect.flatMap(HttpClientResponse.schemaBodyJson(Application)),
-    );
-    return flags ?? NO_FLAGS;
-  });
+const botRequest = Effect.fn(function* botRequest(
+  build: (url: string) => HttpClientRequest.HttpClientRequest,
+) {
+  const token = yield* Config.Redacted(BOT_TOKEN_ENV);
+  const authorization = { Authorization: `Bot ${Redacted.value(token)}` };
+  const response = yield* HttpClient.execute(
+    build(APPLICATION_URL).pipe(HttpClientRequest.setHeaders(authorization)),
+  );
+  const { flags } = yield* HttpClientResponse.filterStatusOk(response).pipe(
+    Effect.flatMap(HttpClientResponse.schemaBodyJson(Application)),
+  );
+  return flags ?? NO_FLAGS;
+});
 
 const setIntents = (wanted: (flag: number, current: number) => boolean): BotCall =>
   botRequest(HttpClientRequest.get).pipe(

@@ -2,7 +2,7 @@ export { accessOf, columnsOf } from "./bot-access.server.ts";
 export { listChannelsOf } from "./channel-listing.server.ts";
 export type { ChannelListing, ChannelSync } from "./channel-listing.server.ts";
 export { refreshConsented, refreshIngest, refreshPendingIngest } from "./consent-scope.server.ts";
-export { enqueue, enqueueCatchUps, enqueueMigration } from "./enqueue.server.ts";
+export { enqueue, enqueueCatchUps } from "./enqueue.server.ts";
 export {
   forgetGuild,
   guildLimit,

@@ -1,7 +1,9 @@
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
+
 import { Chatter, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS, MIRU } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { campThread } from "./camp-thread.ts";
 import { scattered } from "./scattered.ts";
@@ -13,7 +15,7 @@ const TIME = "今日 21:00";
 const GUIDE = "あの話どこだっけ…？";
 
 /** @stability experimental */
-export const whyChapter = (html: Drawing<never>): Shown<never> => {
+export const whyChapter = (html: Html.H<never>): View.Content<never> => {
   const pane = showpiecePane(html);
   return ChapterSection(html, { id: "why", pane }, [
     OpeningPost(html, {

@@ -1,9 +1,11 @@
 import { plain, verbatim } from "@r_masseater/plover";
 import { Heading, Link, Main, Text } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { NoProps, Panel } from "#/ui/index.ts";
-import type { Drawing, Shown, TextPage } from "#/ui/index.ts";
+import type { TextPage } from "#/ui/index.ts";
 
 /** @hime5 site.legal.legal-page.contact */
 const CONTACT = "本サービスに関するお問い合わせは、GitHub の Issues にて受け付ける。";
@@ -16,7 +18,7 @@ const ISSUES_URL = "https://github.com/masseater/masseater.dev/issues";
  */
 export type Section = Readonly<{ heading: string; paragraphs: readonly string[] }>;
 
-const panelOf = (html: Drawing<never>, { heading, paragraphs }: Section): Shown<never> =>
+const panelOf = (html: Html.H<never>, { heading, paragraphs }: Section): View.Content<never> =>
   Panel(
     html,
     verbatim(heading),
@@ -40,7 +42,7 @@ export const legalPage = <const Name extends string>(
   }>,
 ): TextPage<Name> =>
   plain(name, NoProps, (html) => {
-    const contact = Link(html, { href: ISSUES_URL }).children(verbatim(CONTACT));
+    const contact = Link(html, { href: ISSUES_URL, external: true }).children(verbatim(CONTACT));
     const panels = pipe(
       sections,
       Arr.map((section) => panelOf(html, section)),

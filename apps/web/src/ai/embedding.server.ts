@@ -12,8 +12,8 @@ import type { Quantized } from "./vector.ts";
 const EMBED_MODEL = "@cf/baai/bge-m3";
 /** @hime5 web.shared.ai.embedding-server.neurons-per-million-tokens */
 const NEURONS_PER_MILLION_TOKENS = 1075;
-/** @hime5 web.shared.ai.embedding-server.million */
-const MILLION = 1_000_000;
+/** @hime5 web.shared.ai.embedding-server.priced-tokens */
+const PRICED_TOKENS = 1_000_000;
 /** @hime5 web.shared.ai.embedding-server.max-chars */
 const MAX_CHARS = 4000;
 /** @hime5 web.shared.ai.embedding-server.special-tokens */
@@ -51,7 +51,7 @@ const estimateNeurons = (texts: Array.NonEmptyReadonlyArray<string>): number =>
     ) +
       SPECIAL_TOKENS) *
     NEURONS_PER_MILLION_TOKENS) /
-  MILLION;
+  PRICED_TOKENS;
 
 const hasDimensions = (vectors: readonly (readonly number[])[]): boolean =>
   pipe(

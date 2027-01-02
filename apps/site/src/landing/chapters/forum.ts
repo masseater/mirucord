@@ -13,13 +13,14 @@ import {
   VisuallyHidden,
 } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { reading } from "#/landing/acts/index.ts";
 import { story } from "#/landing/channels.ts";
 import { AuthorName, Chatter, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS, MIRU } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.landing.chapters.forum.time */
 const TIME = "今日 21:01";
@@ -63,7 +64,7 @@ const POSTS = [
 
 type Post = (typeof POSTS)[number];
 
-const repliesOf = (html: Drawing<never>, { replies, ago }: Post): Shown<never> => {
+const repliesOf = (html: Html.H<never>, { replies, ago }: Post): View.Content<never> => {
   const count = Cluster(html.span, { gap: "xs" }).children(
     html.span.attr("aria-hidden", "true").children(verbatim("💬")),
     VisuallyHidden(html.span).children(verbatim("返信")),
@@ -76,8 +77,8 @@ const repliesOf = (html: Drawing<never>, { replies, ago }: Post): Shown<never> =
 };
 
 const postOf =
-  (html: Drawing<never>) =>
-  (post: Post): Shown<never> => {
+  (html: Html.H<never>) =>
+  (post: Post): View.Content<never> => {
     const { tags, title, member, preview, readAt } = post;
     const during = story.held("forum", { from: readAt, to: readAt + READ_SPAN });
     const mark = Overlay(Badge(html.span, { tone: "lavenderDeep" }), { at: "top-end" });
@@ -99,7 +100,7 @@ const postOf =
     );
   };
 
-const posts = (html: Drawing<never>): Shown<never> => {
+const posts = (html: Html.H<never>): View.Content<never> => {
   const rows = pipe(POSTS, Arr.map(postOf(html)));
   const list = List(html.ul, { gap: "sm" }).children(...rows);
   return ChatAttachment(html.div, { width: "lg" }).children(
@@ -109,7 +110,7 @@ const posts = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const forumChapter = (html: Drawing<never>): Shown<never> =>
+export const forumChapter = (html: Html.H<never>): View.Content<never> =>
   ChapterSection(html, { id: "forum" }, [
     OpeningPost(html, {
       time: TIME,

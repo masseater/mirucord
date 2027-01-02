@@ -1,7 +1,8 @@
 import { Badge, tones } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { ChannelIngest, GuildIngest } from "#/contract/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { messages } from "./messages.ts";
 
@@ -19,6 +20,6 @@ const TONE = {
 
 /** @stability experimental */
 export const IngestBadge = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   ingest: ChannelIngest | GuildIngest,
-): Shown<Msg> => Badge(html.span, { tone: TONE[ingest] }).children(messages.text(ingest));
+): View.Content<Msg> => Badge(html.span, { tone: TONE[ingest] }).children(messages.text(ingest));

@@ -5,8 +5,8 @@ Claude のような AI アプリから、自分が入っている Discord サー
 
 ## 公開先
 
-- Web: https://mirucord.masseater.dev
-- MCP サーバー: https://mirucord.masseater.dev/mcp
+- Web: <https://mirucord.masseater.dev>
+- MCP サーバー: <https://mirucord.masseater.dev/mcp>
 
 いまは無料で、入れられるのは先着 80 サーバーまでである。
 
@@ -17,8 +17,8 @@ Claude のような AI アプリから、自分が入っている Discord サー
 
 ### サーバーに入れる
 
-サーバーの管理者が https://mirucord.masseater.dev を開き、招待ボタンから Bot をサーバーに入れる。
-続けて https://mirucord.masseater.dev/dashboard に Discord でログインし、サーバーの取り込みに同意する。
+サーバーの管理者が <https://mirucord.masseater.dev> を開き、招待ボタンから Bot をサーバーに入れる。
+続けて <https://mirucord.masseater.dev/dashboard> に Discord でログインし、サーバーの取り込みに同意する。
 
 ### AI アプリにつなぐ
 

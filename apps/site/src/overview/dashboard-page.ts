@@ -14,7 +14,7 @@ import { landingOf } from "./sign-in-landing.ts";
 /** @stability experimental */
 export const DashboardPage = Html.component({
   name: "DashboardPage",
-  props: Schema.Struct({ from: Schema.Literals(["signIn", "elsewhere"]) }),
+  props: Schema.Struct({ justSignedIn: Schema.Boolean }),
   model: NoModel,
   message: Schema.Never,
   queries: { dashboard: { query: ReadDashboard, args: () => ({}) } },
@@ -23,7 +23,10 @@ export const DashboardPage = Html.component({
   update: (step) => step.model,
   view: (html) => {
     const body = shown(html, html.queries.dashboard, (dashboard) => {
-      const redirects = landingRedirects(html, landingOf({ dashboard, from: html.props.from }));
+      const redirects = landingRedirects(
+        html,
+        landingOf({ dashboard, justSignedIn: html.props.justSignedIn }),
+      );
       const view = Stack(html.div, { gap: "lg" }).children(...dashboardView(html, dashboard));
       return html.div.children(...redirects, view);
     });

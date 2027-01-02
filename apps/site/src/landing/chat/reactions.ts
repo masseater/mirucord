@@ -1,8 +1,8 @@
 import { verbatim } from "@r_masseater/plover";
 import { ChatReaction, ChatReactions, Text, VisuallyHidden } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
-
-import type { Drawing, Shown } from "#/ui/index.ts";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 /** @hime5 site.landing.chat.reactions.reaction */
 export type Reaction = Readonly<{ emoji: string; count: string; mine?: boolean }>;
@@ -21,8 +21,8 @@ const countOf = ({ count, mine }: Reaction): string =>
   Arr.join([count, ...Arr.filter([MINE_MARK], () => mine === true)], " ");
 
 const reactionOf =
-  (html: Drawing<never>) =>
-  (item: Reaction): Shown<never> => {
+  (html: Html.H<never>) =>
+  (item: Reaction): View.Content<never> => {
     const spoken = verbatim(spokenOf(item));
     const count = verbatim(countOf(item));
     return ChatReaction(html.li, { mine: item.mine === true }).children(
@@ -34,9 +34,9 @@ const reactionOf =
 
 /** @stability experimental */
 export const Reactions = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   items: readonly Reaction[],
-): readonly Shown<never>[] =>
+): readonly View.Content<never>[] =>
   pipe(
     Arr.liftPredicate(Arr.isReadonlyArrayNonEmpty)(items),
     Arr.map((found) => {

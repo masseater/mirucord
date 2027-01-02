@@ -1,5 +1,5 @@
 {
-  "digest": "630f59d2938ed5d659a49cb95f86e90811afb9d83507b642f41258f21dd1c8d5",
+  "digest": "3c0982d2c11981418e574f50a7974200d9d8808fe2735b47df036addc3b88b0f",
   "files": [
     "../../libs/shared/util-site/src/brand.ts",
     "../../libs/shared/util-site/src/index.ts",
@@ -14,8 +14,7 @@
     "src/landing/acts/fragment-parts.ts",
     "src/landing/acts/fragments.ts",
     "src/landing/members.ts",
-    "src/landing/places.ts",
-    "src/theme.ts"
+    "src/landing/places.ts"
   ],
   "images": { "/src/brand/cutin-miru.svg": "src/brand/cutin-miru.svg" },
   "css": [

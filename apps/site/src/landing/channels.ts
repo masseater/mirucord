@@ -1,5 +1,4 @@
 import { storyline } from "@r_masseater/plover/ui";
-import { SELF_HOST_PATH, TECH_PATH } from "@repo/shared-util-site";
 
 import type { SettingsChannel } from "#/contract/index.ts";
 
@@ -21,9 +20,6 @@ export interface Channel {
   readonly kind: SettingsChannel["kind"];
 }
 
-/** @hime5 site.landing.channels.topic */
-export const TOP_TOPIC = "Discord の思い出さがし";
-
 /** @hime5 site.landing.channels.channels */
 export const CHANNELS = {
   top: { id: "top", name: "ざつだん", kind: "text" },
@@ -35,9 +31,3 @@ export const CHANNELS = {
   safety: { id: "safety", name: "あんしん", kind: "text" },
   faq: { id: "faq", name: "よくある質問", kind: "text" },
 } as const satisfies Readonly<Record<Chapter, Channel>>;
-
-/** @hime5 site.landing.channels.guides */
-export const GUIDES = [
-  { href: TECH_PATH, name: "技術の話", kind: "text" },
-  { href: SELF_HOST_PATH, name: "セルフホスト", kind: "text" },
-] as const;

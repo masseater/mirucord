@@ -1,10 +1,10 @@
 import { Cluster, Text } from "@r_masseater/plover/ui";
 import { MCP_URL } from "@repo/shared-util-site";
+import type { Html } from "effect/ui/html";
 
 import type { GuildSettings } from "#/contract/index.ts";
 import type { Drawn } from "#/dashboard-api/index.ts";
 import { CopyBlock, dateText, Panel } from "#/ui/index.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import { ingestPanel } from "./ingest-panel.ts";
 import { messages } from "./messages.ts";
@@ -14,7 +14,7 @@ const { text } = messages;
 
 /** @stability experimental */
 export const grantedPanels = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   settings: GuildSettings,
   grantedAt: number,
 ): readonly Drawn<never>[] => {

@@ -7,13 +7,12 @@ registry: https://npm.flatt.tech/
 catalogMode: prefer
 
 catalog:
-  "@r_masseater/plover": 0.12.4
-  "@r_masseater/cloudflare-site": 0.7.5
-  miniflare: 5.20261217.1
+  "@r_masseater/plover": 0.16.3
+  "@r_masseater/cloudflare-site": 0.8.2
   playwright-core: 1.66.1
-  "@r_masseater/kelvorin": 0.3.2
-  "@r_masseater/msch": 0.221.0
-  "@r_masseater/workers-otel": 0.23.2
+  "@r_masseater/kelvorin": 0.4.2
+  "@r_masseater/msch": 0.226.2
+  "@r_masseater/workers-otel": 0.25.1
   "@cloudflare/workers-types": 5.20261227.1
   "@effect/platform-node": 4.2.3
   "@types/node": 26.6.12
@@ -31,7 +30,7 @@ catalog:
   js-base64: 3.9.11
   type-fest: 6.0.3
   dfx: 1.1.2
-  lucide: 1.96.0
+  lucide: 1.97.0
   ml-kmeans: 7.0.1
   "@better-auth/drizzle-adapter": 1.7.32
   "@openfeature/core": 1.12.0
@@ -44,7 +43,8 @@ catalog:
   "@expo-google-fonts/zen-kaku-gothic-new": 0.4.2
 catalogs:
   stack:
-    "@r_masseater/workers-tracing": 0.25.1
+    "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
+    "@r_masseater/workers-tracing": 0.25.2
     "@effect/sql-d1": 4.2.3
     "@effect/sql-sqlite-do": 4.2.3
     "@effect/tsgo": 0.81.1
@@ -60,7 +60,7 @@ catalogs:
     effect: 4.2.3
     fallow: 4.1.0
     fallow-type-aware: 4.1.0
-    tsrs: 7.1.0
+    tsrs: 7.1.2
     typescript: 7.1.2
     vite-plus: 1.12.0
 overrides:
@@ -70,6 +70,8 @@ overrides:
   glob@>=9.2.0 <15.0.14: ^15.0.14 # exit: unused
   ws@>=8.0.0 <8.23.4: ^8.23.4 # exit: unused
 permissions:
+  modern-web-guidance:
+    skills: true
   "@r_masseater/kelvorin":
     skills: true
   "@r_masseater/msch":
@@ -111,5 +113,6 @@ minimumReleaseAgeExclude:
   - "@tsrs/*"
   - "@vitest/*"
 patchedDependencies:
+  "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
   "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
-  ml-kmeans@7.0.1: patches/ml-kmeans@7.0.1.patch # exit: npm:ml-kmeans@>7.0.1
+  "ml-kmeans@>=7.0.1 <8": patches/ml-kmeans@7.0.1.patch # exit: npm:ml-kmeans@>7.0.1

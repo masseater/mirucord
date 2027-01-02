@@ -1,5 +1,6 @@
 import { Array, pipe } from "effect";
 
+import { isGuildAwaiting, isGuildWithdrawing } from "#/contract/index.ts";
 import type { ManagedGuild, ReadyDashboard } from "#/contract/index.ts";
 
 /** @hime5 site.overview.next-steps.consent-step */
@@ -20,14 +21,11 @@ const canSearch = ({ guilds, readable }: ReadyDashboard): boolean =>
   (readable.status === "ready" && Array.isReadonlyArrayNonEmpty(readable.guilds)) ||
   pipe(
     guilds,
-    Array.some(({ ingest }) => ingest !== "withdrawing"),
+    Array.some((guild) => !isGuildWithdrawing(guild)),
   );
 
 const consentStepOf = (dashboard: ReadyDashboard): ConsentStep => {
-  const awaiting = pipe(
-    dashboard.guilds,
-    Array.filter(({ ingest }) => ingest === "awaiting"),
-  );
+  const awaiting = pipe(dashboard.guilds, Array.filter(isGuildAwaiting));
   if (Array.isReadonlyArrayNonEmpty(awaiting)) {
     return { status: "awaiting", guilds: awaiting };
   }

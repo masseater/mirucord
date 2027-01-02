@@ -65,8 +65,7 @@ const attachActiveSampling = <Success, Failure, Requirements>(
       ),
   });
 
-/** @hime5 web.shared.observability.index-server.base-run */
-const baseRun = runner(databaseLayer);
+export const baseRun: Run<Database> = runner(databaseLayer);
 
 export const runTraced: Run<Database> = (effect) => pipe(effect, attachActiveSampling, baseRun);
 
@@ -75,23 +74,25 @@ export const tracedWith = <Services>(services: Layer.Layer<Services>): Run<Datab
   return (effect) => pipe(effect, attachActiveSampling, runWith);
 };
 
-const sampled = <Value>(
-  labels: Omit<Parameters<typeof withTailSampling>[0], "service">,
-  effect: Effect.Effect<Value, never, Database>,
-): Promise<Value> =>
-  Effect.gen(function* sampledRun() {
+const sampledRun = Effect.fn(
+  function* sampledRun<Value>(
+    _labels: Omit<Parameters<typeof withTailSampling>[0], "service">,
+    effect: Effect.Effect<Value, never, Database>,
+  ) {
     const buffer = yield* CurrentTailSampleBuffer;
     const loggers = yield* References.CurrentLoggers;
     return yield* Effect.promise(() =>
       activeSampling.run({ buffer, loggers }, () => runTraced(effect)),
     );
-  }).pipe(withTailSampling({ service: WORKER_SERVICE, ...labels }), baseRun);
+  },
+  (run, labels) => withTailSampling({ service: WORKER_SERVICE, ...labels })(run),
+);
 
-export const runSampledRequest = (
+export const sampledRequest = (
   request: Request,
   respond: Effect.Effect<Response, never, Database>,
-): Promise<Response> =>
-  sampled(
+): Effect.Effect<Response> =>
+  sampledRun(
     {
       method: request.method,
       route: new URL(request.url).pathname,
@@ -100,11 +101,11 @@ export const runSampledRequest = (
     respond,
   );
 
-export const runSampledCall = <Value>(
+export const sampledCall = <Value>(
   { method, caller }: Readonly<{ method: string; caller: Headers }>,
   effect: Effect.Effect<Value, never, Database>,
-): Promise<Value> =>
-  sampled(
+): Effect.Effect<Value> =>
+  sampledRun(
     {
       method: "RPC",
       route: method,

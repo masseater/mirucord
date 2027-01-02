@@ -70,43 +70,44 @@ const idsOf = (channels: readonly DiscordChannel[]): readonly string[] =>
     Array.map(({ id }) => id),
   );
 
-export const listChannelsOf = (view: BotView): Effect.Effect<ChannelListing, DiscordRequestError> =>
-  Effect.gen(function* listChannels() {
-    const [channels, active, readableIn] = yield* Effect.all(
-      [
-        listGuildChannels(view.discordGuild.id),
-        listActiveThreads(view.discordGuild.id),
-        botReader(view),
-      ],
-      { concurrency: 1 },
-    );
-    const readableParents = readableIn(channels).readable;
-    const allParents = idsOf(
-      pipe(
-        channels,
-        Array.filter(({ type }) => THREAD_PARENT_TYPES.has(type)),
-      ),
-    );
-    const parents = pipe(
-      allParents,
-      Array.filter((id) => readableParents.has(id)),
-    );
-    const hiddenParents = pipe(
-      allParents,
-      Array.filter((id) => !readableParents.has(id)),
-    );
-    const listings = yield* Effect.forEach(parents, listArchived, { concurrency: 1 });
-    const archived = archivedThreadsOf(listings);
-    const everything = [...channels, ...active, ...archived];
-    const access = readableIn(everything);
-    return {
-      stored: pipe(
-        everything,
-        Array.filter(({ type }) => STORED_TYPES.has(type)),
-      ),
-      readable: [...access.readable],
-      postable: [...access.postable],
-      archived: idsOf(archived),
-      unlisted: [...hiddenParents, ...unlistedParentsOf(listings)],
-    };
-  });
+export const listChannelsOf = Effect.fn(function* listChannelsOf(
+  view: BotView,
+): Effect.fn.Return<ChannelListing, DiscordRequestError> {
+  const [channels, active, readableIn] = yield* Effect.all(
+    [
+      listGuildChannels(view.discordGuild.id),
+      listActiveThreads(view.discordGuild.id),
+      botReader(view),
+    ],
+    { concurrency: 1 },
+  );
+  const readableParents = readableIn(channels).readable;
+  const allParents = idsOf(
+    pipe(
+      channels,
+      Array.filter(({ type }) => THREAD_PARENT_TYPES.has(type)),
+    ),
+  );
+  const parents = pipe(
+    allParents,
+    Array.filter((id) => readableParents.has(id)),
+  );
+  const hiddenParents = pipe(
+    allParents,
+    Array.filter((id) => !readableParents.has(id)),
+  );
+  const listings = yield* Effect.forEach(parents, listArchived, { concurrency: 1 });
+  const archived = archivedThreadsOf(listings);
+  const everything = [...channels, ...active, ...archived];
+  const access = readableIn(everything);
+  return {
+    stored: pipe(
+      everything,
+      Array.filter(({ type }) => STORED_TYPES.has(type)),
+    ),
+    readable: [...access.readable],
+    postable: [...access.postable],
+    archived: idsOf(archived),
+    unlisted: [...hiddenParents, ...unlistedParentsOf(listings)],
+  };
+});

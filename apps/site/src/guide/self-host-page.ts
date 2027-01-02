@@ -171,7 +171,6 @@ const SECTIONS: readonly GuideSection[] = [
 ];
 
 /**
- * @hime5 site.guide.self-host-page.page
  * @stability experimental
  */
 export const SelfHostPage = guidePage("SelfHostPage", {

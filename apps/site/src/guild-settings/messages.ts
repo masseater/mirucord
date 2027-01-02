@@ -29,7 +29,6 @@ export const messages = defineMessages({
     noPosts: { ja: "投稿はありません" },
     notice: { ja: "お知らせを投稿するチャンネル" },
     consent: { ja: "取り込みに同意する" },
-    consentFailed: { ja: "保存できませんでした" },
     invalidNotice: { ja: "このチャンネルには投稿できません" },
     stillWithdrawing: { ja: "削除が終わるまで同意できません" },
     noticeForbidden: { ja: `${MASCOT_NAME}はこのチャンネルに投稿できません` },
@@ -38,9 +37,7 @@ export const messages = defineMessages({
     irreversible: { ja: "元に戻せません" },
     revoke: { ja: "同意を取り消す" },
     revokeConfirm: { ja: "同意を取り消してデータを削除する" },
-    revokeFailed: { ja: "取り消せませんでした" },
     purge: { ja: "今すぐ削除" },
-    purgeFailed: { ja: "削除できませんでした" },
     notPaused: { ja: "取り込みを再開したので削除しませんでした" },
   },
 });

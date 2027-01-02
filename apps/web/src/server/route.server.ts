@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { Array as Arr, Effect, Option, pipe, String as Str } from "effect";
 
 import { getAuth } from "#/auth/index.server";
-import { runTraced } from "#/observability/index.server";
+import type { Database } from "#/db/index.server";
 
 import { serveApi } from "./api.server.ts";
 import { serveMcp } from "./mcp.server.ts";
@@ -18,24 +18,20 @@ const AUTH_PREFIX = "/api/auth/";
 /** @hime5 web.app.server.well-known-prefix */
 const WELL_KNOWN_PREFIX = "/.well-known/";
 
-const unlessRejected = (
-  rejection: Effect.Effect<Option.Option<Response>>,
-  next: () => Response | Promise<Response>,
-): Promise<Response> => {
-  const respond = Option.match({
-    onSome: Effect.succeed<Response>,
-    onNone: () => Effect.promise(() => Promise.resolve(next())),
-  });
-  return runTraced(rejection.pipe(Effect.flatMap(respond)));
-};
+/** @hime5 web.server.served */
+type Served = Effect.Effect<Response, never, Database>;
+
+const unlessRejected = (rejection: Effect.Effect<Option.Option<Response>>, next: Served): Served =>
+  rejection.pipe(
+    Effect.flatMap(Option.match({ onSome: Effect.succeed<Response>, onNone: () => next })),
+  );
 
 /** @hime5 web.server.serve */
-type Serve = (request: Request) => Response | Promise<Response>;
+type Serve = (request: Request) => Served;
 
-const serveAuth: Serve = (request) =>
-  unlessRejected(authRejection(request), () => serveApi(request));
+const serveAuth: Serve = (request) => unlessRejected(authRejection(request), serveApi(request));
 
-const describeAuth: Serve = (request) => getAuth().handler(request);
+const describeAuth: Serve = (request) => Effect.promise(() => getAuth().handler(request));
 
 /** @hime5 web.app.server.prefixed-routes */
 const PREFIXED_ROUTES: readonly (readonly [string, Serve])[] = [
@@ -47,13 +43,13 @@ const PREFIXED_ROUTES: readonly (readonly [string, Serve])[] = [
 export const route: Serve = (request) => {
   const { pathname } = new URL(request.url);
   if (pathname === MCP_PATH) {
-    return unlessRejected(mcpRejection(request), () => serveMcp(request));
+    return unlessRejected(mcpRejection(request), serveMcp(request));
   }
   return pipe(
     PREFIXED_ROUTES,
     Arr.findFirst(([prefix]) => Str.startsWith(prefix)(pathname)),
     Option.match({
-      onNone: () => env.SITE.fetch(request),
+      onNone: () => Effect.promise(() => env.SITE.fetch(request)),
       onSome: ([, serve]) => serve(request),
     }),
   );

@@ -11,9 +11,9 @@ import {
   VisuallyHidden,
 } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { ChevronDown, ChevronRight } from "lucide";
-
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { sidebarRows } from "./sidebar-row.ts";
 import { CATEGORIES, JUMP_ROWS } from "./sidebar-rows.ts";
@@ -29,8 +29,8 @@ const JUMP = verbatim("チャンネルへ移動");
 const FOLDED = "(たたまれています)";
 
 const groupOf =
-  (html: Drawing<never>) =>
-  ({ name, rows }: Category): Shown<never> => {
+  (html: Html.H<never>) =>
+  ({ name, rows }: Category): View.Content<never> => {
     const label = SidebarGroupLabel(html.p);
     if (Arr.isReadonlyArrayEmpty(rows)) {
       const folded = VisuallyHidden(html.span).children(verbatim(FOLDED));
@@ -43,7 +43,7 @@ const groupOf =
   };
 
 /** @stability experimental */
-export const sidebar = (html: Drawing<never>): Shown<never> => {
+export const sidebar = (html: Html.H<never>): View.Content<never> => {
   const groups = pipe(CATEGORIES, Arr.map(groupOf(html)));
   return SidebarPanel(html.nav)
     .attr("aria-label", LABEL)
@@ -54,7 +54,7 @@ export const sidebar = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const jumpBar = (html: Drawing<never>): Shown<never> =>
+export const jumpBar = (html: Html.H<never>): View.Content<never> =>
   Visible(html.nav, { until: "md" })
     .attr("aria-label", JUMP)
     .children(Rail(html.ul, { item: "fit" }).children(...sidebarRows(html, JUMP_ROWS)));

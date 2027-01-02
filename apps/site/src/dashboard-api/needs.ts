@@ -2,7 +2,7 @@ import type { Router, View } from "effect/ui";
 
 import type { DisconnectApp } from "./disconnect-app.ts";
 import type { EraseMessages } from "./erase-messages.ts";
-import type { LinkedAccountNeeds } from "./linked-account-needs.ts";
+import type { LinkedAccountNeeds } from "./linked-accounts/index.ts";
 import type { PurgeChannel } from "./purge-channel.ts";
 import type { ReadForumPosts } from "./read-forum-posts.ts";
 import type { RevokeConsent } from "./revoke-consent.ts";

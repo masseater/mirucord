@@ -2,7 +2,16 @@ import { setupNetwork } from "@msw/cloudflare";
 import { applyD1Migrations } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { RouteBases } from "discord-api-types/v10";
-import { Array, Duration, Option, pipe, String as Str } from "effect";
+import {
+  Array as Arr,
+  Duration,
+  Effect,
+  Option,
+  Predicate,
+  Schema,
+  pipe,
+  String as Str,
+} from "effect";
 import { http, HttpResponse } from "msw";
 import type { JsonBodyType } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vite-plus/test";
@@ -24,9 +33,6 @@ declare module "vite-plus/test" {
 /** @hime5 web.vitest-setup.discord-reply */
 type DiscordReply = Readonly<{ body: JsonBodyType; status: number }>;
 
-/** @hime5 web.vitest-setup.discord-replies */
-const discordReplies = new Map<string, DiscordReply>();
-
 /** @hime5 web.vitest-setup.discord-api-path */
 const DISCORD_API_PATH = new URL(RouteBases.api).pathname;
 
@@ -39,81 +45,95 @@ const NOT_FOUND = 404;
 /** @hime5 web.vitest-setup.unknown */
 const UNKNOWN = { message: "Unknown" };
 
-/** @hime5 web.vitest-setup.discord-network */
-const discordNetwork = setupNetwork();
-
 const routeOf = (url: string): string =>
   pipe(new URL(url).pathname, Str.slice(DISCORD_API_PATH.length));
 
-const storedReply = (url: string): Option.Option<DiscordReply> =>
-  Option.fromUndefinedOr(discordReplies.get(routeOf(url)));
+const responseOf: (reply: Option.Option<DiscordReply>) => Response = Option.match({
+  onNone: () => HttpResponse.json(UNKNOWN, { status: NOT_FOUND }),
+  onSome: ({ body, status }) => HttpResponse.json(body, { status }),
+});
 
-const replyOf = (url: string): Response =>
-  Option.match(storedReply(url), {
-    onNone: () => HttpResponse.json(UNKNOWN, { status: NOT_FOUND }),
-    onSome: ({ body, status }) => HttpResponse.json(body, { status }),
-  });
+/** @hime5 web.vitest-setup.discord-stand-in */
+type DiscordStandIn = Readonly<{ double: DiscordDouble; clear: () => void; stop: () => void }>;
 
-const answering = (route: string, reply: DiscordReply): void => {
-  if (Array.isReadonlyArrayEmpty(discordNetwork.listHandlers())) {
-    discordNetwork.enable();
-    discordNetwork.use(http.get(`${RouteBases.api}/*`, ({ request }) => replyOf(request.url)));
-  }
-  discordReplies.set(route, reply);
+const makeDiscord = (): DiscordStandIn => {
+  const replies = new Map<string, DiscordReply>();
+  const storedReply = (url: string): Option.Option<DiscordReply> =>
+    Option.fromUndefinedOr(replies.get(routeOf(url)));
+  const network = setupNetwork();
+  const isIdle = (): boolean => Arr.isReadonlyArrayEmpty(network.listHandlers());
+  const answer = (route: string, reply: DiscordReply): void => {
+    if (isIdle()) {
+      network.enable();
+      const respond = http.get(`${RouteBases.api}/*`, ({ request }) =>
+        responseOf(storedReply(request.url)),
+      );
+      network.use(respond);
+    }
+    replies.set(route, reply);
+  };
+  return {
+    double: {
+      reply: (route, body): void => {
+        answer(route, { body, status: OK });
+      },
+      refuse: (route, status): void => {
+        answer(route, { body: UNKNOWN, status });
+      },
+    },
+    clear: (): void => {
+      replies.clear();
+    },
+    stop: (): void => {
+      if (!isIdle()) {
+        network.disable();
+      }
+    },
+  };
 };
 
 /** @hime5 web.vitest-setup.discord */
-const discord: DiscordDouble = {
-  reply: (route, body) => {
-    answering(route, { body, status: OK });
-  },
-  refuse: (route, status) => {
-    answering(route, { body: UNKNOWN, status });
-  },
-};
-
-const isD1Binding = (input: unknown): input is D1Database =>
-  typeof input === "object" && input !== null && "prepare" in input && "batch" in input;
-
-const stubMasterKey = (): void => {
-  vi.spyOn(env.MASTER_KEY, "get").mockResolvedValue("master-key-for-tests");
-};
+const discord = makeDiscord();
 
 /** @hime5 web.vitest-setup.alarm-lead */
 const ALARM_LEAD_MS = Duration.toMillis("1 hour");
 
-/** @hime5 web.vitest-setup.runtime-now */
 const runtimeNow = Date.now.bind(Date);
 
 const aheadOfAlarms = (): number => runtimeNow() + ALARM_LEAD_MS;
 
-const leaveAlarmsToTests = (): void => {
-  vi.spyOn(Date, "now").mockImplementation(aheadOfAlarms);
-};
+const stubPlatform = (): readonly MockInstance[] => [
+  vi.spyOn(env.MASTER_KEY, "get").mockResolvedValue("master-key-for-tests"),
+  vi.spyOn(Date, "now").mockImplementation(aheadOfAlarms),
+];
+
+/** @hime5 web.vitest-setup.test-database */
+const TestDatabase = Schema.declare((input): input is D1Database =>
+  Predicate.hasProperty(input, "prepare"),
+);
+
+/** @hime5 web.vitest-setup.migrated */
+const migrated = Effect.fromOption(Option.liftPredicate(Schema.is(TestDatabase))(env.DB)).pipe(
+  Effect.flatMap((database) =>
+    Effect.promise(() => applyD1Migrations(database, env.TEST_MIGRATIONS)),
+  ),
+);
 
 beforeAll(() => {
-  stubMasterKey();
-  leaveAlarmsToTests();
-  const binding: unknown = env.DB;
-  if (!isD1Binding(binding)) {
-    throw new TypeError("DB is not a D1 binding");
-  }
-  return applyD1Migrations(binding, env.TEST_MIGRATIONS);
+  stubPlatform();
+  return Effect.runPromise(migrated);
 });
 
 beforeEach((context) => {
-  stubMasterKey();
-  leaveAlarmsToTests();
-  Object.assign(context, { discord, workersAi: vi.spyOn(env.AI, "run") });
+  stubPlatform();
+  Object.assign(context, { discord: discord.double, workersAi: vi.spyOn(env.AI, "run") });
 });
 
 afterEach(() => {
-  discordReplies.clear();
+  discord.clear();
   vi.restoreAllMocks();
 });
 
 afterAll(() => {
-  if (!Array.isReadonlyArrayEmpty(discordNetwork.listHandlers())) {
-    discordNetwork.disable();
-  }
+  discord.stop();
 });

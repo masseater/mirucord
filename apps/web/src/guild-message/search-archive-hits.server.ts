@@ -1,10 +1,12 @@
 import { Array, Number, Option, Order, pipe, Record } from "effect";
 
-import type { ArchiveEntry, SearchHead } from "./search-files.server.ts";
-import { matchPostings } from "./search-query.ts";
-import type { SealedHits } from "./search-query.ts";
-import { rangeAt } from "./search-shard.ts";
-import type { PostingView } from "./search-shard.ts";
+import type {
+  ArchiveEntry,
+  SearchHead,
+  SealedHits,
+  PostingView,
+} from "./search-files/index.server.ts";
+import { matchPostings, rangeAt } from "./search-files/index.server.ts";
 
 /** @hime5 web.shared.guild-message.api.search-archive-hits-server.live-piece */
 type LivePiece = Readonly<{

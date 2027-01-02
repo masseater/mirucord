@@ -50,20 +50,19 @@ const ingestOfDataFirst = (scope: ConsentScope, row: IngestRow): ChannelIngest =
   return BACKFILL_INGEST[row.backfill];
 };
 
-const newestOfPosts = (posts: readonly IngestRow[]): string | null =>
+const newestOfPosts = (posts: readonly IngestRow[]): Option.Option<string> =>
   pipe(
     posts,
     Array.map(({ newest }) => Option.fromNullOr(newest)),
     Array.getSomes,
     Array.head,
-    Option.getOrNull,
   );
 
 const forumRowOfDataFirst = (
   forum: Pick<IngestRow, "botAccess">,
   posts: readonly IngestRow[],
 ): IngestRow => ({
-  newest: newestOfPosts(posts),
+  newest: Option.getOrNull(newestOfPosts(posts)),
   backfill: Boolean.match(
     Array.isReadonlyArrayNonEmpty(posts) &&
       pipe(

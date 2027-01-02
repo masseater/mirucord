@@ -1,20 +1,36 @@
 import { Array, Clock, Effect, Number, Option, pipe } from "effect";
 
 import { archivedHits } from "./search-archive-hits.server.ts";
-import { cachedBytes, withFileGate } from "./search-cache.server.ts";
-import type { FileGate, FileRead } from "./search-cache.server.ts";
-import { archiveKey, readHead, recentKey, shardKey } from "./search-files.server.ts";
-import type { SearchHead, SegmentEntry } from "./search-files.server.ts";
-import { loadPage, required } from "./search-page.server.ts";
-import type { MissingFile } from "./search-page.server.ts";
-import { decodeRecent, orderedHits } from "./search-query.ts";
-import type { RecentHits, SealedHits } from "./search-query.ts";
-import type { SealedEntry } from "./search-segment.ts";
-import { allViews, invalidOf, matched, readShardSet } from "./search-shard-set.server.ts";
-import type { ShardSet } from "./search-shard-set.server.ts";
+import {
+  cachedBytes,
+  withFileGate,
+  archiveKey,
+  readHead,
+  recentKey,
+  shardKey,
+  loadPage,
+  required,
+  decodeRecent,
+  orderedHits,
+  allViews,
+  invalidOf,
+  matched,
+  readShardSet,
+} from "./search-files/index.server.ts";
+import type {
+  FileGate,
+  FileRead,
+  SearchHead,
+  SegmentEntry,
+  MissingFile,
+  RecentHits,
+  SealedHits,
+  SealedEntry,
+  ShardSet,
+} from "./search-files/index.server.ts";
 
-/** @hime5 web.shared.guild-message.api.search-messages-server.none */
-const NONE = 0;
+/** @hime5 web.shared.guild-message.api.search-messages-server.nothing-read */
+const NOTHING_READ = 0;
 /** @hime5 web.shared.guild-message.api.search-messages-server.one-shard */
 const ONE_SHARD = 1;
 
@@ -164,7 +180,7 @@ const tallyOf = (
     pipe(
       reads,
       Array.map(({ bytes }) =>
-        Option.match(bytes, { onNone: () => NONE, onSome: (found) => found.byteLength }),
+        Option.match(bytes, { onNone: () => NOTHING_READ, onSome: (found) => found.byteLength }),
       ),
     ),
   ),
@@ -257,13 +273,13 @@ const searchOnce = (request: SearchRequest): Effect.Effect<SearchResult, Missing
   );
 
 const NO_STATS: SearchStats = {
-  segments: NONE,
-  filesRead: NONE,
-  filesCached: NONE,
-  bytesRead: NONE,
-  headMs: NONE,
-  indexMs: NONE,
-  bodyMs: NONE,
+  segments: NOTHING_READ,
+  filesRead: NOTHING_READ,
+  filesCached: NOTHING_READ,
+  bytesRead: NOTHING_READ,
+  headMs: NOTHING_READ,
+  indexMs: NOTHING_READ,
+  bodyMs: NOTHING_READ,
 };
 
 export const searchMessages = (request: SearchRequest): Effect.Effect<SearchResult> =>
@@ -273,7 +289,7 @@ export const searchMessages = (request: SearchRequest): Effect.Effect<SearchResu
     Effect.catchTag("MissingFile", ({ key }) =>
       Effect.logError("Search file is missing").pipe(
         Effect.annotateLogs({ key }),
-        Effect.as({ total: NONE, entries: [], stats: NO_STATS }),
+        Effect.as({ total: NOTHING_READ, entries: [], stats: NO_STATS }),
       ),
     ),
     Effect.tap(({ total, stats }) =>

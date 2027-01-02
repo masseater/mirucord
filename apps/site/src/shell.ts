@@ -8,11 +8,12 @@ import {
   TERMS_PATH,
 } from "@repo/shared-util-site";
 import { Match, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { messages } from "#/messages.ts";
 import { SiteRoute } from "#/routes.ts";
 import { Mascot } from "#/ui/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 const { text } = messages;
 
@@ -22,7 +23,7 @@ const BRAND_SIZE = 32;
 /** @hime5 site.shell.landing */
 const LANDING = "/";
 
-const brand = (html: Drawing<never>): Shown<never> => {
+const brand = (html: Html.H<never>): View.Content<never> => {
   const name = Text(html.span, { size: "lg", bold: true, display: true });
   const mascot = Mascot(html, { size: BRAND_SIZE });
   return Link(html, { href: LANDING, quiet: true }).children(
@@ -30,13 +31,13 @@ const brand = (html: Drawing<never>): Shown<never> => {
   );
 };
 
-const topBar = (html: Drawing<never>): Shown<never> => {
+const topBar = (html: Html.H<never>): View.Content<never> => {
   const dashboard = Link(html, { href: DASHBOARD_PATH, quiet: true }).children(text("dashboard"));
   const bar = Cluster(html.nav, { justify: "between", align: "center" });
   return Page(html.header, { width: "md" }).children(bar.children(brand(html), dashboard));
 };
 
-const footer = (html: Drawing<never>): Shown<never> => {
+const footer = (html: Html.H<never>): View.Content<never> => {
   const host = html.span.children(verbatim(SITE_HOST));
   const privacy = Link(html, { href: PRIVACY_PATH, quiet: true }).children(text("privacy"));
   const terms = Link(html, { href: TERMS_PATH, quiet: true }).children(text("terms"));
@@ -47,7 +48,6 @@ const footer = (html: Drawing<never>): Shown<never> => {
 };
 
 /**
- * @hime5 site.shell.shell
  * @stability experimental
  */
 export const shell = layout(SiteRoute, {

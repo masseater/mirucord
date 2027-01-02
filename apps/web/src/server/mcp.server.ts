@@ -28,14 +28,17 @@ const respond = (request: Request, discordUserId: Option.Option<string>): Effect
     onSome: (linked) => Effect.promise(() => answerMcp(buildServer)(linked, request)),
   });
 
-export const serveMcp = (request: Request): Promise<Response> =>
-  requireMcpAuth(
-    getAuth(),
-    (authorized, claims) =>
-      Option.fromNullishOr(claims.sub).pipe(
-        linkedDiscordUser,
-        Effect.flatMap((discordUserId) => respond(authorized, discordUserId)),
-        runTraced,
-      ),
-    { resource: MCP_URL },
-  )(request);
+export const serveMcp = (request: Request): Effect.Effect<Response> =>
+  Effect.promise(() => {
+    const serve = requireMcpAuth(
+      getAuth(),
+      (authorized, claims) =>
+        Option.fromNullishOr(claims.sub).pipe(
+          linkedDiscordUser,
+          Effect.flatMap((discordUserId) => respond(authorized, discordUserId)),
+          runTraced,
+        ),
+      { resource: MCP_URL },
+    );
+    return serve(request);
+  });

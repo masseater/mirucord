@@ -1,12 +1,13 @@
 import { verbatim } from "@r_masseater/plover";
 import { Act, ChatFigure, Cluster, Visible, Watched, watched } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { tallChips, tallDiagram, wideChips, wideDiagram } from "#/landing/acts/index.ts";
 import { story } from "#/landing/channels.ts";
 import { Chatter, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS, MIRU } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.landing.chapters.how.time */
 const TIME = "今日 21:01";
@@ -15,7 +16,7 @@ const LABEL = verbatim("みんなのサーバーの会話をミルが預かっ�
 /** @hime5 site.landing.chapters.how.question */
 const QUESTION = "AI に聞くと Discord の中まで見てくれるってこと？";
 
-const diagram = (html: Drawing<never>): Shown<never> => {
+const diagram = (html: Html.H<never>): View.Content<never> => {
   const wide = Visible(html.div, { from: "lg" }).children(
     Act(html.div, wideDiagram),
     Act(html.div, wideChips, { during: story.held("how", { from: 0, to: 1 }) }),
@@ -30,7 +31,7 @@ const diagram = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const howChapter = (html: Drawing<never>): Shown<never> =>
+export const howChapter = (html: Html.H<never>): View.Content<never> =>
   ChapterSection(html, { id: "how" }, [
     OpeningPost(html, {
       time: TIME,

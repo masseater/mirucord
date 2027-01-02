@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { Effect, Record } from "effect";
 
 import { getAuth } from "#/auth/index.server";
-import { receiveGatewayEvent } from "#/ingest-messages/index.server";
-import { runTraced } from "#/observability/index.server";
+import type { Database } from "#/db/index.server";
+import { receiveGatewayEvent } from "#/server/ingest-messages/index.server";
 
 /** @hime5 web.app.server.api-server.health-route */
 const HEALTH_ROUTE = "GET /api/health";
@@ -20,24 +20,22 @@ const health = (): Response =>
     deployedAt: env.VERSION.timestamp,
   });
 
-const receive = (request: Request): Promise<Response> =>
-  runTraced(
-    Effect.promise(() => request.text()).pipe(
-      Effect.flatMap((body) =>
-        receiveGatewayEvent({ body, headers: Record.fromEntries(request.headers) }),
-      ),
-      Effect.withSpan(GATEWAY_ROUTE),
+const receive = (request: Request): Effect.Effect<Response, never, Database> =>
+  Effect.promise(() => request.text()).pipe(
+    Effect.flatMap((body) =>
+      receiveGatewayEvent({ body, headers: Record.fromEntries(request.headers) }),
     ),
+    Effect.withSpan(GATEWAY_ROUTE),
   );
 
-export const serveApi = (request: Request): Response | Promise<Response> => {
+export const serveApi = (request: Request): Effect.Effect<Response, never, Database> => {
   const { pathname } = new URL(request.url);
   const route = `${request.method} ${pathname}`;
   if (route === HEALTH_ROUTE) {
-    return health();
+    return Effect.sync(health);
   }
   if (route === GATEWAY_ROUTE) {
     return receive(request);
   }
-  return getAuth().handler(request);
+  return Effect.promise(() => getAuth().handler(request));
 };

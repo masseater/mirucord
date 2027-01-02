@@ -23,19 +23,18 @@ const RETRY_BASE = "1 second";
 
 const encodeJob = Schema.encodeEffect(Schema.fromJsonString(gatewayJobSchema()));
 
-const signedRequest = (
+const signedRequest = Effect.fn(function* signedRequest(
   botToken: string,
   job: GatewayJob,
-): Effect.Effect<HttpClientRequest.HttpClientRequest> =>
-  Effect.gen(function* signRequest() {
-    const body = yield* encodeJob(job).pipe(Effect.orDie);
-    const sentAt = yield* DateTime.now;
-    const id = `${job.kind}-${jobKeyOf(job)}-${DateTime.toEpochMillis(sentAt)}`;
-    return HttpClientRequest.post(GATEWAY_ENDPOINT).pipe(
-      HttpClientRequest.setHeaders(signGatewayEvent({ botToken, id, sentAt, body })),
-      HttpClientRequest.bodyText(body, "application/json"),
-    );
-  });
+): Effect.fn.Return<HttpClientRequest.HttpClientRequest> {
+  const body = yield* encodeJob(job).pipe(Effect.orDie);
+  const sentAt = yield* DateTime.now;
+  const id = `${job.kind}-${jobKeyOf(job)}-${DateTime.toEpochMillis(sentAt)}`;
+  return HttpClientRequest.post(GATEWAY_ENDPOINT).pipe(
+    HttpClientRequest.setHeaders(signGatewayEvent({ botToken, id, sentAt, body })),
+    HttpClientRequest.bodyText(body, "application/json"),
+  );
+});
 
 const deliverOnce = (
   botToken: string,

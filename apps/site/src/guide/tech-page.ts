@@ -188,7 +188,6 @@ const SECTIONS: readonly GuideSection[] = [
 ];
 
 /**
- * @hime5 site.guide.tech-page.page
  * @stability experimental
  */
 export const TechPage = guidePage("TechPage", {

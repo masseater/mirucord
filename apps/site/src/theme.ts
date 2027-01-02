@@ -51,12 +51,15 @@ const LINK = { lightness: 0.78, chroma: 0.11, hue: 215 };
 /** @hime5 site.theme.online */
 const ONLINE = { lightness: 0.78, chroma: 0.13, hue: 165 };
 
+/** @hime5 site.theme.color-scheme */
+const COLOR_SCHEME = "dark";
+
 /**
  * @hime5 site.theme.theme
  * @stability experimental
  */
 export const theme = defineTheme({
-  colorScheme: "dark",
+  colorScheme: COLOR_SCHEME,
   dark: {
     background: { lightness: 0.3, chroma: 0.052, hue: 300 },
     foreground: FOREGROUND,

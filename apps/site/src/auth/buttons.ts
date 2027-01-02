@@ -24,8 +24,10 @@ const openLanding = Effect.sync(() => {
   globalThis.location.assign(LANDING);
 });
 
-const signInTo = (callbackURL: string | undefined): Effect.Effect<unknown, AttemptFailed> =>
-  attempt(() => authClient.signIn.social({ provider, callbackURL, fetchOptions }));
+const signInTo = (callbackURL: string | undefined): Effect.Effect<void, AttemptFailed> =>
+  attempt(() => authClient.signIn.social({ provider, callbackURL, fetchOptions })).pipe(
+    Effect.asVoid,
+  );
 
 /** @stability experimental */
 export const DiscordSignIn = leavingButton("DiscordSignIn", {
@@ -68,7 +70,7 @@ const linkConnections = attempt(() =>
     callbackURL: DASHBOARD_PATH,
     fetchOptions,
   }),
-);
+).pipe(Effect.asVoid);
 
 /** @stability experimental */
 export const LoadConnections = leavingButton("LoadConnections", {

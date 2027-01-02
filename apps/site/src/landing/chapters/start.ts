@@ -1,10 +1,10 @@
 import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { ReadInvite } from "#/dashboard-api/index.ts";
 import { Chatter, EventLine, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS, MIRU } from "#/landing/members.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import { startSteps } from "./start-steps.ts";
 
@@ -14,7 +14,7 @@ const TIME = "今日 21:03";
 const REGISTERED = "取り込みが終わったら使えた";
 
 /** @stability experimental */
-export const startChapter = (html: Drawing<never>): View.Content<never, ReadInvite> =>
+export const startChapter = (html: Html.H<never>): View.Content<never, ReadInvite> =>
   ChapterSection<ReadInvite>(html, { id: "start" }, [
     OpeningPost<ReadInvite>(html, {
       time: TIME,

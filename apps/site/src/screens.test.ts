@@ -8,7 +8,7 @@ import { eraseFrom, servedSiteLayer, visit } from "./site-under-test.fixture.ts"
 const SCREENS = [
   { at: "/", state: "signedOut", status: 200, shows: "ミルをサーバーに招待" },
   { at: "/dashboard", state: "signedOut", status: 200, shows: "Discord でログイン" },
-  { at: "/dashboard", state: "awaiting", status: 200, shows: "ゲーム部" },
+  { at: "/dashboard", state: "awaiting", status: 200, shows: "アプリに URL を登録" },
   { at: "/dashboard/700", state: "awaiting", status: 200, shows: "雑談" },
   { at: "/sign-in", state: "signedOut", status: 200, shows: "Discord でログイン" },
   { at: "/privacy", state: "signedOut", status: 200, shows: "プライバシーポリシー" },
@@ -32,7 +32,7 @@ layer(servedSiteLayer, { timeout: "5 minutes" })((it) => {
 
       expect(response.status).toBe(status);
 
-      const html = yield* Effect.promise(() => response.text());
+      const html = yield* response.text;
 
       expect(html).toContain(shows);
     }),

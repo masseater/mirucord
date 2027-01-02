@@ -1,6 +1,5 @@
 import { page, pages } from "@r_masseater/plover";
 import { Heading, Main, Text } from "@r_masseater/plover/ui";
-import { SERVICE_NAME, SITE_ORIGIN } from "@repo/shared-util-site";
 import { Option } from "effect";
 
 import { messages } from "#/messages.ts";
@@ -17,7 +16,6 @@ import {
   TermsPage,
 } from "#/screens.ts";
 import { shell } from "#/shell.ts";
-import { theme } from "#/theme.ts";
 
 const { text } = messages;
 
@@ -34,7 +32,7 @@ export const app = pages(SiteRoute, {
       }),
     }),
     Dashboard: page(DashboardPage, {
-      props: ({ search }) => ({ from: search.from ?? "elsewhere" }),
+      props: ({ search }) => ({ justSignedIn: search.from === "signIn" }),
       head: () => ({
         title: text("dashboard"),
         description: text("dashboardDescription"),
@@ -99,23 +97,5 @@ export const app = pages(SiteRoute, {
   },
   shell,
   i18n: messages,
-  theme,
-  site: { name: SERVICE_NAME },
   csp: { image: ["https://cdn.discordapp.com"] },
-  visibility: {
-    origin: SITE_ORIGIN,
-    image: "/icon-512.png",
-    indexed: false,
-    routes: [
-      "/",
-      "/dashboard",
-      "/dashboard/:guildId",
-      "/sign-in",
-      "/mcp/consent",
-      "/privacy",
-      "/terms",
-      "/self-host",
-      "/tech",
-    ],
-  },
 });

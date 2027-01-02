@@ -1,10 +1,10 @@
-import { Array, Effect, pipe } from "effect";
+import { Array, Effect, pipe, Option } from "effect";
 
 import { disconnectApp, listConnectedApps } from "#/auth/index.server";
 import type { Dashboard, DisconnectResult, EraseResult, GuildListing } from "#/contract";
 import type { Database } from "#/db/index.server";
 import { botInviteUrl } from "#/discord/index.server";
-import { readableGuilds } from "#/scope/index.server";
+import { isConsented, readableGuilds } from "#/scope/index.server";
 
 import { eraseOwnMessages } from "./erase-own-messages.server.ts";
 import { guildIconUrl } from "./guild-icon-url.ts";
@@ -18,11 +18,11 @@ const listReadable = (discordUserId: string): Effect.Effect<GuildListing, never,
       status: "ready",
       guilds: pipe(
         guilds,
-        Array.filter(({ consent }) => consent === "consented"),
+        Array.filter(isConsented),
         Array.map(({ guildId, name, icon }) => ({
           id: guildId,
           name,
-          iconUrl: guildIconUrl(guildId, icon),
+          iconUrl: Option.getOrNull(guildIconUrl(guildId, icon)),
         })),
       ),
     })),

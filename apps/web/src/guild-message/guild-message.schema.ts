@@ -73,12 +73,6 @@ export const vectorCentroid = sqliteTable("vector_centroid", {
   sealed: bytesColumn().notNull(),
 });
 
-/** @hime5 web.shared.guild-message.model.guild-message-schema.vector-centroid-file */
-export const vectorCentroidFile = sqliteTable("vector_centroid_file", {
-  id: integer().primaryKey(),
-  stamp: integer().notNull(),
-});
-
 /** @hime5 web.shared.guild-message.model.guild-message-schema.vector-build */
 export const vectorBuild = sqliteTable("vector_build", {
   id: integer().primaryKey(),

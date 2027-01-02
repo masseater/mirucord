@@ -41,17 +41,18 @@ const unprefixedStack = (prefixes: Prefixes, stackName: string): readonly string
     () => stackName !== prefixes.name && !pipe(stackName, Str.startsWith(prefixes.prefix)),
   );
 
-const offendersOf = (prefixes: Prefixes): Effect.Effect<readonly string[], never, Stack> =>
-  Effect.gen(function* offenders() {
-    const stack = yield* Stack;
-    return [
-      ...unprefixedStack(prefixes, stack.name),
-      ...pipe(
-        Record.values(stack.resources),
-        Arr.flatMap((resource) => describeUnprefixed(prefixes, resource)),
-      ),
-    ];
-  });
+const offendersOf = Effect.fn(function* offendersOf(
+  prefixes: Prefixes,
+): Effect.fn.Return<readonly string[], never, Stack> {
+  const stack = yield* Stack;
+  return [
+    ...unprefixedStack(prefixes, stack.name),
+    ...pipe(
+      Record.values(stack.resources),
+      Arr.flatMap((resource) => describeUnprefixed(prefixes, resource)),
+    ),
+  ];
+});
 
 export const checkAppPrefix = (name: string): Effect.Effect<readonly string[], never, Stack> => {
   const prefixes: Prefixes = { name, ...prefixesOf(name) };

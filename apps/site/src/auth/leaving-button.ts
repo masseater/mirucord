@@ -21,7 +21,7 @@ type Leaving = Readonly<{
   label: () => Label;
   failed: () => Label;
   variant: "solid" | "outline";
-  leave: (to: string | undefined) => Effect.Effect<unknown, AttemptFailed>;
+  leave: (to: string | undefined) => Effect.Effect<void, AttemptFailed>;
 }>;
 
 /** @stability experimental */

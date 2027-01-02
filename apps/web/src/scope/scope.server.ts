@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { Array, Effect, Option, pipe } from "effect";
 
-import { channel, query, guild, ingestConsent, loadRoleField } from "#/db/index.server";
+import { BOT_ACCESS, channel, query, guild, loadRoleField } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
-import { findMember, keepWhereMember } from "#/discord/index.server";
+import { findMember } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { visibleChannelIds } from "#/permissions";
 import type { GuildChannel, GuildSnapshot } from "#/permissions";
@@ -25,14 +25,6 @@ export type StoredGuild = Omit<GuildSnapshot, "channels"> &
     channels: readonly StoredChannel[];
   }>;
 
-/** @hime5 web.shared.scope.api.scope-server.readable-guild */
-export type ReadableGuild = Readonly<{
-  guildId: string;
-  name: string;
-  icon: string | null;
-  consent: Consent;
-}>;
-
 /** @hime5 web.shared.scope.api.scope-server.guild-scope */
 export type GuildScope = Readonly<{
   guild: StoredGuild;
@@ -52,7 +44,7 @@ const loadChannels = (guildId: string): Effect.Effect<readonly StoredChannel[], 
         backfill: channel.backfill,
       })
       .from(channel)
-      .where(and(eq(channel.guildId, guildId), eq(channel.botAccess, "readable"))),
+      .where(and(eq(channel.guildId, guildId), eq(channel.botAccess, BOT_ACCESS.readable))),
   ).pipe(
     Effect.map((rows) =>
       pipe(
@@ -133,37 +125,6 @@ export const resolveScope = ({
       Option.match({
         onNone: () => Effect.succeedNone,
         onSome: (stored) => scopeOf(stored, discordUserId),
-      }),
-    ),
-  );
-
-const consentOf = (granted: string | null): Consent =>
-  Option.match(Option.fromNullOr(granted), {
-    onNone: () => "notConsented",
-    onSome: () => "consented",
-  });
-
-export const readableGuilds = (
-  discordUserId: string,
-): Effect.Effect<readonly ReadableGuild[], DiscordRequestError, Database> =>
-  query((db) =>
-    db
-      .select({
-        guildId: guild.id,
-        name: guild.name,
-        icon: guild.icon,
-        granted: ingestConsent.guildId,
-      })
-      .from(guild)
-      .leftJoin(
-        ingestConsent,
-        and(eq(ingestConsent.guildId, guild.id), eq(ingestConsent.state, "granted")),
-      ),
-  ).pipe(
-    Effect.flatMap((rows) =>
-      keepWhereMember(rows, ({ granted, ...stored }) => {
-        const readable: ReadableGuild = { ...stored, consent: consentOf(granted) };
-        return findMember(stored.guildId, discordUserId).pipe(Effect.map(Option.as(readable)));
       }),
     ),
   );

@@ -21,11 +21,13 @@ const NO_EXPIRY = Option.getOrNull(Option.none<Date>());
 
 export type TokenOwner = Pick<SignedInUser, "userId" | "discordUserId">;
 
-const ownAccount = ({ userId, discordUserId }: TokenOwner): SQL | undefined =>
-  and(
-    eq(account.userId, userId),
-    eq(account.providerId, DISCORD_PROVIDER),
-    eq(account.accountId, discordUserId),
+const ownAccount = ({ userId, discordUserId }: TokenOwner): Option.Option<SQL> =>
+  Option.fromUndefinedOr(
+    and(
+      eq(account.userId, userId),
+      eq(account.providerId, DISCORD_PROVIDER),
+      eq(account.accountId, discordUserId),
+    ),
   );
 
 const grantsConnections = (scope: string | null): boolean =>
@@ -62,7 +64,10 @@ export const connectionsTokenOf = (
   dropOtherDiscordAccounts(owner).pipe(
     Effect.andThen(
       query((db) =>
-        db.select({ id: account.id, scope: account.scope }).from(account).where(ownAccount(owner)),
+        db
+          .select({ id: account.id, scope: account.scope })
+          .from(account)
+          .where(Option.getOrUndefined(ownAccount(owner))),
       ),
     ),
     Effect.flatMap((rows) =>
@@ -88,5 +93,5 @@ export const forgetConnectionsToken = (owner: TokenOwner): Effect.Effect<void, n
         accessTokenExpiresAt: NO_EXPIRY,
         scope: SIGN_IN_SCOPE,
       })
-      .where(ownAccount(owner)),
+      .where(Option.getOrUndefined(ownAccount(owner))),
   ).pipe(Effect.asVoid);

@@ -1,0 +1,150 @@
+{
+  "digest": "21233191c916dc78b8f661a4893ca078e6f9296c627e65f141e4114178b01baa",
+  "files": [
+    "src/brand/mascot.webp",
+    "src/brand/proud-miru.webp",
+    "src/landing/acts/miru-mood.act.ts",
+    "src/landing/acts/miru.css"
+  ],
+  "images": {
+    "/src/brand/mascot.webp": "src/brand/mascot.webp",
+    "/src/brand/proud-miru.webp": "src/brand/proud-miru.webp"
+  },
+  "css": [
+    ".boasting-ff39-0-0.boasting-ff39-0-0 {",
+    "  --act-f0: 16px;",
+    "  inline-size: 100cqw;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: 0px;",
+    "  inset-block-start: 4.974cqh;",
+    "  overflow: clip;",
+    "  animation-name: boasting-ff39-0-0-translate;",
+    "}",
+    "@keyframes boasting-ff39-0-0-translate {",
+    "  0% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  11.872% {",
+    "    translate: 0px -0.58cqh;",
+    "  }",
+    "  36.46% {",
+    "    translate: 0px -4.24cqh;",
+    "  }",
+    "  50.21% {",
+    "    translate: 0px -5cqh;",
+    "  }",
+    "  61.872% {",
+    "    translate: 0px -4.42cqh;",
+    "  }",
+    "  86.461% {",
+    "    translate: 0px -0.76cqh;",
+    "  }",
+    "  100% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "}",
+    ".wiggling-ff39-0-0.wiggling-ff39-0-0 {",
+    "  --act-f0: 16px;",
+    "  inline-size: 24px;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: 2px;",
+    "  inset-block-start: 2px;",
+    "  overflow: clip;",
+    "  animation-name: wiggling-ff39-0-0-rotate;",
+    "}",
+    "@keyframes wiggling-ff39-0-0-rotate {",
+    "  0% {",
+    "    rotate: -4deg;",
+    "  }",
+    "  7.292% {",
+    "    rotate: -3.661deg;",
+    "  }",
+    "  14.228% {",
+    "    rotate: -2.656deg;",
+    "  }",
+    "  19.77% {",
+    "    rotate: -1.405deg;",
+    "  }",
+    "  32.305% {",
+    "    rotate: 1.913deg;",
+    "  }",
+    "  38.542% {",
+    "    rotate: 3.138deg;",
+    "  }",
+    "  44.097% {",
+    "    rotate: 3.781deg;",
+    "  }",
+    "  50.353% {",
+    "    rotate: 4.001deg;",
+    "  }",
+    "  57.292% {",
+    "    rotate: 3.661deg;",
+    "  }",
+    "  64.228% {",
+    "    rotate: 2.656deg;",
+    "  }",
+    "  69.77% {",
+    "    rotate: 1.405deg;",
+    "  }",
+    "  82.305% {",
+    "    rotate: -1.913deg;",
+    "  }",
+    "  88.542% {",
+    "    rotate: -3.138deg;",
+    "  }",
+    "  94.097% {",
+    "    rotate: -3.781deg;",
+    "  }",
+    "  100% {",
+    "    rotate: -4deg;",
+    "  }",
+    "}",
+    ""
+  ],
+  "acts": {
+    "boasting": {
+      "clock": { "kind": "looped", "seconds": 4 },
+      "stage": { "width": { "least": 144, "most": 176 }, "ratio": 0.95 },
+      "still": 0,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "img",
+              "name": "boasting-ff39-0-0",
+              "attrs": {
+                "width": "384",
+                "height": "384",
+                "src": "/src/brand/proud-miru.webp",
+                "alt": ""
+              }
+            }
+          ]
+        }
+      }
+    },
+    "wiggling": {
+      "clock": { "kind": "looped", "seconds": 2.4 },
+      "stage": { "width": { "least": 28, "most": 28 }, "ratio": 1 },
+      "still": 0.5,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "img",
+              "name": "wiggling-ff39-0-0",
+              "attrs": {
+                "width": "384",
+                "height": "384",
+                "src": "/src/brand/mascot.webp",
+                "alt": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

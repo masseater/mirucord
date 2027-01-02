@@ -7,6 +7,9 @@
   "imports": {
     "#/*": "./src/*"
   },
+  "scripts": {
+    "prepare": "vp test list --filesOnly"
+  },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:stack",
     "@better-auth/oauth-provider": "catalog:",
@@ -25,12 +28,13 @@
     "lucide": "catalog:"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare-runtime": "catalog:stack",
     "@cloudflare/workers-types": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:stack",
     "@effect/vitest": "catalog:stack",
+    "@r_masseater/kelvorin": "catalog:",
     "@r_masseater/msch": "catalog:",
-    "miniflare": "catalog:",
     "playwright-core": "catalog:",
     "typescript": "catalog:stack",
     "vite": "catalog:",

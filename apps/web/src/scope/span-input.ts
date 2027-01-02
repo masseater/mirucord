@@ -39,8 +39,8 @@ export type SpanLookup = Readonly<{
   offset: number;
 }>;
 
-const millisOf = (at: DateTime.Utc | undefined): number | null =>
-  Option.fromUndefinedOr(at).pipe(Option.map(DateTime.toEpochMillis), Option.getOrNull);
+const millisOf = (at: DateTime.Utc | undefined): Option.Option<number> =>
+  Option.fromUndefinedOr(at).pipe(Option.map(DateTime.toEpochMillis));
 
 const offsetOf = (input: SpanInput): number =>
   Option.fromUndefinedOr(input.cursor).pipe(
@@ -51,8 +51,8 @@ const offsetOf = (input: SpanInput): number =>
 
 export const spanLookupOf = (input: SpanInput): SpanLookup => ({
   userIds: Option.getOrNull(Option.fromUndefinedOr(input.userIds)),
-  since: millisOf(input.since),
-  until: millisOf(input.until),
+  since: Option.getOrNull(millisOf(input.since)),
+  until: Option.getOrNull(millisOf(input.until)),
   limit: memberLimitOf(input.limit),
   offset: offsetOf(input),
 });

@@ -6,7 +6,7 @@ import { tracing } from "cloudflare:workers";
 import { Effect, Function, Inspectable } from "effect";
 import { expect, vi } from "vite-plus/test";
 
-import { runSampledCall, runSampledRequest, runTraced } from "./index.server.ts";
+import { baseRun, runTraced, sampledCall, sampledRequest } from "./index.server.ts";
 
 /** @hime5 web.test.shared.observability.index-server.page-url */
 const PAGE_URL = "https://mirucord.test/";
@@ -43,14 +43,15 @@ it.effect("an Effect run below a platform span reads the storage entered for the
     const respond = Effect.promise(() =>
       pageStorage.run("page", () => activeSpan.run("GET /", () => runTraced(readStorage))),
     ).pipe(Effect.map((storage) => Response.json({ storage })));
-    const response = yield* Effect.promise(() => runSampledRequest(new Request(PAGE_URL), respond));
+    const response = yield* Effect.promise(() =>
+      baseRun(sampledRequest(new Request(PAGE_URL), respond)),
+    );
     const body: unknown = yield* Effect.promise(() => response.json());
 
     expect(body).toStrictEqual({ storage: "page" });
   }),
 );
 
-/** @hime5 web.test.shared.observability.index-server.place-order */
 const placeOrder = Effect.fn(function* placeOrder() {
   yield* Effect.void;
 });
@@ -75,7 +76,7 @@ it.effect.each([
     const events = yield* reported;
     const respond = Effect.promise(() => runTraced(inner)).pipe(Effect.as(new Response("page")));
     const request = new Request(PAGE_URL, { headers: MARKED });
-    yield* Effect.promise(() => runSampledRequest(request, respond));
+    yield* Effect.promise(() => baseRun(sampledRequest(request, respond)));
 
     expect(events()).toContain(span);
   }),
@@ -86,7 +87,7 @@ it.effect("a verified call's wide event holds the spans of the Effect it runs", 
     const events = yield* reported;
     const caller = new Headers(MARKED);
     const count = Effect.void.pipe(Effect.withSpan("db.query"));
-    yield* Effect.promise(() => runSampledCall({ method: "invite", caller }, count));
+    yield* Effect.promise(() => baseRun(sampledCall({ method: "invite", caller }, count)));
 
     expect(events()).toContain("db.query");
   }),

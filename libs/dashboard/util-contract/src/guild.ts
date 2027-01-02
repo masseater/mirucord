@@ -3,29 +3,73 @@ import { Schema } from "effect";
 import { ForbiddenSchema, SignedOutSchema } from "./signed-out.ts";
 
 /** @hime5 dashboard-contract.guild.guild-ingest */
+const GUILD_INGEST = {
+  awaiting: "awaiting",
+  withdrawing: "withdrawing",
+  waiting: "waiting",
+  backfilling: "backfilling",
+  done: "done",
+} as const;
+
 export const GuildIngestSchema = Schema.Literals([
-  "awaiting",
-  "withdrawing",
-  "waiting",
-  "backfilling",
-  "done",
+  GUILD_INGEST.awaiting,
+  GUILD_INGEST.withdrawing,
+  GUILD_INGEST.waiting,
+  GUILD_INGEST.backfilling,
+  GUILD_INGEST.done,
 ]);
 
 export const isGuildBusy = ({
   ingest,
 }: Readonly<{ ingest: typeof GuildIngestSchema.Type }>): boolean =>
-  ingest !== "awaiting" && ingest !== "done";
+  ingest !== GUILD_INGEST.awaiting && ingest !== GUILD_INGEST.done;
+
+/** @hime5 dashboard-contract.guild.listed-guild */
+type ListedGuild = Readonly<{ ingest: typeof GuildIngestSchema.Type }>;
+
+export const isGuildAwaiting = ({ ingest }: ListedGuild): boolean =>
+  ingest === GUILD_INGEST.awaiting;
+
+export const isGuildWithdrawing = ({ ingest }: ListedGuild): boolean =>
+  ingest === GUILD_INGEST.withdrawing;
+
+export const isGuildCollecting = ({ ingest }: ListedGuild): boolean =>
+  ingest === GUILD_INGEST.waiting || ingest === GUILD_INGEST.backfilling;
+
+export const ingestBeforeConsent = (): typeof GUILD_INGEST.awaiting => GUILD_INGEST.awaiting;
 
 /** @hime5 dashboard-contract.guild.channel-ingest */
+const CHANNEL_INGEST = {
+  unreadable: "unreadable",
+  awaiting: "awaiting",
+  paused: "paused",
+  cleared: "cleared",
+  waiting: "waiting",
+  backfilling: "backfilling",
+  done: "done",
+} as const;
+
 export const ChannelIngestSchema = Schema.Literals([
-  "unreadable",
-  "awaiting",
-  "paused",
-  "cleared",
-  "waiting",
-  "backfilling",
-  "done",
+  CHANNEL_INGEST.unreadable,
+  CHANNEL_INGEST.awaiting,
+  CHANNEL_INGEST.paused,
+  CHANNEL_INGEST.cleared,
+  CHANNEL_INGEST.waiting,
+  CHANNEL_INGEST.backfilling,
+  CHANNEL_INGEST.done,
 ]);
+
+/** @hime5 dashboard-contract.guild.listed-channel */
+type ListedChannel = Readonly<{ ingest: typeof ChannelIngestSchema.Type }>;
+
+export const isChannelAwaiting = ({ ingest }: ListedChannel): boolean =>
+  ingest === CHANNEL_INGEST.awaiting;
+
+export const isChannelReadable = ({ ingest }: ListedChannel): boolean =>
+  ingest !== CHANNEL_INGEST.unreadable;
+
+export const isChannelPaused = ({ ingest }: ListedChannel): boolean =>
+  ingest === CHANNEL_INGEST.paused;
 
 /** @hime5 dashboard-contract.guild.settings-category */
 export const SettingsCategorySchema = Schema.Struct({ id: Schema.String, name: Schema.String });

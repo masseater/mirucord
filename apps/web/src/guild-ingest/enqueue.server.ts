@@ -29,12 +29,5 @@ export const enqueueCatchUps = (guildIds: readonly string[]): Effect.Effect<void
     ),
   );
 
-export const enqueueWithdrawal = (guildId: string): Effect.Effect<void> =>
-  Effect.promise(() => env.INGEST.send({ kind: "withdraw", guildId }));
-
 export const enqueueMembers = (guildId: string): Effect.Effect<void> =>
   Effect.promise(() => env.INGEST.send({ kind: "members", guildId }));
-
-export const enqueueMigration: Effect.Effect<void> = Effect.promise(() =>
-  env.INGEST.send({ kind: "migrate" }),
-);

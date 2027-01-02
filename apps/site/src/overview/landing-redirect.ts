@@ -4,7 +4,6 @@ import { Html } from "effect/ui/html";
 
 import type { Drawn } from "#/dashboard-api/index.ts";
 import { SiteRoute } from "#/routes.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import type { Landing } from "./sign-in-landing.ts";
 
@@ -29,7 +28,7 @@ const LandingRedirect = Html.component({
 });
 
 /** @stability experimental */
-export const landingRedirects = (html: Drawing<never>, landing: Landing): readonly Drawn<never>[] =>
+export const landingRedirects = (html: Html.H<never>, landing: Landing): readonly Drawn<never>[] =>
   Match.value(landing).pipe(
     Match.discriminatorsExhaustive("status")({
       stay: (): readonly Drawn<never>[] => [],

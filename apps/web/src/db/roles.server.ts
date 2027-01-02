@@ -1,8 +1,7 @@
 import { eq } from "drizzle-orm";
 import { Array, Effect, pipe, Record } from "effect";
 
-import type { Database } from "#/db/index.server";
-
+import type { Database } from "./client.server.ts";
 import { query } from "./client.server.ts";
 import { role } from "./guild.table.ts";
 

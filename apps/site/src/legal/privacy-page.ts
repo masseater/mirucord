@@ -106,7 +106,6 @@ const SECTIONS = [
 ] as const;
 
 /**
- * @hime5 site.legal.privacy-page.page
  * @stability experimental
  */
 export const PrivacyPage = legalPage("PrivacyPage", {

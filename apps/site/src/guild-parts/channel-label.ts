@@ -1,9 +1,10 @@
 import { verbatim } from "@r_masseater/plover";
 import { Cluster, Icon, VisuallyHidden } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { Hash, Megaphone, MessagesSquare, Radio, Volume2 } from "lucide";
 
 import type { SettingsChannel } from "#/contract/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { messages } from "./messages.ts";
 
@@ -16,7 +17,10 @@ const ICON = {
   forum: MessagesSquare,
 } as const;
 
-const kindOf = <Msg>(html: Drawing<Msg>, kind: SettingsChannel["kind"]): readonly Shown<Msg>[] => {
+const kindOf = <Msg>(
+  html: Html.H<Msg>,
+  kind: SettingsChannel["kind"],
+): readonly View.Content<Msg>[] => {
   if (kind === "text") {
     return [];
   }
@@ -25,9 +29,9 @@ const kindOf = <Msg>(html: Drawing<Msg>, kind: SettingsChannel["kind"]): readonl
 
 /** @stability experimental */
 export const ChannelLabel = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   { kind, name }: Pick<SettingsChannel, "kind" | "name">,
-): Shown<Msg> =>
+): View.Content<Msg> =>
   Cluster(html.span, { gap: "xs", align: "center", nowrap: true }).children(
     Icon(html, { node: ICON[kind], size: "sm" }),
     ...kindOf(html, kind),

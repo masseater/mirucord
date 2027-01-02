@@ -14,7 +14,7 @@ catalog:
   "@r_masseater/kelvorin": 0.3.2
   "@r_masseater/msch": 0.221.0
   "@r_masseater/workers-otel": 0.23.2
-  "@cloudflare/workers-types": 5.20261225.1
+  "@cloudflare/workers-types": 5.20261227.1
   "@effect/platform-node": 4.2.3
   "@types/node": 26.6.12
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000

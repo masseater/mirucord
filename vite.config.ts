@@ -37,10 +37,6 @@ export default defineConfig({
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
-    "feature-sliced/skills": {
-      commit: "1907d6c538d36724c3b36489660b561ba2e2e2bb",
-      skills: ["feature-sliced-design"],
-    },
     "mkosir/typescript-style-guide": {
       commit: "170074a0df9b07f4a4a78e3596ec1edf06a14da7",
       root: "skills",

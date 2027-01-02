@@ -1,0 +1,112 @@
+{
+  "digest": "d1b2fb5493369fe4f1ee22218a049e1bbcf9b7b2b2173dfe2ad6d6c3a9fa665f",
+  "files": [
+    "src/brand/mascot.webp",
+    "src/landing/acts/miru-read.act.ts",
+    "src/landing/acts/miru.css"
+  ],
+  "images": { "/src/brand/mascot.webp": "src/brand/mascot.webp" },
+  "css": [
+    ".reading-7d25-0-0.reading-7d25-0-0 {",
+    "  --act-f0: 16px;",
+    "  inline-size: 56px;",
+    "  block-size: 100cqh;",
+    "  inset-block-start: 0px;",
+    "  animation-name: reading-7d25-0-0-translate;",
+    "}",
+    "@container act (not ((width >= 656px))) {",
+    "  .reading-7d25-0-0.reading-7d25-0-0 {",
+    "    inset-inline-start: calc(-64px + 100cqw);",
+    "  }",
+    "}",
+    "@container act ((width >= 656px)) {",
+    "  .reading-7d25-0-0.reading-7d25-0-0 {",
+    "    inset-inline-start: 592px;",
+    "  }",
+    "}",
+    ".reading-7d25-0-1.reading-7d25-0-1 {",
+    "  inline-size: 56px;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: 0px;",
+    "  inset-block-start: 0px;",
+    "  overflow: clip;",
+    "  animation-name: reading-7d25-0-1-rotate, reading-7d25-0-1-opacity;",
+    "}",
+    "@keyframes reading-7d25-0-0-translate {",
+    "  0% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  10% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  90% {",
+    "    translate: 0px calc(-56px + 100cqh);",
+    "  }",
+    "  100% {",
+    "    translate: 0px calc(-56px + 100cqh);",
+    "  }",
+    "}",
+    "@keyframes reading-7d25-0-1-rotate {",
+    "  0% {",
+    "    rotate: 0deg;",
+    "  }",
+    "  30% {",
+    "    rotate: -10deg;",
+    "  }",
+    "  50% {",
+    "    rotate: 10deg;",
+    "  }",
+    "  70% {",
+    "    rotate: -10deg;",
+    "  }",
+    "  100% {",
+    "    rotate: 0deg;",
+    "  }",
+    "}",
+    "@keyframes reading-7d25-0-1-opacity {",
+    "  0% {",
+    "    opacity: 0;",
+    "  }",
+    "  10% {",
+    "    opacity: 1;",
+    "  }",
+    "  90% {",
+    "    opacity: 1;",
+    "  }",
+    "  100% {",
+    "    opacity: 0;",
+    "  }",
+    "}",
+    ""
+  ],
+  "acts": {
+    "reading": {
+      "clock": { "kind": "scrolled", "seconds": 1 },
+      "stage": { "width": { "least": 260, "most": 768 }, "height": { "least": 360, "most": 640 } },
+      "still": 0,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "div",
+              "name": "reading-7d25-0-0",
+              "children": [
+                {
+                  "tag": "img",
+                  "name": "reading-7d25-0-1",
+                  "attrs": {
+                    "width": "384",
+                    "height": "384",
+                    "src": "/src/brand/mascot.webp",
+                    "alt": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

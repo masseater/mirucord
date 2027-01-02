@@ -58,9 +58,6 @@ export const storedInChannel = ({
 }: ChannelRef & Readonly<{ ids: readonly string[] }>): Effect.Effect<readonly string[]> =>
   Effect.promise(() => guildStore(guildId).idsInChannel(channelId, ids));
 
-export const forgetGuildMessages = (guildId: string): Effect.Effect<void> =>
-  Effect.promise(() => guildStore(guildId).clear());
-
 export const forgetChannelMessages = ({
   guildId,
   channelId,

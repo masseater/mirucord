@@ -52,21 +52,20 @@ const gatewayLayer = (botToken: string): Layer.Layer<DiscordGateway> => {
   );
 };
 
-const relayDispatch = (botToken: string): Effect.Effect<void, never, DiscordGateway> =>
-  Effect.gen(function* relay() {
-    const deliver = yield* makeDeliver(botToken);
-    const gateway = yield* DiscordGateway;
-    yield* gateway.dispatch.pipe(
-      Stream.mapEffect((payload) =>
-        Clock.currentTimeMillis.pipe(Effect.map((now) => toGatewayJobs({ payload, now }))),
-      ),
-      Stream.flattenIterable,
-      Stream.groupedWithin(FLUSH_EVENTS, FLUSH_INTERVAL),
-      Stream.mapEffect(mergeBatch),
-      Stream.flattenIterable,
-      Stream.runForEach(deliver),
-    );
-  }).pipe(Effect.scoped);
+const relayDispatch = Effect.fn(function* relayDispatch(botToken: string) {
+  const deliver = yield* makeDeliver(botToken);
+  const gateway = yield* DiscordGateway;
+  yield* gateway.dispatch.pipe(
+    Stream.mapEffect((payload) =>
+      Clock.currentTimeMillis.pipe(Effect.map((now) => toGatewayJobs({ payload, now }))),
+    ),
+    Stream.flattenIterable,
+    Stream.groupedWithin(FLUSH_EVENTS, FLUSH_INTERVAL),
+    Stream.mapEffect(mergeBatch),
+    Stream.flattenIterable,
+    Stream.runForEach(deliver),
+  );
+}, Effect.scoped);
 
 const runGateway = (botToken: string): Effect.Effect<never> =>
   Layer.effectDiscard(relayDispatch(botToken)).pipe(

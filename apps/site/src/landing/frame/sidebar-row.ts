@@ -19,7 +19,7 @@ import { ChannelIcon } from "#/landing/chat/index.ts";
 import { PLACES } from "#/landing/places.ts";
 import type { Place, PlaceId } from "#/landing/places.ts";
 import { Mascot } from "#/ui/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
+import type { Html, View } from "#/ui/index.ts";
 
 import type { News, Row } from "./sidebar-rows.ts";
 
@@ -47,14 +47,14 @@ const UNREAD = "未読";
 const ROAMING = "why";
 
 const nameOf = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   { kind, name }: Readonly<{ kind: SettingsChannel["kind"]; name: string }>,
-): readonly Shown<never>[] => [
+): readonly View.Content<never>[] => [
   ChannelIcon(html, { kind, spot: "row" }),
   SidebarLabel(html.span).children(verbatim(name)),
 ];
 
-const hereOf = (html: Drawing<never>, { id }: Channel): Shown<never> => {
+const hereOf = (html: Html.H<never>, { id }: Channel): View.Content<never> => {
   const mascot = Mascot(html, { size: MASCOT_SIZE });
   const here = Cue(SidebarMark(html.span), { during: story.reading(id), effect: "shown" });
   if (id === ROAMING) {
@@ -64,20 +64,20 @@ const hereOf = (html: Drawing<never>, { id }: Channel): Shown<never> => {
   return here.children(mascot);
 };
 
-const chapterRow = (html: Drawing<never>, channel: Channel): Shown<never> =>
+const chapterRow = (html: Html.H<never>, channel: Channel): View.Content<never> =>
   Cue(SidebarItem(Link(html, { href: `#${channel.id}`, quiet: true })), {
     during: story.reading(channel.id),
     effect: "lit",
   }).children(...nameOf(html, channel), hereOf(html, channel));
 
-const placeName = (html: Drawing<never>, place: Place): readonly Shown<never>[] => {
+const placeName = (html: Html.H<never>, place: Place): readonly View.Content<never>[] => {
   if (place.type === "channel") {
     return nameOf(html, place);
   }
   return [SidebarLabel(html.span).children(verbatim(place.name))];
 };
 
-const newsOf = (html: Drawing<never>, news: News): readonly Shown<never>[] =>
+const newsOf = (html: Html.H<never>, news: News): readonly View.Content<never>[] =>
   Match.value(news).pipe(
     Match.discriminatorsExhaustive("status")({
       read: () => [],
@@ -91,31 +91,33 @@ const newsOf = (html: Drawing<never>, news: News): readonly Shown<never>[] =>
     }),
   );
 
-const newsKind = ({ status }: News): "unread" | "mention" | undefined =>
+const newsKind = ({ status }: News): Option.Option<"unread" | "mention"> =>
   pipe(
     status,
     Option.liftPredicate((kind) => kind !== "read"),
-    Option.getOrUndefined,
   );
 
 const placeRow = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   { place, news }: Readonly<{ place: Place; news: News }>,
-): Shown<never> => {
+): View.Content<never> => {
   const nested = place.type === "thread";
-  return SidebarItem(html.span, { news: newsKind(news), nested }).children(
+  return SidebarItem(html.span, { news: Option.getOrUndefined(newsKind(news)), nested }).children(
     ...placeName(html, place),
     ...newsOf(html, news),
   );
 };
 
 const peekRow = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   { id, news }: Readonly<{ id: PlaceId; news: News }>,
-): Shown<never> => {
+): View.Content<never> => {
   const place = PLACES[id];
   const during = story.on("scene", { from: SEEN[id] + GLANCE.from, to: SEEN[id] + GLANCE.until });
-  const row = SidebarItem(html.span, { news: newsKind(news), nested: place.type === "thread" });
+  const row = SidebarItem(html.span, {
+    news: Option.getOrUndefined(newsKind(news)),
+    nested: place.type === "thread",
+  });
   return Cue(row, { during, effect: "flash", tone: "highlight" }).children(
     ...placeName(html, place),
     ...newsOf(html, news),
@@ -124,8 +126,8 @@ const peekRow = (
 };
 
 const rowOf =
-  (html: Drawing<never>) =>
-  (row: Row): Shown<never> =>
+  (html: Html.H<never>) =>
+  (row: Row): View.Content<never> =>
     html.li.children(
       Match.value(row).pipe(
         Match.discriminatorsExhaustive("type")({
@@ -141,5 +143,7 @@ const rowOf =
     );
 
 /** @stability experimental */
-export const sidebarRows = (html: Drawing<never>, rows: readonly Row[]): readonly Shown<never>[] =>
-  pipe(rows, Arr.map(rowOf(html)));
+export const sidebarRows = (
+  html: Html.H<never>,
+  rows: readonly Row[],
+): readonly View.Content<never>[] => pipe(rows, Arr.map(rowOf(html)));

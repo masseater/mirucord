@@ -6,8 +6,8 @@ import { mcpRejection } from "./throttle.server.ts";
 
 /** @hime5 web.test.app.server.throttle-server.none-allowed */
 const NONE_ALLOWED = 0;
-/** @hime5 web.test.app.server.throttle-server.next */
-const NEXT = 1;
+/** @hime5 web.test.app.server.throttle-server.one-more */
+const ONE_MORE = 1;
 /** @hime5 web.test.app.server.throttle-server.too-many-requests */
 const TOO_MANY_REQUESTS = 429;
 
@@ -21,7 +21,7 @@ const exhaust = (request: Request, allowed: number): Effect.Effect<Exhausted> =>
   mcpRejection(request).pipe(
     Effect.flatMap(
       Option.match({
-        onNone: () => exhaust(request, allowed + NEXT),
+        onNone: () => exhaust(request, allowed + ONE_MORE),
         onSome: (rejected) => Effect.succeed({ allowed, rejected }),
       }),
     ),

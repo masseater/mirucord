@@ -2,16 +2,16 @@ import { verbatim } from "@r_masseater/plover";
 import { Badge, ButtonLink, Cluster, Surface, Text, tones } from "@r_masseater/plover/ui";
 import { DASHBOARD_PATH, ONBOARDING_STEPS, SAMPLE_PROMPT } from "@repo/shared-util-site";
 import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { ReadInvite } from "#/dashboard-api/index.ts";
 import { EmbedStack } from "#/landing/chat/index.ts";
 import { CopyBlock } from "#/ui/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { InviteChip } from "./invite-chip.ts";
 import { SETUP_PROMPT } from "./setup-prompt.ts";
 
-const consent = (html: Drawing<never>): View.Content<never, ReadInvite> => {
+const consent = (html: Html.H<never>): View.Content<never, ReadInvite> => {
   const agree = ButtonLink(html, {
     href: DASHBOARD_PATH,
     size: "md",
@@ -24,7 +24,7 @@ const consent = (html: Drawing<never>): View.Content<never, ReadInvite> => {
   );
 };
 
-const prompt = (html: Drawing<never>): Shown<never> => {
+const prompt = (html: Html.H<never>): View.Content<never> => {
   const box = Surface(Text(html.div, { size: "sm" }), {
     tone: "secondary",
     flat: true,
@@ -38,7 +38,7 @@ const prompt = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const startSteps = (html: Drawing<never>): View.Content<never, ReadInvite> =>
+export const startSteps = (html: Html.H<never>): View.Content<never, ReadInvite> =>
   EmbedStack<ReadInvite>(html, "ol", [
     {
       tone: "lavenderDeep",

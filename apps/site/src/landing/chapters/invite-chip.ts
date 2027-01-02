@@ -30,7 +30,7 @@ export const InviteChip = Html.component({
       if (invite.status === "full") {
         return IconLine(html, { icon: "alert", text: FULL });
       }
-      return ButtonLink(html, { href: invite.url, round: true }).children(
+      return ButtonLink(html, { href: invite.url, external: true, round: true }).children(
         Image(html, MARK),
         verbatim(LABEL),
       );

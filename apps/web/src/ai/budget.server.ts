@@ -7,14 +7,15 @@ import type { Spending } from "./neuron-budget.server.ts";
 
 /** @hime5 web.shared.ai.budget-server.budget-name */
 const BUDGET_NAME = `account${OBJECT_GENERATION}`;
+
 /** @hime5 web.shared.ai.budget-server.query-limit */
 const QUERY_LIMIT = 9000;
+
 /** @hime5 web.shared.ai.budget-server.live-limit */
 const LIVE_LIMIT = 8000;
+
 /** @hime5 web.shared.ai.budget-server.background-limit */
 const BACKGROUND_LIMIT = 7000;
-/** @hime5 web.shared.ai.budget-server.one-day */
-const ONE_DAY = 1;
 
 /** @hime5 web.shared.ai.budget-server.priority */
 export type Priority = "query" | "live" | "background";
@@ -42,10 +43,3 @@ export const settleNeurons = Effect.fn(function* settleNeurons(neurons: number) 
   const day = yield* today;
   yield* spendOn({ status: "settled", day, neurons });
 });
-
-/** @hime5 web.shared.ai.budget-server.next-budget-day */
-export const nextBudgetDay = DateTime.now.pipe(
-  Effect.map((now) =>
-    now.pipe(DateTime.startOf("day"), DateTime.add({ days: ONE_DAY }), DateTime.toEpochMillis),
-  ),
-);

@@ -11,8 +11,8 @@ import type { ConsentScope } from "./consent-scope.ts";
 const CHANNEL = "100";
 const GRANTED: ConsentScope = { status: "granted" };
 const AWAITING: ConsentScope = { status: "awaiting" };
-/** @hime5 web.test.shared.guild-ingest.channel-ingest.empty */
-const EMPTY = Option.getOrNull(Option.none<string>());
+/** @hime5 web.test.shared.guild-ingest.channel-ingest.no-message */
+const NO_MESSAGE = Option.getOrNull(Option.none<string>());
 
 const row = (botAccess: IngestRow["botAccess"], newest: string | null): IngestRow => ({
   newest,
@@ -25,21 +25,21 @@ it("pauses a channel the bot can no longer see after consent", () => {
 });
 
 it("tells a paused channel apart once its messages are gone", () => {
-  expect(ingestOf(GRANTED, row("hidden", EMPTY))).toBe("cleared");
+  expect(ingestOf(GRANTED, row("hidden", NO_MESSAGE))).toBe("cleared");
 });
 
 it("marks a hidden channel as unreadable before consent", () => {
-  expect(ingestOf(AWAITING, row("hidden", EMPTY))).toBe("unreadable");
+  expect(ingestOf(AWAITING, row("hidden", NO_MESSAGE))).toBe("unreadable");
 });
 
 it("follows the backfill once consent covers a channel the bot can read", () => {
-  expect(ingestOf(AWAITING, row("readable", EMPTY))).toBe("awaiting");
-  expect(ingestOf(GRANTED, row("readable", EMPTY))).toBe("waiting");
+  expect(ingestOf(AWAITING, row("readable", NO_MESSAGE))).toBe("awaiting");
+  expect(ingestOf(GRANTED, row("readable", NO_MESSAGE))).toBe("waiting");
   expect(ingestOf(GRANTED, row("readable", CHANNEL))).toBe("backfilling");
 });
 
 it("finishes a channel whose history holds no messages", () => {
-  expect(ingestOf(GRANTED, { ...row("readable", EMPTY), backfill: "done" })).toBe("done");
+  expect(ingestOf(GRANTED, { ...row("readable", NO_MESSAGE), backfill: "done" })).toBe("done");
 });
 
 /** @hime5 web.test.shared.guild-ingest.channel-ingest.forum */
@@ -48,7 +48,7 @@ const DONE_POST: IngestRow = { ...row("readable", CHANNEL), backfill: "done" };
 
 it("follows the posts of a forum", () => {
   const empty = forumRowOf(FORUM, []);
-  const halfway = forumRowOf(FORUM, [DONE_POST, row("readable", EMPTY)]);
+  const halfway = forumRowOf(FORUM, [DONE_POST, row("readable", NO_MESSAGE)]);
   const finished = forumRowOf(FORUM, [DONE_POST, DONE_POST]);
 
   expect(ingestOf(GRANTED, empty)).toBe("waiting");

@@ -1,12 +1,13 @@
 import { verbatim } from "@r_masseater/plover";
 import { ChatAttachment, Cluster, Surface, Text } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { Avatar, Message, paragraphs } from "#/landing/chat/index.ts";
 import { MEMBERS } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @stability experimental */
-export const campThread = (html: Drawing<never>): Shown<never> => {
+export const campThread = (html: Html.H<never>): View.Content<never> => {
   const title = Cluster(Text(html.p, { size: "sm", bold: true }), { gap: "sm" });
   const count = Text(html.span, { tone: "link" }).children(verbatim("128 件のメッセージ ›"));
   const last = Text(html.p, { size: "sm", tone: "muted" });

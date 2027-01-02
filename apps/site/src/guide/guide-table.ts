@@ -1,8 +1,8 @@
 import { verbatim } from "@r_masseater/plover";
 import { ColumnHeadings, Table, TableBody, TableCell, TableRow } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
-
-import type { Drawing, Shown } from "#/ui/index.ts";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { GuideBlock } from "./guide-block.ts";
 import { inlineText } from "./inline-text.ts";
@@ -13,8 +13,8 @@ const SEPARATOR = "、";
 type TableBlock = Extract<GuideBlock, Readonly<{ type: "table" }>>;
 
 const rowOf =
-  (html: Drawing<never>) =>
-  (row: readonly string[]): Shown<never> => {
+  (html: Html.H<never>) =>
+  (row: readonly string[]): View.Content<never> => {
     const cells = pipe(
       row,
       Arr.map((cell) => TableCell(html, { wrap: true }).children(...inlineText(html, cell))),
@@ -23,7 +23,10 @@ const rowOf =
   };
 
 /** @stability experimental */
-export const guideTable = (html: Drawing<never>, { head, rows }: TableBlock): Shown<never> => {
+export const guideTable = (
+  html: Html.H<never>,
+  { head, rows }: TableBlock,
+): View.Content<never> => {
   const columns = pipe(
     head,
     Arr.map((name) => ({ key: name, label: verbatim(name) })),

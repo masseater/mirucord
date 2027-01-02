@@ -8,7 +8,7 @@ import type { Html } from "effect/ui/html";
 import mascot from "#/brand/mascot.webp";
 
 import { CAPTIONS } from "./captions.ts";
-import { countFound } from "./count-found.ts";
+import { foundText } from "./count-found.ts";
 import { memberName, placeOf } from "./fragment-parts.ts";
 import { FRAGMENTS } from "./fragments.ts";
 import type { Fragment } from "./fragments.ts";
@@ -64,5 +64,14 @@ export const scatter = act({
         html.p.class("scene-count").children(verbatim("みっけ 0 件")),
       );
   },
-  play: countFound,
+  play: (root, progress) => {
+    const counts = pipe(root.querySelectorAll(".scene-count"), Arr.fromIterable);
+    const step = (): void => {
+      for (const count of counts) {
+        count.textContent = foundText(progress());
+      }
+      globalThis.requestAnimationFrame(step);
+    };
+    step();
+  },
 });

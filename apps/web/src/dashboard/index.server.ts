@@ -3,7 +3,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { Effect } from "effect";
 
 import type { Database } from "#/db/index.server";
-import { runSampledCall } from "#/observability/index.server";
+import { baseRun, sampledCall } from "#/observability/index.server";
 
 import {
   Caller,
@@ -27,7 +27,11 @@ import {
 const answer =
   (method: string, caller: Headers) =>
   <Value>(effect: Effect.Effect<Value, never, Caller | Database>): Promise<Value> =>
-    runSampledCall({ method, caller }, effect.pipe(Effect.provideService(Caller, caller)));
+    effect.pipe(
+      Effect.provideService(Caller, caller),
+      (call) => sampledCall({ method, caller }, call),
+      baseRun,
+    );
 
 type Method<Name extends keyof DashboardEntrypoint> = DashboardEntrypoint[Name];
 

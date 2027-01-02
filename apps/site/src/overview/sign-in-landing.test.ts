@@ -14,20 +14,20 @@ const ready = (ingest: GuildIngest): Dashboard => ({
 });
 
 it("sends someone who just signed in to the server waiting for their consent", () => {
-  expect(landingOf({ dashboard: ready("awaiting"), from: "signIn" })).toStrictEqual({
+  expect(landingOf({ dashboard: ready("awaiting"), justSignedIn: true })).toStrictEqual({
     status: "consent",
     guildId: "700",
   });
 });
 
 it("keeps a fresh sign-in on the dashboard when nothing waits for consent", () => {
-  expect(landingOf({ dashboard: ready("done"), from: "signIn" })).toStrictEqual({
+  expect(landingOf({ dashboard: ready("done"), justSignedIn: true })).toStrictEqual({
     status: "tidy",
   });
 });
 
 it("never moves someone who opened the dashboard on their own", () => {
-  expect(landingOf({ dashboard: ready("awaiting"), from: "elsewhere" })).toStrictEqual({
+  expect(landingOf({ dashboard: ready("awaiting"), justSignedIn: false })).toStrictEqual({
     status: "stay",
   });
 });

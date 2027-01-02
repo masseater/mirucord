@@ -1,13 +1,6 @@
 import { Schema } from "effect";
 
-import {
-  answered,
-  confirmedAction,
-  FAILED,
-  failure,
-  FORBIDDEN,
-  SIGNED_OUT,
-} from "#/action/index.ts";
+import { answered, confirmedAction, FORBIDDEN, SIGNED_OUT } from "#/action/index.ts";
 import { RevokeConsent } from "#/dashboard-api/index.ts";
 
 import { messages } from "./messages.ts";
@@ -23,7 +16,6 @@ export const RevokeNow = confirmedAction("RevokeNow", {
   answers: {
     forbidden: FORBIDDEN,
     signedOut: SIGNED_OUT,
-    [FAILED]: failure(() => text("revokeFailed")),
   },
   command: ({ guildId }, confirmation) =>
     RevokeConsent.make({ guildId, confirmation }).pipe(answered),

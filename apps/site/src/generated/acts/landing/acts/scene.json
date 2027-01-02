@@ -1,5 +1,5 @@
 {
-  "digest": "76a0877238dd71be6e821fc7063a13de673a10cdec9d858237fa05a409a0c2d8",
+  "digest": "e6594fac3ca70380edfcde4d719c06bf988514fa9c098972b9cfa3b610dc16a5",
   "files": [
     "../../libs/shared/util-site/src/brand.ts",
     "../../libs/shared/util-site/src/index.ts",
@@ -16,8 +16,7 @@
     "src/landing/acts/scene.act.ts",
     "src/landing/acts/scene.css",
     "src/landing/members.ts",
-    "src/landing/places.ts",
-    "src/theme.ts"
+    "src/landing/places.ts"
   ],
   "images": {
     "/src/brand/announcement-light.svg": "src/brand/announcement-light.svg",

@@ -64,7 +64,6 @@ export const runningAction = (): ActionState => ({
 });
 
 /**
- * @hime5 site.action.action-message.answered
  * @stability experimental
  */
 export const answered = Command.match({

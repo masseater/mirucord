@@ -1,9 +1,10 @@
 import { verbatim } from "@r_masseater/plover";
 import { Badge, Image } from "@r_masseater/plover/ui";
 import { Array as Arr, Option } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { ReadableGuild } from "#/contract/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.guild-parts.guild-icon.size */
 const SIZE = 40;
@@ -15,9 +16,9 @@ const initialOf = (name: string): string =>
 
 /** @stability experimental */
 export const GuildIcon = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   { name, iconUrl }: Pick<ReadableGuild, "name" | "iconUrl">,
-): Shown<Msg> =>
+): View.Content<Msg> =>
   Option.match(Option.fromNullOr(iconUrl), {
     onNone: () =>
       Badge(html.span)

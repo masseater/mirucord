@@ -4,10 +4,10 @@ export type { MessageView } from "./message-view.server.ts";
 export { MessageOutput } from "./message-output.schema.ts";
 export { GuildArchive } from "./guild-archive.server.ts";
 export { searchMessages } from "./search-messages.server.ts";
-export type { MemberWrite, StoredMember } from "./member-types.ts";
-export type { StoredVoiceSession } from "./voice-types.ts";
-export { PRECISIONS } from "./voice-session.schema.ts";
-export type { StoredReaction, StoredVote } from "./reaction-types.ts";
+export type { MemberWrite, StoredMember } from "./relations/index.server.ts";
+export type { StoredVoiceSession } from "./relations/index.server.ts";
+export { PRECISIONS } from "./relations/index.server.ts";
+export type { StoredReaction, StoredVote } from "./relations/index.server.ts";
 export type {
   IndexedMessage,
   PhraseCandidate,
@@ -17,7 +17,13 @@ export type {
   SealedMessage,
   StoredRow,
 } from "./store-types.ts";
-export { labelOf, PHRASE_WINDOW_DAYS, phraseHashes } from "./phrases.server.ts";
+export {
+  labelOf,
+  PHRASE_KIND,
+  PHRASE_KINDS,
+  PHRASE_WINDOW_DAYS,
+  phraseHashes,
+} from "./phrases.server.ts";
 export type { Phrase, PhraseKind, PhraseSource } from "./phrases.server.ts";
 export {
   containsQuery,
@@ -26,4 +32,4 @@ export {
   sealedTokens,
   searchableTexts,
 } from "./search-tokens.server.ts";
-export { searchSimilar } from "./vector-search.server.ts";
+export { searchSimilar } from "./vectors/index.server.ts";

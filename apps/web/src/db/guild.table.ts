@@ -72,3 +72,6 @@ export const ingestConsent = sqliteTable("ingest_consent", {
     .notNull()
     .default("granted"),
 });
+
+/** @hime5 web.shared.db.guild-table.guild-consent */
+export type GuildConsent = (typeof ingestConsent.$inferInsert)["state"] | "notConsented";

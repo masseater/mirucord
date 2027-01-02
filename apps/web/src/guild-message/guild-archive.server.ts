@@ -3,11 +3,11 @@ import { Array, Clock, Effect, Option, pipe } from "effect";
 import { erasedAuthorIds } from "./erased-authors.server.ts";
 import { atomicGuild } from "./guild-database.server.ts";
 import type { InGuild } from "./guild-database.server.ts";
-import { backfillPhrases } from "./phrase-backfill.server.ts";
-import { RelationStore } from "./relation-store.server.ts";
+import { backfillPhrases } from "./message-store/index.server.ts";
+import { RelationStore } from "./relations/index.server.ts";
 import type { ExtractedPhrases, PhraseRequest, PhraseStatsLookup } from "./store-types.ts";
-import { vectorLedger } from "./vector-ledger.server.ts";
-import type { Coverage } from "./vector-ledger.server.ts";
+import { vectorLedger } from "./vectors/index.server.ts";
+import type { Coverage } from "./vectors/index.server.ts";
 
 const idsOf = (extracted: readonly ExtractedPhrases[]): readonly string[] =>
   pipe(

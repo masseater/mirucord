@@ -4,7 +4,7 @@ import { Array, Effect, Option, pipe, Schema, String as Str, Record, DateTime } 
 
 import { createGuildKey, openGuildKeys, sealMessage } from "#/crypto/index.server";
 import { channel, query, guild, role, ingestConsent, databaseLayer } from "#/db/index.server";
-import type { Database } from "#/db/index.server";
+import type { Database, GuildConsent } from "#/db/index.server";
 import type { IndexedMessage } from "#/guild-message/index.server";
 import { indexTokens, guildStore } from "#/guild-message/index.server";
 import { answerMcp } from "#/mcp/index";
@@ -76,7 +76,7 @@ type ScenarioMessage = Readonly<{ id: string; channelId: string }>;
 /** @hime5 web.test.app.server.mcp-tools-server.scenario-guild */
 type ScenarioGuild = Readonly<{
   id: string;
-  consent: (typeof ingestConsent.$inferInsert)["state"] | "notConsented";
+  consent: GuildConsent;
   roles: Readonly<Record<string, string>>;
   channels: readonly ScenarioChannel[];
   messages: readonly ScenarioMessage[];
@@ -259,52 +259,53 @@ const sealedRows = (
     { concurrency: 1 },
   );
 
-const seedGuild = (seed: ScenarioGuild): Effect.Effect<void, never, Database> =>
-  Effect.gen(function* seedRows() {
-    const wrappedKey = yield* createGuildKey;
-    yield* query((db) =>
-      db.insert(guild).values({
-        id: seed.id,
-        name: `guild ${seed.id}`,
-        ownerId: OWNER,
-        wrappedKey,
-        joinedAt: SEEDED_AT,
-      }),
-    );
-    yield* query((db) =>
-      db.insert(role).values(
-        pipe(
-          Record.toEntries(seed.roles),
-          Array.map(([id, permissions]) => ({
-            id,
-            guildId: seed.id,
-            permissions,
-          })),
-        ),
+const seedGuild = Effect.fn(function* seedGuild(
+  seed: ScenarioGuild,
+): Effect.fn.Return<void, never, Database> {
+  const wrappedKey = yield* createGuildKey;
+  yield* query((db) =>
+    db.insert(guild).values({
+      id: seed.id,
+      name: `guild ${seed.id}`,
+      ownerId: OWNER,
+      wrappedKey,
+      joinedAt: SEEDED_AT,
+    }),
+  );
+  yield* query((db) =>
+    db.insert(role).values(
+      pipe(
+        Record.toEntries(seed.roles),
+        Array.map(([id, permissions]) => ({
+          id,
+          guildId: seed.id,
+          permissions,
+        })),
       ),
-    );
-    yield* query((db) =>
-      db.insert(channel).values(
-        pipe(
-          seed.channels,
-          Array.map((seedChannel) => ({
-            id: seedChannel.id,
-            guildId: seed.id,
-            name: `channel ${seedChannel.id}`,
-            type: seedChannel.type,
-            parentId: Option.getOrNull(seedChannel.parentId),
-            permissionOverwrites: seedChannel.overwrites,
-            ...ingestedProgress(seed, seedChannel),
-          })),
-        ),
+    ),
+  );
+  yield* query((db) =>
+    db.insert(channel).values(
+      pipe(
+        seed.channels,
+        Array.map((seedChannel) => ({
+          id: seedChannel.id,
+          guildId: seed.id,
+          name: `channel ${seedChannel.id}`,
+          type: seedChannel.type,
+          parentId: Option.getOrNull(seedChannel.parentId),
+          permissionOverwrites: seedChannel.overwrites,
+          ...ingestedProgress(seed, seedChannel),
+        })),
       ),
-    );
-    yield* seedConsent(seed);
-    const keys = yield* openGuildKeys(wrappedKey);
-    const rows = yield* sealedRows(seed, keys);
-    yield* Effect.promise(() => guildStore(seed.id).write(rows, "overwrite"));
-    yield* Effect.promise(() => guildStore(seed.id).publish());
-  });
+    ),
+  );
+  yield* seedConsent(seed);
+  const keys = yield* openGuildKeys(wrappedKey);
+  const rows = yield* sealedRows(seed, keys);
+  yield* Effect.promise(() => guildStore(seed.id).write(rows, "overwrite"));
+  yield* Effect.promise(() => guildStore(seed.id).publish());
+});
 
 const seedScenario = (): Promise<void> =>
   Effect.runPromise(
@@ -421,33 +422,31 @@ const sseData = (body: string): string =>
     Array.join(""),
   );
 
-const toolCaller =
-  (respond: (request: Request) => Promise<Response>): CallTool =>
-  ({
+const toolCaller = (respond: (request: Request) => Promise<Response>): CallTool =>
+  Effect.fn(function* call({
     name,
     args,
   }: Readonly<{
     name: string;
     args: Readonly<Record<string, unknown>>;
-  }>) =>
-    Effect.gen(function* call() {
-      const body = yield* encodeToolCall({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "tools/call",
-        params: { name, arguments: args },
-      });
-      const response = yield* Effect.promise(() => respond(requestOf(body)));
-      const text = yield* Effect.promise(() => response.text());
-      const {
-        result: {
-          content: [{ text: answer }],
-          structuredContent,
-          isError,
-        },
-      } = yield* decodeToolResponse(sseData(text));
-      return { text: answer, isError, structured: Option.fromUndefinedOr(structuredContent) };
-    }).pipe(Effect.orDie);
+  }>) {
+    const body = yield* encodeToolCall({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name, arguments: args },
+    });
+    const response = yield* Effect.promise(() => respond(requestOf(body)));
+    const text = yield* Effect.promise(() => response.text());
+    const {
+      result: {
+        content: [{ text: answer }],
+        structuredContent,
+        isError,
+      },
+    } = yield* decodeToolResponse(sseData(text));
+    return { text: answer, isError, structured: Option.fromUndefinedOr(structuredContent) };
+  }, Effect.orDie);
 
 const callTool = toolCaller((request) => answerMcp(buildServer)(USER, request));
 

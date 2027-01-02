@@ -4,7 +4,6 @@ import type { Html } from "effect/ui/html";
 
 import { CHANNELS, story } from "#/landing/channels.ts";
 import type { Chapter } from "#/landing/channels.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import { channelHeader } from "./channel-header.ts";
 
@@ -19,7 +18,7 @@ type Section = Readonly<{ id: Chapter; pane?: Pane }>;
 
 /** @stability experimental */
 export const ChapterSection = <Needs = never>(
-  html: Drawing<never>,
+  html: Html.H<never>,
   { id, pane = ChapterPane(html.div) }: Section,
   children: readonly View.Content<never, Needs>[],
 ): View.Content<never, Needs> => {

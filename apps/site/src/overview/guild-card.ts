@@ -1,21 +1,22 @@
 import { verbatim } from "@r_masseater/plover";
 import { Cluster, Link, Stack, Surface, Text } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { ManagedGuild, ReadableGuild } from "#/contract/index.ts";
 import type { Drawn } from "#/dashboard-api/index.ts";
 import { GuildIcon, IngestBadge } from "#/guild-parts/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { EraseOwnMessages } from "./erase-own-messages.ts";
 import { guildHref } from "./guild-href.ts";
 
-const nameOf = (html: Drawing<never>, name: string): Shown<never> =>
+const nameOf = (html: Html.H<never>, name: string): View.Content<never> =>
   Text(html.span, { bold: true }).attr("translate", "no").children(verbatim(name));
 
 /** @stability experimental */
 export const managedCard =
-  (html: Drawing<never>) =>
-  (guild: ManagedGuild): Shown<never> => {
+  (html: Html.H<never>) =>
+  (guild: ManagedGuild): View.Content<never> => {
     const link = Link(html, { href: guildHref(guild.id), quiet: true });
     const facts = Stack(html.span, { gap: "xs", align: "start" }).children(
       nameOf(html, guild.name),
@@ -27,7 +28,7 @@ export const managedCard =
 
 /** @stability experimental */
 export const readableCard =
-  (html: Drawing<never>) =>
+  (html: Html.H<never>) =>
   (guild: ReadableGuild): Drawn<never> => {
     const { id: guildId, name } = guild;
     const row = Cluster(html.div, { gap: "md", align: "center", nowrap: true });

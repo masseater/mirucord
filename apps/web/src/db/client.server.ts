@@ -1,16 +1,12 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import { D1Client } from "@effect/sql-d1";
 import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
 import { EffectDrizzleQueryError } from "drizzle-orm/effect-core";
 import { DefaultServices, make } from "drizzle-orm/effect-d1";
 import type { EffectSQLiteD1Database } from "drizzle-orm/effect-d1";
 import { Array as Arr, Context, Effect, Layer, pipe } from "effect";
 
 import { authRelations } from "./generated/auth.table.ts";
-
-/** @hime5 web.shared.db.client-server.auth-database */
-export const authDatabase = drizzle(env.DB, { relations: authRelations });
 
 /** @internal */
 export type DrizzleDatabase = EffectSQLiteD1Database<typeof authRelations>;

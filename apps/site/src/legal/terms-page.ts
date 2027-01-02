@@ -112,7 +112,6 @@ const SECTIONS = [
 ] as const;
 
 /**
- * @hime5 site.legal.terms-page.page
  * @stability experimental
  */
 export const TermsPage = legalPage("TermsPage", {

@@ -1,4 +1,6 @@
 import { Cluster, Icon, Text } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import {
   Check,
   CircleAlert,
@@ -10,7 +12,7 @@ import {
   TriangleAlert,
 } from "lucide";
 
-import type { Drawing, Label, Shown } from "./view.ts";
+import type { Label } from "./view.ts";
 
 /** @hime5 site.ui.icon-line.icons */
 const ICONS = {
@@ -29,9 +31,9 @@ export type IconName = keyof typeof ICONS;
 
 /** @stability experimental */
 export const IconLine = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   { icon, text, quiet }: Readonly<{ icon: IconName; text: Label; quiet?: boolean }>,
-): Shown<Msg> =>
+): View.Content<Msg> =>
   Cluster(Text(html.p, { size: "sm", quiet }), {
     gap: "xs",
     align: "center",

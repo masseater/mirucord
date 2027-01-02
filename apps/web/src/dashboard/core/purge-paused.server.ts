@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { Array, Effect, pipe } from "effect";
 
 import type { PurgeResult } from "#/contract";
-import { channel, query } from "#/db/index.server";
+import { BOT_ACCESS, channel, query } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 import { purgeChannel } from "#/guild-ingest/index.server";
@@ -25,7 +25,7 @@ const findHidden = ({
         and(
           eq(channel.id, channelId),
           eq(channel.guildId, guildId),
-          eq(channel.botAccess, "hidden"),
+          eq(channel.botAccess, BOT_ACCESS.hidden),
         ),
       ),
   ).pipe(Effect.map(Array.isReadonlyArrayNonEmpty));

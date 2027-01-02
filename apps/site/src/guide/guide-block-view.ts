@@ -1,21 +1,21 @@
 import { verbatim } from "@r_masseater/plover";
 import { List, Scroller, Surface, Text, tones } from "@r_masseater/plover/ui";
 import { Array as Arr, Match, pipe } from "effect";
-
-import type { Drawing, Shown } from "#/ui/index.ts";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import type { GuideBlock } from "./guide-block.ts";
 import { guideFlow } from "./guide-flow.ts";
 import { guideTable } from "./guide-table.ts";
 import { inlineText } from "./inline-text.ts";
 
-const itemsOf = (html: Drawing<never>, items: readonly string[]): readonly Shown<never>[] =>
+const itemsOf = (html: Html.H<never>, items: readonly string[]): readonly View.Content<never>[] =>
   pipe(
     items,
     Arr.map((item) => html.li.children(...inlineText(html, item))),
   );
 
-const codeOf = (html: Drawing<never>, code: string): Shown<never> =>
+const codeOf = (html: Html.H<never>, code: string): View.Content<never> =>
   Surface(Scroller(html.div, {}), { tone: tones().muted, padding: "md" })
     .attr("tabindex", "0")
     .children(
@@ -24,8 +24,8 @@ const codeOf = (html: Drawing<never>, code: string): Shown<never> =>
 
 /** @stability experimental */
 export const guideBlockView =
-  (html: Drawing<never>) =>
-  (block: GuideBlock): Shown<never> =>
+  (html: Html.H<never>) =>
+  (block: GuideBlock): View.Content<never> =>
     Match.value(block).pipe(
       Match.discriminatorsExhaustive("type")({
         text: ({ text }) => html.p.children(...inlineText(html, text)),

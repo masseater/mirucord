@@ -1,8 +1,8 @@
 import { defineConfig } from "@r_masseater/msch";
 
 export default defineConfig({
-  msch: {
-    usage: { endpoint: "https://telemetry.masseater.dev" },
+  presets: {
+    "usage-report": { endpoint: "https://telemetry.masseater.dev" },
   },
   dependencies: {
     "superfly/flyctl": {
@@ -16,70 +16,6 @@ export default defineConfig({
         "win32-x64": "flyctl_{version}_Windows_x86_64.zip",
       },
     },
-  },
-  fallow: {
-    production: true,
-    framework: [
-      {
-        name: "alchemy-entries",
-        enablers: ["alchemy"],
-        entryPoints: ["alchemy.run.ts", "alchemy.ci.ts", "*.worker.ts"],
-      },
-      {
-        name: "cloudflare-durable-objects",
-        enablers: ["alchemy"],
-        usedClassMembers: [
-          {
-            extends: "TracedDurableObject",
-            members: [
-              "write",
-              "stored",
-              "idsInChannel",
-              "idsBetween",
-              "remove",
-              "removeChannel",
-              "clear",
-              "channels",
-              "count",
-              "countByChannel",
-              "candidates",
-              "read",
-              "eraseAuthor",
-              "publish",
-              "alarm",
-            ],
-          },
-          {
-            extends: "RelationStore",
-            members: [
-              "phraseNotes",
-              "claimPhraseNotes",
-              "savePhraseNotes",
-              "releasePhraseNotes",
-              "phraseSamples",
-              "phraseStats",
-              "phraseTally",
-              "phraseExamples",
-              "savePhraseStats",
-              "phraseContexts",
-              "unphrased",
-              "writePhrases",
-              "alarm",
-            ],
-          },
-        ],
-      },
-      {
-        name: "better-auth-cli",
-        enablers: ["auth"],
-        entryPoints: ["auth.config.ts"],
-      },
-      {
-        name: "drizzle-kit-configs",
-        enablers: ["drizzle-kit"],
-        entryPoints: ["drizzle.*.config.ts"],
-      },
-    ],
   },
   run: { tasks: { "db-check-all": { command: "vp run -r db:check" } } },
   skills: {
@@ -101,19 +37,9 @@ export default defineConfig({
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
-    "Effect-TS/skills": {
-      commit: "155c50c911f9c99c294ef8a4461981c5bbe6453e",
-      root: "skills",
-      skills: ["effect-ts"],
-    },
     "feature-sliced/skills": {
       commit: "1907d6c538d36724c3b36489660b561ba2e2e2bb",
       skills: ["feature-sliced-design"],
-    },
-    "GoogleChrome/modern-web-guidance": {
-      commit: "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
-      root: "skills",
-      skills: ["modern-web-guidance"],
     },
     "mkosir/typescript-style-guide": {
       commit: "170074a0df9b07f4a4a78e3596ec1edf06a14da7",

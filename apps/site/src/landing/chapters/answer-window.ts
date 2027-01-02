@@ -17,11 +17,12 @@ import {
   Act,
 } from "@r_masseater/plover/ui";
 import { MASCOT_NAME, SERVICE_NAME } from "@repo/shared-util-site";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import claude from "#/brand/claude.svg";
 import { wiggling } from "#/landing/acts/index.ts";
 import { story } from "#/landing/channels.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { MEMORY_ID } from "./memory.ts";
 
@@ -38,7 +39,7 @@ const SEARCHING = story.held("top", { from: 0.77, to: 0.85 });
 /** @hime5 site.landing.chapters.answer-window.answering */
 const ANSWERING = story.held("top", { from: 0.85, to: 1 });
 
-const bar = (html: Drawing<never>): Shown<never> => {
+const bar = (html: Html.H<never>): View.Content<never> => {
   const { icon, size, name } = APP;
   const badge = Badge(Text(html.span, { mono: true, size: "xs" }), { tone: "lavender" });
   return SurfaceBar(html.p, { tone: "cream" }).children(
@@ -48,7 +49,7 @@ const bar = (html: Drawing<never>): Shown<never> => {
   );
 };
 
-const status = (html: Drawing<never>): Shown<never> => {
+const status = (html: Html.H<never>): View.Content<never> => {
   const line = Text(html.span, { size: "xs", bold: true });
   const row = Cluster(line, { gap: "sm", align: "center", nowrap: true });
   const searching = Cue(row, { during: SEARCHING, effect: "fade-out" })
@@ -62,7 +63,7 @@ const status = (html: Drawing<never>): Shown<never> => {
   return Layers(html.p).children(searching, found);
 };
 
-const answer = (html: Drawing<never>): Shown<never> =>
+const answer = (html: Html.H<never>): View.Content<never> =>
   Cue(Text(html.p, { size: "sm", bold: true }), {
     during: ANSWERING,
     effect: "fade-in",
@@ -74,7 +75,7 @@ const answer = (html: Drawing<never>): Shown<never> =>
     verbatim("」と誓っていました。"),
   );
 
-const sources = (html: Drawing<never>): Shown<never> => {
+const sources = (html: Html.H<never>): View.Content<never> => {
   const source = Badge(html.span, { tone: "sky", shape: "edged" });
   const place = source.children(verbatim("#ざつだん 22:14"));
   const link = Link(html, { href: `#${MEMORY_ID}`, quiet: true });
@@ -86,7 +87,7 @@ const sources = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const answerWindow = (html: Drawing<never>): Shown<never> => {
+export const answerWindow = (html: Html.H<never>): View.Content<never> => {
   const asked = ChatBubble(html.p, { tone: "lavender", side: "end" }).children(verbatim(QUESTION));
   const screen = Surface(html.div, {
     tone: "milk",

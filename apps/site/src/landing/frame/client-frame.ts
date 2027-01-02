@@ -18,10 +18,10 @@ import {
   TERMS_PATH,
 } from "@repo/shared-util-site";
 import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { story } from "#/landing/channels.ts";
 import { Mascot } from "#/ui/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { headerBar } from "./channel-header.ts";
 import { composer } from "./composer.ts";
@@ -40,7 +40,7 @@ const TERMS = "利用規約";
 /** @hime5 site.landing.frame.client-frame.notice */
 const NOTICE = `Discord は Discord Inc. の商標です。${SERVICE_NAME} は Discord Inc. とは関係ありません。`;
 
-const titleBar = (html: Drawing<never>): Shown<never> => {
+const titleBar = (html: Html.H<never>): View.Content<never> => {
   const brand = Link(html, { href: "#top", quiet: true });
   const name = Text(html.span, { bold: true }).children(verbatim(SERVICE_NAME));
   const note = Text(html.span, { size: "xs", bold: true, tone: "muted" });
@@ -56,9 +56,11 @@ const titleBar = (html: Drawing<never>): Shown<never> => {
   );
 };
 
-const footer = (html: Drawing<never>): Shown<never> => {
-  const link = (href: string, label: string): Shown<never> =>
-    Link(html, { href, quiet: true }).children(verbatim(label));
+const footer = (html: Html.H<never>): View.Content<never> => {
+  const link = (
+    href: typeof PRIVACY_PATH | typeof TERMS_PATH,
+    label: string,
+  ): View.Content<never> => Link(html, { href, quiet: true }).children(verbatim(label));
   return PageFooter(html.footer).children(
     Text(html.span, { bold: true }).children(verbatim(SITE_HOST)),
     link(PRIVACY_PATH, PRIVACY),
@@ -69,7 +71,7 @@ const footer = (html: Drawing<never>): Shown<never> => {
 
 /** @stability experimental */
 export const ClientFrame = <Needs = never>(
-  html: Drawing<never>,
+  html: Html.H<never>,
   chapters: readonly View.Content<never, Needs>[],
 ): View.Content<never, Needs> => {
   const column = SidebarInset(html.div).children(

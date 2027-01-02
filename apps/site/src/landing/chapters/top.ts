@@ -10,20 +10,21 @@ import {
   Text,
 } from "@r_masseater/plover/ui";
 import { MASCOT_NAME } from "@repo/shared-util-site";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { floating } from "#/landing/acts/index.ts";
 import { ActionLinks, linesOf } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { answerWindow } from "./answer-window.ts";
 import { campTalk } from "./camp-talk.ts";
 
 /** @hime5 site.landing.chapters.top.how */
-const HOW = { href: "#how", label: "しくみを見る" };
+const HOW = { target: { href: "#how" }, label: "しくみを見る" } as const;
 /** @hime5 site.landing.chapters.top.date */
 const DATE = "2024年8月12日";
-const welcome = (html: Drawing<never>): Shown<never> => {
+const welcome = (html: Html.H<never>): View.Content<never> => {
   const promise = Text(html.span, { tone: "lavenderDeep" });
   const words = Stack(html.span, { gap: "none" }).children(
     ...linesOf(html, ["みんなの思い出を"]),
@@ -37,7 +38,7 @@ const welcome = (html: Drawing<never>): Shown<never> => {
 };
 
 /** @stability experimental */
-export const topChapter = (html: Drawing<never>): Shown<never> =>
+export const topChapter = (html: Html.H<never>): View.Content<never> =>
   ChapterSection(html, { id: "top" }, [
     welcome(html),
     ChatDivider(html.div).children(verbatim(DATE)),

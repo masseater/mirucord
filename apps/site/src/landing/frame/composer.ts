@@ -1,9 +1,10 @@
 import { verbatim } from "@r_masseater/plover";
 import { BottomBar, ChatComposer, ChatDots, ChatTyping, Cue, Text } from "@r_masseater/plover/ui";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { story } from "#/landing/channels.ts";
 import { MEMBERS } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { channelLayers } from "./channel-header.ts";
 
@@ -15,7 +16,7 @@ const TYPING = "が入力中…";
 const hintOf = (name: string): string => `#${name} へメッセージを送信`;
 
 /** @stability experimental */
-export const composer = (html: Drawing<never>): Shown<never> => {
+export const composer = (html: Html.H<never>): View.Content<never> => {
   const hint = channelLayers(html, ({ name }) =>
     Text(html.span, { truncate: true }).children(verbatim(hintOf(name))),
   );

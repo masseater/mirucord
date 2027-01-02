@@ -2,12 +2,12 @@ import { verbatim } from "@r_masseater/plover";
 import { Text } from "@r_masseater/plover/ui";
 import { Effect, Schema } from "effect";
 import { Command } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { ActionMessage, confirmedAction, expired, FAILED } from "#/action/index.ts";
 import { deleteAccount, SignOut } from "#/auth/index.ts";
 import type { Drawn } from "#/dashboard-api/index.ts";
 import { Panel } from "#/ui/index.ts";
-import type { Drawing } from "#/ui/index.ts";
 
 import { messages } from "./messages.ts";
 
@@ -36,7 +36,7 @@ const DeleteAccount = confirmedAction("DeleteAccount", {
 });
 
 /** @stability experimental */
-export const AccountPanel = (html: Drawing<never>, name: string): Drawn<never> =>
+export const AccountPanel = (html: Html.H<never>, name: string): Drawn<never> =>
   Panel(html, text("account"), [
     Text(html.p, { bold: true }).attr("translate", "no").children(verbatim(name)),
     SignOut(html, { props: {} }),

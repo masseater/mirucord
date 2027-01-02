@@ -5,6 +5,8 @@ import { env } from "cloudflare:workers";
 import { DateTime, Effect } from "effect";
 import { expect } from "vite-plus/test";
 
+import { runTraced } from "#/observability/index.server";
+
 import { serveApi } from "./api.server.ts";
 
 /** @hime5 web.test.app.server.api-server.bad-request */
@@ -22,7 +24,7 @@ it.live("passes the raw gateway body to the gateway handler", () =>
         ...signGatewayEvent({ botToken: env.DISCORD_BOT_TOKEN, id: "api-test", sentAt, body }),
       },
     });
-    const response = yield* Effect.promise(() => Promise.resolve(serveApi(request)));
+    const response = yield* Effect.promise(() => runTraced(serveApi(request)));
 
     expect(response.status).toBe(BAD_REQUEST);
   }),

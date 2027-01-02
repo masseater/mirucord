@@ -10,26 +10,20 @@ import guild from "./generated/migrations.js";
 /** @hime5 web.shared.guild-message.api.guild-database-server.guild-migrations */
 export const GUILD_MIGRATIONS = guild.migrations;
 
-/**
- * @hime5 web.shared.guild-message.api.guild-database-server.guild-drizzle
- * @internal
- */
-export type GuildDrizzle = EffectSQLiteDoDatabase;
-
-export class GuildDatabase extends Context.Service<GuildDatabase, GuildDrizzle>()(
+export class GuildDatabase extends Context.Service<GuildDatabase, EffectSQLiteDoDatabase>()(
   "web/guild-message/guild-database.server/GuildDatabase",
 ) {}
 
 export type InGuild<Success> = Effect.Effect<Success, never, GuildDatabase>;
 
 export const guildQuery = Effect.fnUntraced(function* guildQuery<Row>(
-  run: (db: GuildDrizzle) => Effect.Effect<Row, EffectDrizzleQueryError>,
+  run: (db: EffectSQLiteDoDatabase) => Effect.Effect<Row, EffectDrizzleQueryError>,
 ) {
   const db = yield* GuildDatabase;
   return yield* run(db).pipe(Effect.orDie);
 });
 
-const migrated = (db: GuildDrizzle): Effect.Effect<void> =>
+const migrated = (db: EffectSQLiteDoDatabase): Effect.Effect<void> =>
   migrate(db, { migrations: { ...GUILD_MIGRATIONS } }).pipe(Effect.orDie);
 
 export const migrateGuild = Effect.fnUntraced(function* migrateGuild() {

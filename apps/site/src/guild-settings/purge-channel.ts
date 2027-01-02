@@ -1,14 +1,6 @@
 import { Schema } from "effect";
 
-import {
-  answered,
-  confirmedAction,
-  FAILED,
-  failure,
-  FORBIDDEN,
-  SIGNED_OUT,
-  success,
-} from "#/action/index.ts";
+import { answered, confirmedAction, FORBIDDEN, SIGNED_OUT, success } from "#/action/index.ts";
 import { PurgeChannel } from "#/dashboard-api/index.ts";
 
 import { messages } from "./messages.ts";
@@ -29,7 +21,6 @@ export const PurgeNow = confirmedAction("PurgeNow", {
     notPaused: success(() => text("notPaused")),
     forbidden: FORBIDDEN,
     signedOut: SIGNED_OUT,
-    [FAILED]: failure(() => text("purgeFailed")),
   },
   command: ({ guildId, channelId }, confirmation) =>
     PurgeChannel.make({ guildId, channelId, confirmation }).pipe(answered),

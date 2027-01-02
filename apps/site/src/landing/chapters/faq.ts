@@ -20,7 +20,7 @@ import { ActionLinks, Message, OpeningPost, Reactions, paragraphs } from "#/land
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MIRU } from "#/landing/members.ts";
 import { CopyBlock } from "#/ui/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
+import type { Html, View } from "#/ui/index.ts";
 
 import { QUESTIONS } from "./questions.ts";
 import type { Question } from "./questions.ts";
@@ -34,7 +34,10 @@ const REACTING = watched({ from: 0.38, to: 0.42 });
 /** @hime5 site.landing.chapters.faq.heading */
 const HEADING = { role: "heading", "aria-level": "3" } as const;
 
-const answerOf = (html: Drawing<never>, { answer, copy, reactions }: Question): Shown<never> => {
+const answerOf = (
+  html: Html.H<never>,
+  { answer, copy, reactions }: Question,
+): View.Content<never> => {
   const line = Text(html.p, { size: "sm", tone: "muted" });
   const thinking = Cue(Cluster(line, { gap: "sm", align: "center" }), {
     during: THINKING.during,
@@ -56,8 +59,8 @@ const answerOf = (html: Drawing<never>, { answer, copy, reactions }: Question): 
 };
 
 const pairOf =
-  (html: Drawing<never>) =>
-  (question: Question): readonly Shown<never>[] => {
+  (html: Html.H<never>) =>
+  (question: Question): readonly View.Content<never>[] => {
     const { author, text, time } = question;
     return [
       Message(html, { author, time }, [html.p.attrs(HEADING).children(verbatim(text))]),
@@ -65,7 +68,7 @@ const pairOf =
     ];
   };
 
-const closing = (html: Drawing<never>): Shown<never> => {
+const closing = (html: Html.H<never>): View.Content<never> => {
   const cheer = ChatBubble(html.span).children(verbatim("えっへん！"));
   return Message(html, { author: MIRU, time: "今日 21:12" }, [
     ...paragraphs(html, ["ミルにおまかせ！"]),
@@ -73,12 +76,16 @@ const closing = (html: Drawing<never>): Shown<never> => {
       Act(html.div, boasting),
       cheer,
     ),
-    ActionLinks(html, { size: "md", href: REPOSITORY_URL, label: "GitHub を見る" }),
+    ActionLinks(html, {
+      size: "md",
+      target: { href: REPOSITORY_URL, external: true },
+      label: "GitHub を見る",
+    }),
   ]);
 };
 
 /** @stability experimental */
-export const faqChapter = (html: Drawing<never>): Shown<never> => {
+export const faqChapter = (html: Html.H<never>): View.Content<never> => {
   const pairs = pipe(QUESTIONS, Arr.flatMap(pairOf(html)));
   const fresh = Badge(html.span, { tone: "news", shape: "square" }).children(verbatim("新着"));
   return ChapterSection(html, { id: "faq" }, [

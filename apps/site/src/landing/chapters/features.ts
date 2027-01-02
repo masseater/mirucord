@@ -1,12 +1,13 @@
 import { verbatim } from "@r_masseater/plover";
 import { Badge, Cluster, Code, Icon, List, Surface, Text } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { ArrowRight } from "lucide";
 
 import { Chatter, EmbedStack, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS, MIRU } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.landing.chapters.features.time */
 const TIME = "今日 21:02";
@@ -24,7 +25,7 @@ const CIPHERS = [
   { before: "ミルを外す", after: "ぜんぶ削除" },
 ] as const;
 
-const operations = (html: Drawing<never>): Shown<never> =>
+const operations = (html: Html.H<never>): View.Content<never> =>
   Cluster(html.ul, { gap: "sm", align: "center" }).children(
     ...pipe(
       ALLOWED,
@@ -44,8 +45,12 @@ const operations = (html: Drawing<never>): Shown<never> =>
     ),
   );
 
-const channels = (html: Drawing<never>): Shown<never> => {
-  const row = (item: ReturnType<typeof html.li.attr>, name: string, mark: string): Shown<never> =>
+const channels = (html: Html.H<never>): View.Content<never> => {
+  const row = (
+    item: ReturnType<typeof html.li.attr>,
+    name: string,
+    mark: string,
+  ): View.Content<never> =>
     Cluster(Text(item, { size: "sm", bold: true }), { justify: "between" }).children(
       html.span.children(verbatim(name)),
       html.span.children(verbatim(mark)),
@@ -61,7 +66,7 @@ const channels = (html: Drawing<never>): Shown<never> => {
   );
 };
 
-const ciphers = (html: Drawing<never>): Shown<never> =>
+const ciphers = (html: Html.H<never>): View.Content<never> =>
   List(html.ul, { gap: "sm" }).children(
     ...pipe(
       CIPHERS,
@@ -75,7 +80,7 @@ const ciphers = (html: Drawing<never>): Shown<never> =>
     ),
   );
 
-const promises = (html: Drawing<never>): Shown<never> =>
+const promises = (html: Html.H<never>): View.Content<never> =>
   EmbedStack(html, "ul", [
     { tone: "lavenderDeep", title: "書きこまない", body: operations(html) },
     { tone: "success", title: "あなたが読めるチャンネルだけ", body: channels(html) },
@@ -83,7 +88,7 @@ const promises = (html: Drawing<never>): Shown<never> =>
   ]);
 
 /** @stability experimental */
-export const featuresChapter = (html: Drawing<never>): Shown<never> =>
+export const featuresChapter = (html: Html.H<never>): View.Content<never> =>
   ChapterSection(html, { id: "features" }, [
     OpeningPost(html, {
       time: TIME,

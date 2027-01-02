@@ -1,3 +1,4 @@
+import { isChannelReadable } from "./guild.ts";
 import type { SettingsChannelSchema } from "./guild.ts";
 
 type SettingsChannel = typeof SettingsChannelSchema.Type;
@@ -10,4 +11,4 @@ export const isNoticeCandidate = ({
   ingest,
   botPost,
 }: Pick<SettingsChannel, "kind" | "ingest" | "botPost">): boolean =>
-  NOTICE_KINDS.has(kind) && ingest !== "unreadable" && botPost === "allowed";
+  NOTICE_KINDS.has(kind) && isChannelReadable({ ingest }) && botPost === "allowed";

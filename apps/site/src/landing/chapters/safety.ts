@@ -1,11 +1,12 @@
 import { verbatim } from "@r_masseater/plover";
 import { Badge, ChatAttachment, Cluster, Grid, Stack, Text } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { Chatter, EventLine, OpeningPost } from "#/landing/chat/index.ts";
 import { ChapterSection } from "#/landing/frame/index.ts";
 import { MEMBERS } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.landing.chapters.safety.time */
 const TIME = "今日 21:04";
@@ -31,8 +32,8 @@ const SPECS = [
 ] as const;
 
 const specOf =
-  (html: Drawing<never>) =>
-  ({ label, tags, tone, detail }: (typeof SPECS)[number]): Shown<never> => {
+  (html: Html.H<never>) =>
+  ({ label, tags, tone, detail }: (typeof SPECS)[number]): View.Content<never> => {
     const badges = pipe(
       tags,
       Arr.map((tag) => Badge(html.span, { tone, shape: "square" }).children(verbatim(tag))),
@@ -43,14 +44,14 @@ const specOf =
     );
   };
 
-const specs = (html: Drawing<never>): Shown<never> => {
+const specs = (html: Html.H<never>): View.Content<never> => {
   const rows = pipe(SPECS, Arr.map(specOf(html)));
   const grid = Grid(html.dl, { min: "sm", gap: "md" });
   return ChatAttachment(html.div, { tone: "lavenderDeep" }).children(grid.children(...rows));
 };
 
 /** @stability experimental */
-export const safetyChapter = (html: Drawing<never>): Shown<never> =>
+export const safetyChapter = (html: Html.H<never>): View.Content<never> =>
   ChapterSection(html, { id: "safety" }, [
     OpeningPost(html, {
       time: TIME,

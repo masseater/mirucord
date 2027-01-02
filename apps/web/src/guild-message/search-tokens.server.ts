@@ -9,14 +9,14 @@ import { hmac, wordOf } from "./hmac.server.ts";
 const SHORTEST_GRAM = 1;
 /** @hime5 web.shared.guild-message.lib.search-tokens-server.longest-gram */
 const LONGEST_GRAM = 3;
-/** @hime5 web.shared.guild-message.lib.search-tokens-server.next */
-const NEXT = 1;
-/** @hime5 web.shared.guild-message.lib.search-tokens-server.none */
-const NONE = 0;
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.index-step */
+const INDEX_STEP = 1;
+/** @hime5 web.shared.guild-message.lib.search-tokens-server.no-grams */
+const NO_GRAMS = 0;
 const charsOf = (text: string): readonly string[] => Array.fromIterable(String.toLowerCase(text));
 
 const gramsOfSize = (chars: readonly string[], size: number): readonly string[] =>
-  Array.makeBy(Number.max(chars.length - size + NEXT, NONE), (start) =>
+  Array.makeBy(Number.max(chars.length - size + INDEX_STEP, NO_GRAMS), (start) =>
     pipe(chars.slice(start, start + size), Array.join("")),
   );
 

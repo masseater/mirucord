@@ -1,10 +1,9 @@
 {
-  "digest": "52cf849bd4249f87886fbed8add9bfe704805da6dc5b194fe78541713b2f6f06",
+  "digest": "bc3f2d8f6135a9176fe42f1faf0fcb824a753a5586c111e030a8e34d267bba0a",
   "files": [
     "src/brand/cutin-miru.svg",
     "src/landing/acts/cut-in.act.ts",
-    "src/landing/acts/cut-in.css",
-    "src/theme.ts"
+    "src/landing/acts/cut-in.css"
   ],
   "images": { "/src/brand/cutin-miru.svg": "src/brand/cutin-miru.svg" },
   "css": [

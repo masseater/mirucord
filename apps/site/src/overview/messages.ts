@@ -25,7 +25,6 @@ export const messages = defineMessages({
     updatedAt: { ja: "更新日時" },
     unknown: { ja: "不明" },
     disconnect: { ja: "接続を解除" },
-    disconnectFailed: { ja: "解除できませんでした" },
     account: { ja: "アカウント" },
     managed: { ja: "あなたが管理しているサーバー" },
     irreversible: { ja: "元に戻せません" },

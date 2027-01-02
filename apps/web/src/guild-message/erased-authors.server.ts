@@ -14,9 +14,6 @@ export const erasedAuthorList: Effect.Effect<readonly ErasedAuthor[], never, Gui
 export const erasedAuthorIds: Effect.Effect<readonly string[], never, GuildDatabase> =
   erasedAuthorList.pipe(Effect.map(Array.map(({ id }) => id)));
 
-export const eraseAuthorId = (authorId: string): Effect.Effect<void, never, GuildDatabase> =>
-  guildQuery((db) => db.insert(erasedAuthor).values({ id: authorId }).onConflictDoNothing());
-
 export const restoreErasedAuthors = (
   authors: readonly ErasedAuthor[],
 ): Effect.Effect<void, never, GuildDatabase> =>

@@ -1,9 +1,11 @@
 import { Stack } from "@r_masseater/plover/ui";
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { SignInAgain } from "#/auth/index.ts";
 import { IconLine } from "#/ui/index.ts";
-import type { Drawing, IconName, Label, Shown } from "#/ui/index.ts";
+import type { IconName, Label } from "#/ui/index.ts";
 
 import { messages } from "./messages.ts";
 import { RefreshButton } from "./refresh-button.ts";
@@ -50,7 +52,7 @@ export const SIGNED_OUT = expired(() => messages.text("signedOut"));
  */
 export const FORBIDDEN = failure(() => messages.text("forbidden"));
 
-const fixOf = <Msg>(html: Drawing<Msg>, fix: Fix): readonly Shown<Msg>[] =>
+const fixOf = <Msg>(html: Html.H<Msg>, fix: Fix): readonly View.Content<Msg>[] =>
   ({
     none: () => [],
     signIn: () => [SignInAgain(html, { props: {} })],
@@ -58,7 +60,10 @@ const fixOf = <Msg>(html: Drawing<Msg>, fix: Fix): readonly Shown<Msg>[] =>
   })[fix]();
 
 /** @stability experimental */
-export const feedbackLine = <Msg>(html: Drawing<Msg>, { icon, text, fix }: Feedback): Shown<Msg> =>
+export const feedbackLine = <Msg>(
+  html: Html.H<Msg>,
+  { icon, text, fix }: Feedback,
+): View.Content<Msg> =>
   Stack(html.div, { gap: "sm", align: "start" }).children(
     IconLine(html, { icon, text: text() }),
     ...fixOf(html, fix),
@@ -66,10 +71,10 @@ export const feedbackLine = <Msg>(html: Drawing<Msg>, { icon, text, fix }: Feedb
 
 /** @stability experimental */
 export const answerLines = <Msg>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   answers: Answers,
   status: Option.Option<string>,
-): readonly Shown<Msg>[] =>
+): readonly View.Content<Msg>[] =>
   pipe(
     status,
     Option.flatMap((answered) => Rec.get(answers, answered)),

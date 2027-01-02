@@ -9,6 +9,7 @@ import { mergeByGuild } from "./guild-batch.ts";
 type GatewayJob = Parameters<typeof isGuildJob>[0];
 type ReactionsJob = Extract<Parameters<typeof isGuildJob>[0], { readonly kind: "reactions" }>;
 type ReactionChange = ReactionsJob["changes"][number];
+type VoteKind = Extract<ReactionChange, { readonly answerId: number }>["kind"];
 
 /** @hime5 gateway.app.reaction-job.target */
 const Target = {
@@ -95,7 +96,7 @@ const clearChangeOf = (data: typeof ClearEvent.Encoded, now: number): Option.Opt
 const voteChangeOf = (
   data: typeof VoteEvent.Encoded,
   now: number,
-  kind: "vote" | "unvote",
+  kind: VoteKind,
 ): Option.Option<GatewayJob> =>
   decodeVote(data).pipe(
     Option.flatMap((event) =>

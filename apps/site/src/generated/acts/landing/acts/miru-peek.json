@@ -1,0 +1,106 @@
+{
+  "digest": "996747f6fa52f3d55908d3161e2a28bbdadbe9c9f3f815f8100760a25d406301",
+  "files": [
+    "src/brand/mascot.webp",
+    "src/landing/acts/miru-peek.act.ts",
+    "src/landing/acts/miru.css"
+  ],
+  "images": { "/src/brand/mascot.webp": "src/brand/mascot.webp" },
+  "css": [
+    ".peeking-7148-0-0.peeking-7148-0-0 {",
+    "  --act-f0: 16px;",
+    "  inline-size: 24px;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: calc(-28px + 100cqw);",
+    "  inset-block-start: 2px;",
+    "  overflow: clip;",
+    "  animation-name:",
+    "    peeking-7148-0-0-translate, peeking-7148-0-0-rotate, peeking-7148-0-0-scale,",
+    "    peeking-7148-0-0-opacity;",
+    "}",
+    "@keyframes peeking-7148-0-0-translate {",
+    "  0% {",
+    "    translate: 12px 0px;",
+    "  }",
+    "  20% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  100% {",
+    "    translate: -8px 0px;",
+    "  }",
+    "}",
+    "@keyframes peeking-7148-0-0-rotate {",
+    "  0% {",
+    "    rotate: 0deg;",
+    "  }",
+    "  20% {",
+    "    rotate: -18deg;",
+    "  }",
+    "  50% {",
+    "    rotate: 10deg;",
+    "  }",
+    "  80% {",
+    "    rotate: -8deg;",
+    "  }",
+    "  100% {",
+    "    rotate: 0deg;",
+    "  }",
+    "}",
+    "@keyframes peeking-7148-0-0-scale {",
+    "  0% {",
+    "    scale: 0.4;",
+    "  }",
+    "  19.998% {",
+    "    scale: 1.2;",
+    "  }",
+    "  50% {",
+    "    scale: 1;",
+    "  }",
+    "  80% {",
+    "    scale: 1;",
+    "  }",
+    "  100% {",
+    "    scale: 0.6;",
+    "  }",
+    "}",
+    "@keyframes peeking-7148-0-0-opacity {",
+    "  0% {",
+    "    opacity: 0;",
+    "  }",
+    "  20% {",
+    "    opacity: 1;",
+    "  }",
+    "  80% {",
+    "    opacity: 1;",
+    "  }",
+    "  100% {",
+    "    opacity: 0;",
+    "  }",
+    "}",
+    ""
+  ],
+  "acts": {
+    "peeking": {
+      "clock": { "kind": "scrolled", "seconds": 0.12 },
+      "stage": { "width": { "least": 56, "most": 56 }, "ratio": 2 },
+      "still": 0,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "img",
+              "name": "peeking-7148-0-0",
+              "attrs": {
+                "width": "384",
+                "height": "384",
+                "src": "/src/brand/mascot.webp",
+                "alt": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

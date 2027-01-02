@@ -11,8 +11,8 @@ const BACKFILL = 6000;
 const OVERFLOW = 2000;
 /** @hime5 web.test.shared.ai.neuron-budget-server.query */
 const QUERY = 2000;
-/** @hime5 web.test.shared.ai.neuron-budget-server.one */
-const ONE = 1;
+/** @hime5 web.test.shared.ai.neuron-budget-server.smallest-spend */
+const SMALLEST_SPEND = 1;
 /** @hime5 web.test.shared.ai.neuron-budget-server.whole-backfill */
 const WHOLE_BACKFILL = 7000;
 /** @hime5 web.test.shared.ai.neuron-budget-server.overspent */
@@ -30,7 +30,7 @@ describe("neuron budget", () => {
           backfill: spendNeurons("background", BACKFILL),
           overflow: spendNeurons("background", OVERFLOW),
           query: spendNeurons("query", QUERY),
-          live: spendNeurons("live", ONE),
+          live: spendNeurons("live", SMALLEST_SPEND),
         },
         { concurrency: 1 },
       );
@@ -48,12 +48,12 @@ describe("neuron budget", () => {
     Effect.gen(function* settled() {
       yield* TestClock.adjust("5 days");
       yield* settleNeurons(OVERSPENT);
-      const query = yield* spendNeurons("query", ONE);
+      const query = yield* spendNeurons("query", SMALLEST_SPEND);
 
       expect(query).toBe(false);
 
       yield* settleNeurons(REFUND);
-      const background = yield* spendNeurons("background", ONE);
+      const background = yield* spendNeurons("background", SMALLEST_SPEND);
 
       expect(background).toBe(false);
 

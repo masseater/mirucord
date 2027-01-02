@@ -54,15 +54,16 @@ const releaseVersion = Config.option(Config.NonEmptyString("GITHUB_SHA")).pipe(
   ),
 );
 
-const mirucordName = (resource: string): Effect.Effect<string, never, Stage> =>
-  Effect.gen(function* resourceName() {
-    const stage = yield* Stage;
-    const name = `${PREFIX}${resource}`;
-    return Boolean.match(stage === PRODUCTION_STAGE, {
-      onTrue: () => name,
-      onFalse: () => `${name}-${stage}`,
-    });
+const mirucordName = Effect.fn(function* mirucordName(
+  resource: string,
+): Effect.fn.Return<string, never, Stage> {
+  const stage = yield* Stage;
+  const name = `${PREFIX}${resource}`;
+  return Boolean.match(stage === PRODUCTION_STAGE, {
+    onTrue: () => name,
+    onFalse: () => `${name}-${stage}`,
   });
+});
 
 /** @hime5 web.alchemy-run.master-key */
 const masterKey = Effect.gen(function* masterKey() {

@@ -1,16 +1,16 @@
+import { serverWith } from "#/mcp";
 import {
   registerGetServer,
   registerListChannels,
   registerListServerPhrases,
-} from "#/get-server/index.server";
-import { registerListServers } from "#/list-servers/index.server";
-import { serverWith } from "#/mcp";
-import { registerReadMessages } from "#/read-messages/index.server";
+} from "#/server/get-server/index.server";
+import { registerListServers } from "#/server/list-servers/index.server";
+import { registerReadMessages } from "#/server/read-messages/index.server";
 import {
   registerFindMessages,
   registerFindSimilarMessages,
   registerSearchMessages,
-} from "#/search-messages/index.server";
+} from "#/server/search-messages/index.server";
 
 import { RELATION_TOOLS } from "./mcp-relation-tools.server.ts";
 

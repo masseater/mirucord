@@ -1,5 +1,6 @@
 import { Array as Arr, Option } from "effect";
 
+import { isGuildAwaiting } from "#/contract/index.ts";
 import type { Dashboard } from "#/contract/index.ts";
 
 /** @hime5 site.overview.sign-in-landing.landing */
@@ -15,16 +16,14 @@ const awaitingGuildOf = (dashboard: Dashboard): Option.Option<string> => {
   if (dashboard.status !== "ready") {
     return Option.none();
   }
-  return Arr.findFirst(dashboard.guilds, ({ ingest }) => ingest === "awaiting").pipe(
-    Option.map(({ id }) => id),
-  );
+  return Arr.findFirst(dashboard.guilds, isGuildAwaiting).pipe(Option.map(({ id }) => id));
 };
 
 export const landingOf = ({
   dashboard,
-  from,
-}: Readonly<{ dashboard: Dashboard; from: "signIn" | "elsewhere" }>): Landing => {
-  if (from !== "signIn") {
+  justSignedIn,
+}: Readonly<{ dashboard: Dashboard; justSignedIn: boolean }>): Landing => {
+  if (!justSignedIn) {
     return STAY;
   }
   return Option.match(awaitingGuildOf(dashboard), {

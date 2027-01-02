@@ -1,3 +1,4 @@
+import { ingestBeforeConsent } from "@repo/dashboard-util-contract";
 import { Effect, Option, Schema } from "effect";
 
 import type { Dashboard, GuildPage, LinkedAccounts } from "#/contract/index.ts";
@@ -9,14 +10,19 @@ export const STATE_COOKIE = "state";
 const NO_ICON: string | null = Option.getOrNull(Option.none<string>());
 
 /** @hime5 site.dashboard-stub.fixture.guild */
-const GUILD = { id: "700", name: "ゲーム部", iconUrl: NO_ICON, ingest: "awaiting" } as const;
+const GUILD = {
+  id: "700",
+  name: "ゲーム部",
+  iconUrl: NO_ICON,
+  ingest: ingestBeforeConsent(),
+} as const;
 
 /** @hime5 site.dashboard-stub.fixture.channel */
 const CHANNEL = {
   id: "1",
   name: "雑談",
   categoryId: "",
-  ingest: "awaiting",
+  ingest: ingestBeforeConsent(),
   botPost: "allowed",
   kind: "text",
 } as const;
@@ -53,7 +59,7 @@ const awaiting: Answers = {
       categories: [],
       channels: [CHANNEL],
       consent: { status: "awaiting" },
-      ingest: "awaiting",
+      ingest: ingestBeforeConsent(),
       storedMessages: 0,
     },
   },

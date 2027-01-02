@@ -106,7 +106,12 @@ export const listManagedGuilds = (
                   Option.getOrElse(Option.fromNullOr(consent), (): GuildConsent => "awaiting"),
                 ).pipe(
                   Effect.map((ingest) =>
-                    Option.some({ id, name, iconUrl: guildIconUrl(id, icon), ingest }),
+                    Option.some({
+                      id,
+                      name,
+                      iconUrl: Option.getOrNull(guildIconUrl(id, icon)),
+                      ingest,
+                    }),
                   ),
                 ),
             }),

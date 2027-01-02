@@ -1,9 +1,9 @@
 import { Array as Arr, pipe } from "effect";
 import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
 import { MIRU } from "#/landing/members.ts";
 import type { Author } from "#/landing/members.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 import { Message, paragraphs } from "./message.ts";
 import type { Reply } from "./message.ts";
@@ -30,7 +30,7 @@ type Opening<Needs> = Readonly<{
 
 /** @stability experimental */
 export const OpeningPost = <Needs = never>(
-  html: Drawing<never>,
+  html: Html.H<never>,
   { time, author = MIRU, post, figure, reactions }: Opening<Needs>,
 ): View.Content<never, Needs> =>
   Message<Needs>(html, { author, time }, [
@@ -41,10 +41,10 @@ export const OpeningPost = <Needs = never>(
 
 /** @stability experimental */
 export const Chatter = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   time: string,
   lines: readonly ChatLine[],
-): readonly Shown<never>[] =>
+): readonly View.Content<never>[] =>
   pipe(
     lines,
     Arr.map(({ author, text, reply, reactions }) =>

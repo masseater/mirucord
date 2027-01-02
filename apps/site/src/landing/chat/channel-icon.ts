@@ -1,10 +1,11 @@
 import { verbatim } from "@r_masseater/plover";
 import { Icon, Text } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe, Record } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import type { IconNode } from "lucide";
 
 import type { SettingsChannel } from "#/contract/index.ts";
-import type { Drawing, Shown } from "#/ui/index.ts";
 
 /** @hime5 site.landing.chat.channel-icon.hash */
 const HASH = "#";
@@ -30,9 +31,9 @@ const SIZES = {
 
 /** @stability experimental */
 export const ChannelIcon = (
-  html: Drawing<never>,
+  html: Html.H<never>,
   { kind, spot }: Readonly<{ kind: SettingsChannel["kind"]; spot: keyof typeof SIZES }>,
-): Shown<never> => {
+): View.Content<never> => {
   if (kind === "text") {
     return Text(html.span, { size: SIZES[spot].hash })
       .attr("aria-hidden", "true")

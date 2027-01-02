@@ -1,8 +1,10 @@
 import { Array as Arr, pipe } from "effect";
 
-import { CHANNELS, GUIDES } from "#/landing/channels.ts";
+import { CHANNELS } from "#/landing/channels.ts";
 import type { Channel } from "#/landing/channels.ts";
 import type { Place, PlaceId } from "#/landing/places.ts";
+
+import { GUIDES } from "./guides.ts";
 
 /** @hime5 site.landing.frame.sidebar-rows.news */
 export type News =

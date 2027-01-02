@@ -8,14 +8,14 @@ export const GEMMA_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const INPUT_NEURONS_PER_MILLION = 9091;
 /** @hime5 web.shared.ai.gemma-server.output-neurons-per-million */
 const OUTPUT_NEURONS_PER_MILLION = 27_273;
-/** @hime5 web.shared.ai.gemma-server.million */
-const MILLION = 1_000_000;
+/** @hime5 web.shared.ai.gemma-server.priced-tokens */
+const PRICED_TOKENS = 1_000_000;
 
 /** @hime5 web.shared.ai.gemma-server.tokens */
 export type Tokens = Readonly<{ input: number; output: number }>;
 
 export const gemmaNeurons = ({ input, output }: Tokens): number =>
-  (input * INPUT_NEURONS_PER_MILLION + output * OUTPUT_NEURONS_PER_MILLION) / MILLION;
+  (input * INPUT_NEURONS_PER_MILLION + output * OUTPUT_NEURONS_PER_MILLION) / PRICED_TOKENS;
 
 /** @hime5 web.shared.ai.gemma-server.gemma-output */
 export type GemmaOutput = Readonly<{

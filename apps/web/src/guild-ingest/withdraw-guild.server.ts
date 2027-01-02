@@ -5,7 +5,7 @@ import { channel, query, ingestConsent } from "#/db/index.server";
 import type { Database } from "#/db/index.server";
 import { guildStore } from "#/guild-message/index.server";
 
-import { enqueueWithdrawal } from "./enqueue.server.ts";
+import { enqueueWithdrawal } from "./enqueue-withdrawal.server.ts";
 import { purgeChannel } from "./purge-channel.server.ts";
 
 const taggedError = Schema.TaggedError;

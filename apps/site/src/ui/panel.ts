@@ -1,11 +1,12 @@
 import { Heading, Surface } from "@r_masseater/plover/ui";
 import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 
-import type { Drawing, Label } from "./view.ts";
+import type { Label } from "./view.ts";
 
 /** @stability experimental */
 export const Panel = <Msg, Needs>(
-  html: Drawing<Msg>,
+  html: Html.H<Msg>,
   title: Label,
   children: readonly View.Content<Msg, Needs>[],
 ): View.Content<Msg, Needs> =>

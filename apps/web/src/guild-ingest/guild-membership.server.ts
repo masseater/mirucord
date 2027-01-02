@@ -8,7 +8,7 @@ import type { Database } from "#/db/index.server";
 import { getBotUserId, leaveGuild, listBotGuilds } from "#/discord/index.server";
 import type { DiscordRequestError } from "#/discord/index.server";
 
-import { forgetGuildMessages } from "./message-rows.server.ts";
+import { forgetGuildMessages } from "./forget-guild-messages.server.ts";
 
 export const logDiscordFailure = (status: Option.Option<number>): Effect.Effect<void> =>
   Effect.logWarning("Discord request failed").pipe(

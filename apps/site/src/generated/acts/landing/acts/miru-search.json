@@ -1,0 +1,191 @@
+{
+  "digest": "675214bb43d7d32a63afc9da59f74510d26a9080bf761e076dbff13fee848cfa",
+  "files": [
+    "src/brand/mascot.webp",
+    "src/landing/acts/miru-search.act.ts",
+    "src/landing/acts/miru.css"
+  ],
+  "images": { "/src/brand/mascot.webp": "src/brand/mascot.webp" },
+  "css": [
+    ".finding-3eea-0-0.finding-3eea-0-0 {",
+    "  --act-f0: 16px;",
+    "  --act-f1: 14px;",
+    "  inline-size: 140px;",
+    "  aspect-ratio: 2.917;",
+    "  inset-inline-start: calc(-156px + 100cqw);",
+    "  inset-block-start: calc(-24px + 50cqh);",
+    "  animation-name: finding-3eea-0-0-translate, finding-3eea-0-0-scale, finding-3eea-0-0-opacity;",
+    "}",
+    ".finding-3eea-0-1.finding-3eea-0-1 {",
+    "  inline-size: 88px;",
+    "  aspect-ratio: 2.292;",
+    "  inset-inline-start: 0px;",
+    "  inset-block-start: 4.797px;",
+    "  border-start-start-radius: 16px;",
+    "  border-start-end-radius: 16px;",
+    "  border-end-start-radius: 16px;",
+    "  background-color: var(--ds-secondary);",
+    "}",
+    ".finding-3eea-0-2.finding-3eea-0-2 {",
+    "  line-height: 20px;",
+    "  white-space: nowrap;",
+    "  inset-inline-start: 50%;",
+    "  translate: -50% 0px;",
+    "  inset-block-start: 0px;",
+    "  inset-block-end: 0px;",
+    "  margin-block: auto;",
+    "  block-size: fit-content;",
+    "  font-size: var(--act-f1);",
+    "  color: var(--ds-secondary-fg);",
+    "  font-family: var(--ds-font-body);",
+    "  font-weight: 700;",
+    "  overflow-wrap: anywhere;",
+    "}",
+    ".finding-3eea-0-3.finding-3eea-0-3 {",
+    "  inline-size: 48px;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: 92px;",
+    "  inset-block-start: 0px;",
+    "  overflow: clip;",
+    "}",
+    "@keyframes finding-3eea-0-0-translate {",
+    "  0% {",
+    "    translate: 0px -29px;",
+    "  }",
+    "  70% {",
+    "    translate: 0px 5px;",
+    "  }",
+    "  100% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "}",
+    "@keyframes finding-3eea-0-0-scale {",
+    "  0% {",
+    "    scale: 0.6;",
+    "  }",
+    "  70% {",
+    "    scale: 1.1;",
+    "  }",
+    "  100% {",
+    "    scale: 1;",
+    "  }",
+    "}",
+    "@keyframes finding-3eea-0-0-opacity {",
+    "  0% {",
+    "    opacity: 0;",
+    "  }",
+    "  100% {",
+    "    opacity: 1;",
+    "  }",
+    "}",
+    ".passing-3eea-0-0.passing-3eea-0-0 {",
+    "  --act-f0: 16px;",
+    "  inline-size: 48px;",
+    "  aspect-ratio: 1;",
+    "  inset-inline-start: calc(-64px + 100cqw);",
+    "  inset-block-start: calc(-24px + 50cqh);",
+    "  overflow: clip;",
+    "  animation-name: passing-3eea-0-0-translate, passing-3eea-0-0-scale, passing-3eea-0-0-opacity;",
+    "}",
+    "@keyframes passing-3eea-0-0-translate {",
+    "  0% {",
+    "    translate: 0px -29px;",
+    "  }",
+    "  30% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  70% {",
+    "    translate: 0px 0px;",
+    "  }",
+    "  100% {",
+    "    translate: 0px 34px;",
+    "  }",
+    "}",
+    "@keyframes passing-3eea-0-0-scale {",
+    "  0% {",
+    "    scale: 0.6;",
+    "  }",
+    "  30% {",
+    "    scale: 1;",
+    "  }",
+    "  70.01% {",
+    "    scale: 1;",
+    "  }",
+    "  100% {",
+    "    scale: 0.7;",
+    "  }",
+    "}",
+    "@keyframes passing-3eea-0-0-opacity {",
+    "  0% {",
+    "    opacity: 0;",
+    "  }",
+    "  30% {",
+    "    opacity: 1;",
+    "  }",
+    "  70% {",
+    "    opacity: 1;",
+    "  }",
+    "  100% {",
+    "    opacity: 0;",
+    "  }",
+    "}",
+    ""
+  ],
+  "acts": {
+    "finding": {
+      "clock": { "kind": "scrolled", "seconds": 0.23 },
+      "stage": { "width": { "least": 280, "most": 1200 }, "height": { "least": 60, "most": 140 } },
+      "still": 1,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "div",
+              "name": "finding-3eea-0-0",
+              "children": [
+                {
+                  "tag": "span",
+                  "name": "finding-3eea-0-1",
+                  "children": [{ "tag": "span", "name": "finding-3eea-0-2", "text": "みっけ！" }]
+                },
+                {
+                  "tag": "img",
+                  "name": "finding-3eea-0-3",
+                  "attrs": {
+                    "width": "384",
+                    "height": "384",
+                    "src": "/src/brand/mascot.webp",
+                    "alt": ""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "passing": {
+      "clock": { "kind": "scrolled", "seconds": 0.31 },
+      "stage": { "width": { "least": 280, "most": 1200 }, "height": { "least": 60, "most": 420 } },
+      "still": 0,
+      "scores": {
+        "any": {
+          "tag": "",
+          "children": [
+            {
+              "tag": "img",
+              "name": "passing-3eea-0-0",
+              "attrs": {
+                "width": "384",
+                "height": "384",
+                "src": "/src/brand/mascot.webp",
+                "alt": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

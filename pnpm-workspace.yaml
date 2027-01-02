@@ -11,8 +11,8 @@ catalog:
   "@r_masseater/cloudflare-site": 0.8.2
   playwright-core: 1.66.1
   "@r_masseater/kelvorin": 0.4.2
-  "@r_masseater/msch": 0.226.2
-  "@r_masseater/workers-otel": 0.25.1
+  "@r_masseater/msch": 0.227.1
+  "@r_masseater/workers-otel": 0.25.2
   "@cloudflare/workers-types": 5.20261227.1
   "@effect/platform-node": 4.2.3
   "@types/node": 26.6.12
@@ -44,7 +44,7 @@ catalog:
 catalogs:
   stack:
     "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
-    "@r_masseater/workers-tracing": 0.25.2
+    "@r_masseater/workers-tracing": 0.25.3
     "@effect/sql-d1": 4.2.3
     "@effect/sql-sqlite-do": 4.2.3
     "@effect/tsgo": 0.81.1
